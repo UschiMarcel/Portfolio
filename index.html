@@ -214,6 +214,11 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 .tpick{appearance:none;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer}
 .tpick:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .trow.picked .ticon{background:var(--lime)}
+.dlgate{display:flex;flex-direction:column;gap:10px;padding:18px 0 22px;border-top:var(--rule)}
+.dlgate .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dlgate.open{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
+.dlgate.nudge{animation:nudge .5s ease-out}
+@keyframes nudge{0%,100%{background:transparent}30%{background:var(--lime)}}
 .tlist{border-bottom:var(--rule);margin-bottom:24px}
 .tgroup{padding-top:40px}
 
@@ -324,7 +329,7 @@ a.label.more:hover{color:var(--ink)}
   .prow{grid-template-columns:minmax(0,52fr) minmax(0,48fr);column-gap:var(--col)}
   .txt .tb{grid-column:4/13}
   .dmeta > div{grid-column:span 6}
-  .trow .thead{grid-column:2/6} .trow .tbody{grid-column:6/13} .trow .tact{grid-column:6/13;flex-direction:row;align-items:center;margin-top:14px;justify-content:flex-start}
+  .trow .thead{grid-column:2/6} .trow .tbody{grid-column:6/13} .trow .tact{grid-column:6/13;flex-direction:row;flex-wrap:wrap;align-items:center;margin-top:14px;justify-content:flex-start}
   .about .prose{grid-column:4/13}
   .phead .ptitle{grid-column:1/-1} .phead .lead{grid-column:1/9}
 }
@@ -352,6 +357,9 @@ a.label.more:hover{color:var(--ink)}
   .gate .tl,.gate form,.about .tl,.about .prose,.contact{grid-column:1/-1}
   .trow .num,.trow .thead,.trow .tbody,.trow .tact{grid-column:1/-1}
   .trow .thead{margin:8px 0 12px}
+  .trow .tact{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  .trow .tact .btn{justify-content:center;width:100%}
+  .trow .tact .label{text-align:center}
   .facts{grid-template-columns:1fr}
   .pn{grid-template-columns:1fr} .pn a + a{border-left:0;border-top:var(--hair);padding-left:0}
   .phead .lead{grid-column:1/-1}
@@ -385,6 +393,8 @@ a.label.more:hover{color:var(--ink)}
 <!-- Verschlüsselter Kundenbereich. Neu erzeugen mit kunden-verschluesseln.html -->
 <script src="arbeiten.js"></script>
 <script src="kunden.enc.js"></script>
+<!-- Verschlüsselte Downloads (eigenes Passwort). Neu erzeugen mit downloads-verschluesseln.html -->
+<script src="downloads.enc.js"></script>
 <script>
 /* =====================================================================
    INHALTE – hier pflegst du die Seite.
@@ -438,28 +448,28 @@ const TOOLS = [
     text:"MP4 rein. GIF raus. Ein Exporttool für Banner-GIFs, das komplett im Browser läuft. Erst prüfst du die Vorschau an einem Beispiel, dann läuft der ganze Stapel mit denselben Einstellungen.",
     facts:["Zielgröße automatisch, z. B. max. 300 KB","Geschützte Markenfarben bleiben exakt","Ordner beobachten","ZIP oder Zielordner","eigener GIF89a-/LZW-Encoder","offline, kein Upload"],
     icon:"looplab", embed:"tools/loop-lab.html", embedHoch:true,
-    aktionen:[{typ:"embed",label:"Hier ausprobieren"},{typ:"link",label:"In neuem Tab öffnen",href:"tools/loop-lab.html"},{typ:"datei",label:"Herunterladen",href:"tools/loop-lab.html",laden:true}] },
+    aktionen:[{typ:"embed",label:"Hier ausprobieren"},{typ:"link",label:"In neuem Tab öffnen",href:"tools/loop-lab.html"},{typ:"download",label:"Herunterladen",key:"loop-lab"}] },
   { gruppe:"Photoshop-Skripte", sub:"4 Skripte · ExtendScript (.jsx)" },
   { id:"layer-name-editor", titel:"Layer Name Editor", tags:[["Benennen","pink"]],
     text:"Benennt ausgewählte oder alle Ebenen um. Pro Durchlauf gilt eine Regel: Präfix, Suffix, Entfernen, Einfügen oder Ersetzen. Auf Wunsch legt das Skript vorher einen Snapshot im Protokoll an.",
     facts:["5 Regeln","Snapshot vor dem Umbenennen","Meldung mit Anzahl geänderter Namen"],
     icon:"ps1", demo:"tools/demos/layer-name-editor.html",
-    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] },
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"download",label:"Skript laden",key:"layer-name-editor"}] },
   { id:"smartobjekt-text-fr", titel:"Smartobjekt Text-F&R", tags:[["Bearbeiten","lav"]],
     text:"Findet und ersetzt Text in Smartobjekten, also genau dort, wo die normale Suche von Photoshop nicht hinkommt. Andere Ebenen werden übersprungen und in der Meldung genannt.",
     facts:["Aus 30 wird 32, 130 und 300 bleiben","übersprungene Ebenen werden gelistet"],
     icon:"ps2", demo:"tools/demos/smartobjekt-text-fr.html",
-    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] },
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"download",label:"Skript laden",key:"smartobjekt-text-fr"}] },
   { id:"artboard-export", titel:"Artboard Export", tags:[["Exportieren","lime"]],
     text:"Exportiert sichtbare Artboards pro Sprache in einen Sammelordner. Hat ein Artboard einen transparenten Rand, wird es ein PNG, sonst ein JPG. Am Ende kommt ein Abschlussbericht.",
     facts:["DE · FR · IT · EN · DFIE-Fallback","JPG-Qualität 1–12, Standard 8","Ordner „…_Export“"],
     icon:"ps3", demo:"tools/demos/artboard-export.html",
-    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] },
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"download",label:"Skript laden",key:"artboard-export"}] },
   { id:"bereinige-ordner", titel:"Bereinige Photoshop-Ordner", tags:[["Bereinigen","org"]],
     text:"Räumt ganze Ordner mit PSD- und PSB-Dateien auf. Das Skript arbeitet nur auf Kopien im Unterordner „Bereinigt“ und überschreibt nichts. Die Originale bleiben, wie sie sind.",
     facts:["Stapel für PSD und PSB","Originale bleiben unberührt"],
     icon:"ps4", demo:"tools/demos/bereinige-ordner.html",
-    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] }
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"download",label:"Skript laden",key:"bereinige-ordner"}] }
 ];
 
 /* ===================================================================== */
@@ -892,6 +902,61 @@ function viewKunden(){
       ${n?tiles(KUNDEN,"kunden"):`<div class="empty"><p>Noch keine Kundenprojekte eingetragen.</p></div>`}
     </section>`;
 }
+/* ---------- Downloads (eigenes Passwort, getrennt vom Kundenbereich) ---------- */
+let DL = null, DK = null, dlErr = null;
+async function decryptDownloads(pw){
+  const E = window.DOWNLOADS_ENC;
+  if (!E) throw Object.assign(new Error("missing"),{code:"missing"});
+  if (!crypto?.subtle) throw Object.assign(new Error("nocrypto"),{code:"nocrypto"});
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(E.salt), iterations:E.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  let plain;
+  try { plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(E.iv)}, key, b64(E.data)); }
+  catch(e){ throw Object.assign(new Error("wrong"),{code:"wrong"}); }
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function tryDlUnlock(pw, silent){
+  try {
+    const data = await decryptDownloads(pw);
+    DL = { files: data.files || {} };
+    DK = await crypto.subtle.importKey("raw", b64(data.ck), "AES-GCM", false, ["decrypt"]);
+    dlErr = null;
+    try{ sessionStorage.setItem("mr-downloads", pw); }catch(e){}
+    return true;
+  } catch(e){
+    if (!silent) dlErr = e.code || "wrong";
+    try{ sessionStorage.removeItem("mr-downloads"); }catch(_){}
+    return false;
+  }
+}
+function viewDlGate(){
+  if (DL) return `<div class="dlgate open"><span class="label"><b>Downloads</b> · freigeschaltet</span><button class="linkbtn" type="button" id="dlLock">Wieder sperren</button></div>`;
+  const msgs = {
+    wrong:"Das Passwort passt nicht. Vielleicht ein Tippfehler oder die Feststelltaste. Probier es noch einmal oder frag mich nach dem Download-Passwort.",
+    missing:"Die Downloads konnten nicht geladen werden. Die Datei downloads.enc.js fehlt neben der index.html.",
+    nocrypto:"Dein Browser kann hier nicht entschlüsseln, weil die Seite nicht über HTTPS läuft."
+  };
+  return `<form class="dlgate" id="dlForm" novalidate>
+      <label class="label" for="dlpw"><b>Downloads</b> · mit Passwort</label>
+      <div class="row"><input type="password" id="dlpw" autocomplete="off" aria-describedby="dlGateMsg"><button class="btn primary" type="submit" id="dlBtn">Freischalten</button></div>
+      <div id="dlGateMsg" aria-live="polite">${dlErr?`<div class="error">${esc(msgs[dlErr]||msgs.wrong)}</div>`:`<p class="hint">Ausprobieren und die Demos ansehen geht ohne Passwort. Zum Herunterladen der Dateien brauchst du das Download-Passwort von mir.</p>`}</div>
+    </form>`;
+}
+async function downloadFile(k, btn){
+  const f = DL && DL.files[k]; if (!f) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "Entschlüssele …";
+  try {
+    const r = await fetch("downloads/" + f.f); if (!r.ok) throw new Error("http " + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0,12)}, DK, buf.slice(12));
+    const url = URL.createObjectURL(new Blob([plain], {type:f.t||"application/octet-stream"}));
+    const a = document.createElement("a"); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    btn.textContent = old;
+  } catch(e){
+    btn.textContent = location.protocol==="file:" ? "Nur über Webserver" : "Fehlgeschlagen – nochmal";
+  } finally { btn.disabled = false; }
+}
 let gateErr = null;
 async function tryUnlock(pw, silent){
   try {
@@ -917,6 +982,12 @@ function viewTools(){
     const acts = t.aktionen.map(a => {
       if (a.typ==="embed") return `<button class="btn primary" type="button" data-embed="${t.id}" aria-expanded="${embedOpen.has(t.id)}" aria-controls="embed-${t.id}">${embedOpen.has(t.id)?"Einbettung schließen":esc(a.label)}</button>`;
       if (a.typ==="demo") return `<button class="btn primary" type="button" data-demo="${t.id}" aria-expanded="${demoOpen===t.id}" aria-controls="demo-${t.id}">${demoOpen===t.id?"Demo schließen":esc(a.label)}</button>`;
+      if (a.typ==="download"){
+        if (!DL) return `<button class="btn" type="button" data-dl-locked aria-describedby="dlGateMsg"><span aria-hidden="true">🔒</span> ${esc(a.label)}</button>`;
+        return DL.files[a.key]
+          ? `<button class="btn" type="button" data-dl="${esc(a.key)}">${esc(a.label)} ↓</button>`
+          : `<button class="btn" type="button" disabled title="Die Datei ist noch nicht hinterlegt.">${esc(a.label)}</button><span class="label">Download folgt</span>`;
+      }
       if (a.typ==="link") return `<a class="btn" href="${esc(a.href)}" target="_blank" rel="noopener">${esc(a.label)} ↗</a>`;
       if (a.typ==="datei") return a.href
         ? `<a class="btn" href="${esc(a.href)}" ${/\.html?$/.test(a.href)&&!a.laden?'target="_blank" rel="noopener"':'download'}>${esc(a.label)}${a.laden?" ↓":""}</a>`
@@ -945,6 +1016,7 @@ function viewTools(){
       <h2 class="ptitle" id="h-main" tabindex="-1">${esc(TOOLS_NAME)} ${blob("tropfen","b-title drag")}</h2>
       <p class="lead">Werkzeuge, die ich zusammen mit einer KI gebaut habe, Schritt für Schritt aus echten Aufgaben heraus. Keine großen Software-Projekte, sondern Abkürzungen für den Alltag.</p>
     </section>
+    <section class="wrap">${viewDlGate()}</section>
     <section class="wrap">${parts.join("")}</section>`;
 }
 
@@ -1038,6 +1110,10 @@ async function route(){
     let pw=null; try{ pw=sessionStorage.getItem("mr-kunden"); }catch(e){}
     if (pw) await tryUnlock(pw, true);
   }
+  if (sec==="tools" && !DL){
+    let pw=null; try{ pw=sessionStorage.getItem("mr-downloads"); }catch(e){}
+    if (pw) await tryDlUnlock(pw, true);
+  }
   switch(sec){
     case "start": html = viewStart(); break;
     case "arbeiten": html = slug ? viewDetail("arbeiten",slug) : viewArbeiten(); break;
@@ -1103,6 +1179,22 @@ function wire(){
     const id=b.dataset.embed; embedOpen.has(id)?embedOpen.delete(id):embedOpen.add(id);
     const y=scrollY; route().then(()=>{ scrollTo(0,y); document.querySelector(`[data-embed="${id}"]`)?.focus(); });
   }));
+  document.querySelectorAll("[data-dl]").forEach(b=>b.addEventListener("click",()=>downloadFile(b.dataset.dl, b)));
+  document.querySelectorAll("[data-dl-locked]").forEach(b=>b.addEventListener("click",()=>{
+    const f=$("dlForm"); if(!f) return;
+    f.scrollIntoView({block:"center",behavior:reduceMotion.matches?"auto":"smooth"}); $("dlpw").focus({preventScroll:true});
+    f.classList.remove("nudge"); void f.offsetWidth; f.classList.add("nudge");
+  }));
+  $("dlForm")?.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const pw=$("dlpw").value; const btn=$("dlBtn");
+    if (!pw){ $("dlGateMsg").innerHTML=`<div class="error">Kein Passwort eingegeben.</div>`; $("dlpw").focus(); return; }
+    btn.disabled=true; btn.textContent="Entschlüssele …";
+    const ok = await tryDlUnlock(pw);
+    const y=scrollY; await route(); scrollTo(0,y);
+    (ok ? document.querySelector("[data-dl]") : $("dlpw"))?.focus({preventScroll:true});
+  });
+  $("dlLock")?.addEventListener("click",()=>{ DL=null; DK=null; try{sessionStorage.removeItem("mr-downloads")}catch(e){} const y=scrollY; route().then(()=>scrollTo(0,y)); });
   const f=$("gateForm");
   if (f){
     if (gateErr) $("pw").focus();

@@ -12,6 +12,9 @@ Statische Seite ohne Build-Schritt, ohne externe Schriften und ohne Tracking. L�
 | `kunden.enc.js` | Verschlüsselte Kundenprojekte (Texte + Schlüssel für die Bilder), Passwort `rittau` |
 | `kunden/*.bin` | Die Kundenbilder, jedes einzeln verschlüsselt |
 | `kunden-verschluesseln.html` | Werkzeug zum Bearbeiten, Bilder hinzufügen, Passwort ändern. **Nicht hochladen.** |
+| `downloads.enc.js` | Verschlüsselte Liste der Downloads (Loop Lab, Skripte), eigenes Passwort, getrennt vom Kundenbereich |
+| `downloads/*.bin` | Die Download-Dateien, jede verschlüsselt |
+| `downloads-verschluesseln.html` | Werkzeug zum Hinzufügen von Downloads und zum Passwortwechsel. **Nicht hochladen.** |
 | `impressum.html`, `datenschutz.html` | Rechtliches. Im Datenschutz noch den Hosting-Anbieter eintragen |
 | `tools/loop-lab.html` | Loop Lab, eingebettet unter „Hier ausprobieren“ und als Download |
 | `tools/demos/` | Klickbare Demos der vier Photoshop-Skripte, aus den Simulationen der Präsentation übernommen, Kundenbilder durch Platzhalter ersetzt. `demo.css` und `demo.js` gelten für alle vier |
@@ -42,7 +45,16 @@ Beim Passwortwechsel bleiben die Bilder gültig. Ein kurzes Passwort wie `rittau
 
 ## Downloads für Tools
 
-Datei in `tools/` legen und bei der Aktion `href` eintragen, z. B. `{typ:"datei",label:"Loop Lab öffnen",href:"tools/loop-lab.html"}`. Solange `href:null` ist, ist der Button deaktiviert.
+Herunterladen geht nur mit dem Download-Passwort. Ausprobieren und Demos sind frei.
+
+1. `downloads-verschluesseln.html` über den lokalen Webserver öffnen.
+2. Bisheriges Passwort, „Entschlüsseln und laden“. Die vorhandenen Downloads werden gelistet.
+3. Bei einem Tool (z. B. `layer-name-editor`) die Datei wählen, z. B. die `.jsx`.
+4. Passwort eintragen, ZIP herunterladen, `downloads.enc.js` ersetzen und die `.bin`-Dateien in `downloads/` legen.
+
+Der Button heißt in `index.html` z. B. `{typ:"download",label:"Skript laden",key:"layer-name-editor"}`. Ist zum `key` noch keine Datei hinterlegt, steht dort „Download folgt“.
+
+Loop Lab ist unter „Hier ausprobieren“ und „In neuem Tab öffnen“ frei erreichbar.
 
 ## Skript-Demos
 

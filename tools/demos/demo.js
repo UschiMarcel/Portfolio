@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const HOLD = 5000, LAST = 7000;
+const HOLDS = window.DEMO_HOLDS || [];
 const s = document.querySelector('.slide.sim'), CAPS = window.DEMO_CAPS, n = CAPS.length;
 const vp = document.getElementById('vp'), box = vp.querySelector('.sbox'), stage = vp.querySelector('.stage');
 const dots = document.getElementById('dots'), tx = document.getElementById('tx'), num = document.getElementById('num'), st = document.getElementById('st'), pp = document.getElementById('pp');
@@ -31,7 +31,7 @@ function setStep(t){
 }
 function schedule(){
   clearTimeout(timer);
-  const hold = step === n - 1 ? LAST : HOLD;
+  const hold = (HOLDS[step] || 2) * 1000;
   document.body.style.setProperty('--hold', hold + 'ms');
   if (auto && !document.hidden) timer = setTimeout(() => setStep((step + 1) % n), hold);
 }
