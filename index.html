@@ -66,12 +66,35 @@ input[type=password]{width:100%;max-width:320px;padding:10px 12px;border:var(--r
 .brand .wm{display:none;font:700 18px/1 var(--sans);letter-spacing:-.03em}
 .brand.noimg img{display:none} .brand.noimg .wm{display:block}
 .nav{display:flex;align-items:stretch}
-.nav a{display:flex;align-items:center;gap:8px;padding:0 16px;border-left:var(--rule);text-decoration:none;font:500 13.5px/1 var(--sans);transition:background .15s}
-.nav a:last-child{border-right:var(--rule)}
-.nav a:hover{background:var(--paper-2)}
-.nav a[aria-current=page]{background:var(--ink);color:var(--paper)}
-.nav .lock{font:500 10.5px/1 var(--mono);color:var(--ink-3)}
-.nav a[aria-current=page] .lock{color:var(--paper-3)}
+.burger{display:none;align-items:center;gap:10px;appearance:none;border:var(--rule);background:transparent;border-radius:99px;padding:8px 14px;font:600 13.5px/1 var(--sans);color:var(--ink);cursor:pointer}
+.burger .bi{position:relative;width:16px;height:10px}
+.burger .bi i{position:absolute;left:0;right:0;height:1.5px;background:currentColor;transition:transform .2s,top .2s}
+.burger .bi i:first-child{top:1px} .burger .bi i:last-child{top:7.5px}
+.top.open .burger{background:var(--ink);color:var(--paper)}
+.top.open .burger .bi i:first-child{top:4.25px;transform:rotate(45deg)}
+.top.open .burger .bi i:last-child{top:4.25px;transform:rotate(-45deg)}
+.nav > .ni,.nav > .ng{border-left:var(--rule)}
+.nav > :last-child{border-right:var(--rule)}
+.ni{display:flex;align-items:center;gap:8px;padding:0 16px;text-decoration:none;font:500 13.5px/1 var(--sans);transition:background .15s}
+.ni:hover,.nt:hover{background:var(--paper-2)}
+.ni[aria-current=page]{background:var(--ink);color:var(--paper)}
+.nav .lock{font:500 10.5px/1 var(--mono);color:var(--ink-3);flex:none}
+.ni[aria-current=page] .lock{color:var(--paper-3)}
+/* Bereiche mit Untermenü: Name führt zur Übersicht, der Pfeil klappt die Liste auf */
+.ng{position:relative;display:flex;align-items:stretch}
+.ng .ni{padding-right:8px}
+.nt{appearance:none;border:0;background:transparent;color:inherit;padding:0 12px 0 4px;cursor:pointer;display:flex;align-items:center}
+.nt svg{display:block;transition:transform .15s}
+.ng.cur .ni,.ng.cur .nt{background:var(--ink);color:var(--paper)}
+.ng.cur .ni .lock{color:var(--paper-3)}
+.ng.open .nt svg{transform:rotate(180deg)}
+.nsub{display:none;position:absolute;left:-1px;top:100%;min-width:calc(100% + 2px);width:max-content;max-width:340px;background:var(--paper);border:var(--rule);z-index:20;padding:6px 0}
+.ng.open .nsub{display:block}
+@media (hover:hover) and (min-width:761px){ .ng:hover .nsub{display:block} .ng:hover .nt svg{transform:rotate(180deg)} }
+.nsub a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 16px;text-decoration:none;font:500 14px/1.25 var(--sans)}
+.nsub a:hover,.nsub a:focus-visible{background:var(--paper-2)}
+.nsub a[aria-current=page]{background:var(--lime)}
+.nsub .nh{display:block;padding:8px 16px 6px;font:500 10.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
 
 /* ---------- Seitenkopf ---------- */
 main{min-height:70vh}
@@ -157,6 +180,10 @@ main{min-height:70vh}
 .mod{display:flex;flex-direction:column;gap:12px;margin-left:calc((100% - 11*var(--col))/12*3 + 3*var(--col))}
 .mrow{display:flex;gap:12px;justify-content:center;align-items:flex-start}
 .mrow figure{margin:0;flex:0 1 auto;min-width:0}
+.pvid{position:relative}
+.pvid video{display:block;width:100%;height:auto;background:var(--paper-2)}
+.vsound{position:absolute;right:10px;bottom:10px;appearance:none;border:var(--rule);background:var(--paper);border-radius:99px;padding:6px 12px;font:600 12.5px/1 var(--sans);color:var(--ink);cursor:pointer}
+.vsound:hover{background:var(--ink);color:var(--paper)}
 .zoom{all:unset;display:block;width:100%;cursor:zoom-in}
 .zoom:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .zoom img{display:block;width:100%;height:auto}
@@ -339,11 +366,25 @@ a.label.more:hover{color:var(--ink)}
 }
 @media (max-width:760px){
   :root{--gut:16px;--col:12px}
-  .topin{flex-direction:column}
-  .brand{padding:12px 0 10px}
-  .nav{overflow-x:auto;border-top:var(--rule);margin:0 calc(var(--gut)*-1)}
-  .nav a{padding:12px 14px;flex:none;border-left:0;border-right:var(--rule)}
-  .nav a:last-child{border-right:0}
+  /* Burger-Menü: zu = nur Logo und Knopf, auf = Bereiche untereinander */
+  .topin{flex-wrap:wrap;align-items:center;min-height:56px}
+  .brand{padding:10px 0}
+  .burger{display:inline-flex}
+  .nav{display:none;flex-direction:column;width:calc(100% + var(--gut)*2);margin:0 calc(var(--gut)*-1);border-top:var(--rule)}
+  .top.open .nav{display:flex}
+  .nav > .ni,.nav > .ng{border:0!important;border-top:var(--hair)!important}
+  .nav > :first-child{border-top:0!important}
+  .ni{padding:16px var(--gut);font-size:20px;letter-spacing:-.02em;justify-content:space-between}
+  .ng{flex-wrap:wrap}
+  .ng .ni{flex:1;padding-right:var(--gut)}
+  .nt{padding:0 var(--gut);border-left:var(--hair)}
+  .nt svg{width:14px;height:9px}
+  .ng:hover .nsub{display:none}
+  .ng.open .nsub{display:block}
+  .nsub{position:static;width:100%;max-width:none;min-width:0;border:0;border-top:var(--hair);background:var(--paper-2);padding:4px 0 8px}
+  .nsub a{padding:11px var(--gut) 11px calc(var(--gut) + 14px);font-size:16px}
+  .nsub .nh{padding:10px var(--gut) 4px calc(var(--gut) + 14px)}
+  .nav .lock{width:12px;height:14px}
   .hero{padding-top:40px;padding-bottom:48px}
   .hero .side,.statement{grid-column:1/-1}
   .prow{grid-template-columns:minmax(0,1fr)}
@@ -369,6 +410,17 @@ a.label.more:hover{color:var(--ink)}
   .phead .lead{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Akzent: Neon-Lime sparsam, vor allem als Hover ---------- */
+::selection{background:var(--lime);color:var(--ink)}
+.btn:not(.primary):not(.lime):not(.locked):hover:not(:disabled){background:var(--lime);color:var(--ink)}
+.ni:hover,.nt:hover,.nsub a:hover,.nsub a:focus-visible{background:var(--lime);color:var(--ink)}
+.ni:hover .lock,.nt:hover .lock{color:var(--ink)}
+.vsound:hover{background:var(--lime);color:var(--ink)}
+/* Titel in Listen: Textmarker statt Unterstrich */
+.ilist b,.tsum b,.prow h3,.pn b{justify-self:start;width:fit-content}
+.ilist a:hover b,.tsum a:hover b,.prow:hover h3,.pn a:hover b,.tpick:hover,.sfig:hover .label b{text-decoration:none;background:linear-gradient(transparent 58%,var(--lime) 58%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+footer a:hover,.dnav a:hover{text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;text-underline-offset:3px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -379,6 +431,7 @@ a.label.more:hover{color:var(--ink)}
     <img id="logo" src="bilder/logo.png" alt="Marcel Rittau">
     <span class="wm" aria-hidden="true">Marcel Rittau</span>
   </a>
+  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav"><span class="bl">Menü</span><span class="bi" aria-hidden="true"><i></i><i></i></span></button>
   <nav class="nav" id="nav" aria-label="Bereiche"></nav>
 </div></header>
 
@@ -577,10 +630,41 @@ const Goo = (() => {
 const ROUTES = [
   ["arbeiten","Arbeiten"],["kunden","Agentur Kunden"],["tools",TOOLS_NAME],["ueber-mich","Über mich"],["kontakt","Kontakt"]
 ];
-function renderNav(active){
-  $("nav").innerHTML = ROUTES.map(([id,label],i) =>
-    `<a href="#${id}"${id===active?' aria-current="page"':''}>${esc(label)}${id==="kunden" && !KUNDEN ? '<svg class="lock" width="9" height="11" viewBox="0 0 9 11" role="img" aria-label="passwortgeschützt"><rect x=".5" y="4.5" width="8" height="6" fill="none" stroke="currentColor"/><path d="M2 4.5V3a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor"/></svg>':''}</a>`).join("");
+/* Kundennamen dürfen öffentlich im Menü stehen; die Projekte selbst bleiben verschlüsselt */
+const KUNDEN_MENU = [
+  {slug:"garnier", titel:"Garnier"},
+  {slug:"loreal-paris", titel:"L'Oréal Paris"},
+  {slug:"loreal-men-expert", titel:"L'Oréal Paris Men Expert"},
+  {slug:"kiehls", titel:"Kiehl's"},
+  {slug:"mixa", titel:"Mixa"},
+  {slug:"m2-beaute", titel:"M2 Beauté"}
+];
+const LOCK_SVG = (lbl) => `<svg class="lock" width="9" height="11" viewBox="0 0 9 11" ${lbl?'role="img" aria-label="passwortgeschützt"':'aria-hidden="true"'}><rect x=".5" y="4.5" width="8" height="6" fill="none" stroke="currentColor"/><path d="M2 4.5V3a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor"/></svg>`;
+const CHEV = `<svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
+function renderNav(active, slug){
+  const sub = id => {
+    if (id==="arbeiten") return ARBEITEN.map(p => ({href:`#arbeiten/${p.slug}`, t:p.titel, on: active==="arbeiten" && slug===p.slug}));
+    if (id==="kunden") return KUNDEN_MENU.map(k => ({href:`#kunden/${k.slug}`, t:k.titel, on: active==="kunden" && slug===k.slug, lock:!KUNDEN}));
+    return null;
+  };
+  $("nav").innerHTML = ROUTES.map(([id,label]) => {
+    const cur = id===active, items = sub(id);
+    const main = `<a class="ni" href="#${id}"${cur && !slug?' aria-current="page"':''}>${esc(label)}${id==="kunden" && !KUNDEN ? LOCK_SVG(true) : ''}</a>`;
+    if (!items) return main;
+    const head = id==="kunden" && !KUNDEN ? `<span class="nh">Mit Passwort</span>` : "";
+    return `<div class="ng${cur?" cur":""}" data-g="${id}">${main}<button class="nt" type="button" aria-expanded="false" aria-controls="sub-${id}" aria-label="${id==="arbeiten"?"Alle Arbeiten":"Alle Kunden"} einzeln anzeigen">${CHEV}</button>
+      <div class="nsub" id="sub-${id}">${head}${items.map(x=>`<a href="${x.href}"${x.on?' aria-current="page"':''}>${esc(x.t)}${x.lock?LOCK_SVG(false):""}</a>`).join("")}</div></div>`;
+  }).join("");
+  $("nav").querySelectorAll(".nt").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const g = b.closest(".ng"), open = !g.classList.contains("open");
+    $("nav").querySelectorAll(".ng.open").forEach(x => { x.classList.remove("open"); x.querySelector(".nt").setAttribute("aria-expanded","false"); });
+    g.classList.toggle("open", open); b.setAttribute("aria-expanded", String(open));
+  }));
 }
+function closeSubs(){ document.querySelectorAll(".ng.open").forEach(x => { x.classList.remove("open"); x.querySelector(".nt").setAttribute("aria-expanded","false"); }); }
+document.addEventListener("click", e => { if (!e.target.closest(".ng")) closeSubs(); });
+addEventListener("keydown", e => { if (e.key==="Escape" && document.querySelector(".ng.open")){ const b = document.querySelector(".ng.open .nt"); closeSubs(); b?.focus(); } });
 
 /* ---------- Platzhalter-Grafiken ---------- */
 function phSVG(i){
@@ -723,6 +807,11 @@ function viewArbeiten(){
 /* ---------- Detail ---------- */
 const EMBED_INFO = u => /youtube/.test(u) ? ["Video","YouTube"] : /xd\.adobe/.test(u) ? ["Prototyp","Adobe XD"] : /adobe\.io/.test(u) ? ["Video","Adobe"] : ["Einbettung", (()=>{try{return new URL(u).hostname}catch(e){return "extern"}})()];
 function embedSrc(u){ return u.replace("www.youtube.com/embed","www.youtube-nocookie.com/embed"); }
+const isVid = s => typeof s==="string" && /\.(mp4|webm|mov)$/i.test(s);
+/* Eigene Videos: laufen stumm in Schleife von selbst, sobald sie im Bild sind */
+function vidHTML(x, alt){
+  return `<div class="pvid"><video src="${esc(x.src)}"${x.poster?` poster="${esc(x.poster)}"`:""} muted loop playsinline preload="metadata" data-auto aria-label="${esc(alt)}"></video>${x.ton?`<button class="vsound" type="button" aria-pressed="false">Ton an</button>`:""}</div>`;
+}
 function imgHTML(src, i, alt){
   if (src && typeof src === "object") return `<button class="zoom" type="button" data-zoom="${i}" aria-label="${esc(alt)} groß anzeigen">${encBox(src, i, alt)}</button>`;
   return `<button class="zoom" type="button" data-zoom="${i}" aria-label="${esc(alt)} groß anzeigen"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"></button>`;
@@ -732,7 +821,8 @@ function blocksHTML(p){
   const label = () => `<span class="tl" aria-hidden="true"></span>`;
   (p.blocks||[]).forEach(b => {
     if (b.t==="img") b = {t:"grid", rows:[[{src:b.src, w:100}]]};
-    if (b.t==="grid"){ out.push(`<div class="mod">${b.rows.map(r=>`<div class="mrow">${r.map(x=>{const i=n++; return `<figure style="width:${x.w}%">${imgHTML(x.src, i, `${p.titel} – Bild ${i+1}`)}</figure>`;}).join("")}</div>`).join("")}</div>`); return; }
+    if (b.t==="video") b = {t:"grid", rows:[[{...b, w:b.w||100}]]};
+    if (b.t==="grid"){ out.push(`<div class="mod">${b.rows.map(r=>`<div class="mrow">${r.map(x=>{ if (isVid(x.src)) return `<figure style="width:${x.w}%">${vidHTML(x, `${p.titel} – Video`)}</figure>`; const i=n++; return `<figure style="width:${x.w}%">${imgHTML(x.src, i, `${p.titel} – Bild ${i+1}`)}</figure>`;}).join("")}</div>`).join("")}</div>`); return; }
     if (b.t==="text") out.push(`<div class="txt g12">${label()}<div class="tb">${b.p.map(x=>`<p>${x}</p>`).join("")}</div></div>`);
     else if (b.t==="credits") out.push(`<div class="txt g12"><span class="label tl">Credits</span><div class="tb"><dl class="credits">${b.groups.map(g=>`${g.h?`<dt class="ch">${esc(g.h)}</dt>`:""}${g.rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}`).join("")}</dl></div></div>`);
     else if (b.t==="embed"){ const [art,anb] = EMBED_INFO(b.src);
@@ -748,8 +838,9 @@ function viewDetail(kind, slug){
   if (i<0) return viewNotFound(kind);
   const p = list[i], prev = list[(i-1+list.length)%list.length], next = list[(i+1)%list.length];
   const back = kind==="arbeiten" ? "Alle Arbeiten" : "Alle Kundenprojekte";
-  const allImgs = (p.blocks||[]).flatMap(b => b.t==="img" ? [b.src] : b.t==="grid" ? b.rows.flat().map(x=>x.src) : []);
-  const nImg = allImgs.length, nEmb = (p.blocks||[]).filter(b=>b.t==="embed").length;
+  const allSrc = (p.blocks||[]).flatMap(b => b.t==="img" || b.t==="video" ? [b.src] : b.t==="grid" ? b.rows.flat().map(x=>x.src) : []);
+  const allImgs = allSrc.filter(x => !isVid(x));
+  const nImg = allImgs.length, nEmb = (p.blocks||[]).filter(b=>b.t==="embed").length + allSrc.filter(isVid).length;
   const meta = [
     p.kunde && ["Kunde", p.kunde],
     p.bereiche?.length && ["Bereich", p.bereiche.join(" · ")],
@@ -878,7 +969,8 @@ function viewKundenGate(err){
   };
   return `<section class="wrap g12 phead">
       <h2 class="ptitle" id="h-main" tabindex="-1">Agentur Kunden</h2>
-      <p class="lead">Arbeiten für Kund:innen zeige ich nicht öffentlich. Mit dem Passwort, das du von mir bekommen hast, siehst du sie hier.</p>
+      <p class="lead">${(()=>{ const sl = decodeURIComponent(location.hash).split("/")[1], k = KUNDEN_MENU.find(x=>x.slug===sl);
+        return k ? `Das Projekt für ${esc(k.titel)} zeige ich nur mit Passwort. Gib es hier ein, dann geht es direkt dorthin.` : "Arbeiten für Kund:innen zeige ich nicht öffentlich. Mit dem Passwort, das du von mir bekommen hast, siehst du sie hier."; })()}</p>
     </section>
     <section class="wrap"><div class="g12 gate">
       <div class="tl"><span class="label">Zugang</span>${blob("wolke","b-gate drag")}</div>
@@ -1125,7 +1217,7 @@ async function route(){
     case "kontakt":  html = viewKontakt(); break;
     default: html = viewNotFound(); sec = "";
   }
-  renderNav(sec);
+  renderNav(sec, slug);
   const v = $("view"); v.innerHTML = html;
   document.title = `${({start:"Grafikdesign aus Köln",arbeiten:"Arbeiten",kunden:"Agentur Kunden",tools:TOOLS_NAME,"ueber-mich":"Über mich",kontakt:"Kontakt"})[sec]||"Portfolio"} – Marcel Rittau`;
   wireEnc();
@@ -1160,9 +1252,36 @@ addEventListener("message", e => {
   if (e.origin !== location.origin || !e.data || !e.data.demoHeight) return;
   document.querySelectorAll(".dframe iframe").forEach(f => { if (f.contentWindow === e.source) f.style.height = e.data.demoHeight + "px"; });
 });
+let vidObs = null;
+function wireVideos(){
+  const vids = [...document.querySelectorAll("video[data-auto]")];
+  if (vidObs) vidObs.disconnect();
+  if (reduceMotion.matches){ vids.forEach(v => { v.controls = true; }); return; }
+  vidObs = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting){ v.play().catch(()=>{ v.controls = true; }); } else v.pause();
+  }), {threshold:.25}) : null;
+  vids.forEach(v => vidObs ? vidObs.observe(v) : v.play().catch(()=>{}));
+  document.querySelectorAll(".vsound").forEach(b => b.addEventListener("click", () => {
+    const v = b.parentElement.querySelector("video"); v.muted = !v.muted;
+    if (!v.muted) v.play().catch(()=>{});
+    b.textContent = v.muted ? "Ton an" : "Ton aus"; b.setAttribute("aria-pressed", String(!v.muted));
+  }));
+}
+/* Burger-Menü (nur mobil sichtbar) */
+function setMenu(open){
+  const t = document.querySelector(".top"), b = $("burger");
+  t.classList.toggle("open", open); b.setAttribute("aria-expanded", String(open));
+  b.querySelector(".bl").textContent = open ? "Schließen" : "Menü";
+}
+$("burger").addEventListener("click", () => setMenu(!document.querySelector(".top").classList.contains("open")));
+$("nav").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".top.open")){ setMenu(false); $("burger").focus(); } });
+addEventListener("hashchange", () => setMenu(false));
 function focusHead(){ const hh=$("h-main"); if(hh){ hh.focus({preventScroll:true}); } }
 function wire(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("video[data-motion]").forEach(v => { v.removeAttribute("autoplay"); v.pause(); });
+  wireVideos();
   const hp = $("hoverprev");
   if (hp && matchMedia("(hover: hover)").matches){
     const im = hp.querySelector("img");
