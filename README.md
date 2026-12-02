@@ -13,7 +13,8 @@ Statische Seite ohne Build-Schritt, ohne externe Schriften und ohne Tracking. L�
 | `kunden/*.bin` | Die Kundenbilder, jedes einzeln verschlüsselt |
 | `kunden-verschluesseln.html` | Werkzeug zum Bearbeiten, Bilder hinzufügen, Passwort ändern. **Nicht hochladen.** |
 | `impressum.html`, `datenschutz.html` | Rechtliches. Im Datenschutz noch den Hosting-Anbieter eintragen |
-| `tools/` | Platz für Loop Lab und die Photoshop-Skripte |
+| `tools/loop-lab.html` | Loop Lab, eingebettet unter „Hier ausprobieren“ und als Download |
+| `tools/demos/` | Klickbare Demos der vier Photoshop-Skripte, aus den Simulationen der Präsentation übernommen, Kundenbilder durch Platzhalter ersetzt. `demo.css` und `demo.js` gelten für alle vier |
 
 ## Lokal ansehen
 
@@ -42,3 +43,7 @@ Beim Passwortwechsel bleiben die Bilder gültig. Ein kurzes Passwort wie `rittau
 ## Downloads für Tools
 
 Datei in `tools/` legen und bei der Aktion `href` eintragen, z. B. `{typ:"datei",label:"Loop Lab öffnen",href:"tools/loop-lab.html"}`. Solange `href:null` ist, ist der Button deaktiviert.
+
+## Skript-Demos
+
+Jedes Skript hat im Feld `demo` den Pfad zu seiner Demo, z. B. `demo:"tools/demos/layer-name-editor.html"`. Ein Klick auf den Namen oder „Demo ansehen“ öffnet sie. Sie läuft von selbst Schritt für Schritt durch (5 s pro Schritt, dann von vorn). Wer klickt, Pfeiltasten drückt oder einen Schritt wählt, übernimmt; ▶ startet die Automatik wieder. Es läuft immer nur eine Demo.

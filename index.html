@@ -206,6 +206,14 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 .facts li{padding-top:4px;border-top:var(--hair)}
 .embed{grid-column:1/-1;margin-top:20px}
 .embed iframe{display:block;width:100%;height:min(80vh,820px);border:var(--rule);background:var(--field)}
+.embed.hoch iframe{height:min(86vh,900px);min-height:560px}
+.demo{grid-column:1/-1;margin:20px 0 0;display:flex;flex-direction:column;gap:8px}
+.dframe{border:var(--rule);background:#4C5160}
+.dframe iframe{display:block;width:100%;border:0}
+.demo figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tpick{appearance:none;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer}
+.tpick:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.trow.picked .ticon{background:var(--lime)}
 .tlist{border-bottom:var(--rule);margin-bottom:24px}
 .tgroup{padding-top:40px}
 
@@ -429,24 +437,29 @@ const TOOLS = [
   { id:"loop-lab", titel:"Loop Lab", tags:[["Web-App","lime"],["100 % lokal","org"]],
     text:"MP4 rein. GIF raus. Ein Exporttool für Banner-GIFs, das komplett im Browser läuft. Erst prüfst du die Vorschau an einem Beispiel, dann läuft der ganze Stapel mit denselben Einstellungen.",
     facts:["Zielgröße automatisch, z. B. max. 300 KB","Geschützte Markenfarben bleiben exakt","Ordner beobachten","ZIP oder Zielordner","eigener GIF89a-/LZW-Encoder","offline, kein Upload"],
-    icon:"looplab", aktionen:[{typ:"datei",label:"Loop Lab öffnen",href:null}] },
+    icon:"looplab", embed:"tools/loop-lab.html", embedHoch:true,
+    aktionen:[{typ:"embed",label:"Hier ausprobieren"},{typ:"link",label:"In neuem Tab öffnen",href:"tools/loop-lab.html"},{typ:"datei",label:"Herunterladen",href:"tools/loop-lab.html",laden:true}] },
   { gruppe:"Photoshop-Skripte", sub:"4 Skripte · ExtendScript (.jsx)" },
   { id:"layer-name-editor", titel:"Layer Name Editor", tags:[["Benennen","pink"]],
     text:"Benennt ausgewählte oder alle Ebenen um. Pro Durchlauf gilt eine Regel: Präfix, Suffix, Entfernen, Einfügen oder Ersetzen. Auf Wunsch legt das Skript vorher einen Snapshot im Protokoll an.",
     facts:["5 Regeln","Snapshot vor dem Umbenennen","Meldung mit Anzahl geänderter Namen"],
-    icon:"ps1", aktionen:[{typ:"datei",label:"Skript laden",href:null}] },
+    icon:"ps1", demo:"tools/demos/layer-name-editor.html",
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] },
   { id:"smartobjekt-text-fr", titel:"Smartobjekt Text-F&R", tags:[["Bearbeiten","lav"]],
     text:"Findet und ersetzt Text in Smartobjekten, also genau dort, wo die normale Suche von Photoshop nicht hinkommt. Andere Ebenen werden übersprungen und in der Meldung genannt.",
     facts:["Aus 30 wird 32, 130 und 300 bleiben","übersprungene Ebenen werden gelistet"],
-    icon:"ps2", aktionen:[{typ:"datei",label:"Skript laden",href:null}] },
+    icon:"ps2", demo:"tools/demos/smartobjekt-text-fr.html",
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] },
   { id:"artboard-export", titel:"Artboard Export", tags:[["Exportieren","lime"]],
     text:"Exportiert sichtbare Artboards pro Sprache in einen Sammelordner. Hat ein Artboard einen transparenten Rand, wird es ein PNG, sonst ein JPG. Am Ende kommt ein Abschlussbericht.",
     facts:["DE · FR · IT · EN · DFIE-Fallback","JPG-Qualität 1–12, Standard 8","Ordner „…_Export“"],
-    icon:"ps3", aktionen:[{typ:"datei",label:"Skript laden",href:null}] },
+    icon:"ps3", demo:"tools/demos/artboard-export.html",
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] },
   { id:"bereinige-ordner", titel:"Bereinige Photoshop-Ordner", tags:[["Bereinigen","org"]],
     text:"Räumt ganze Ordner mit PSD- und PSB-Dateien auf. Das Skript arbeitet nur auf Kopien im Unterordner „Bereinigt“ und überschreibt nichts. Die Originale bleiben, wie sie sind.",
     facts:["Stapel für PSD und PSB","Originale bleiben unberührt"],
-    icon:"ps4", aktionen:[{typ:"datei",label:"Skript laden",href:null}] }
+    icon:"ps4", demo:"tools/demos/bereinige-ordner.html",
+    aktionen:[{typ:"demo",label:"Demo ansehen"},{typ:"datei",label:"Skript laden",href:null}] }
 ];
 
 /* ===================================================================== */
@@ -462,6 +475,7 @@ const INHALT = window.ARBEITEN_INHALT || {};
 ARBEITEN.forEach(p => { const x = INHALT[p.slug]; if (x){ p.blocks = x.blocks; if (x.cover) p.cover = x.cover; } });
 let filter = "Alle";
 const embedOpen = new Set();
+let demoOpen = null;      // gewähltes Skript, dessen Demo läuft
 
 /* ---------- Logo ---------- */
 (function(){
@@ -902,23 +916,28 @@ function viewTools(){
     n++;
     const acts = t.aktionen.map(a => {
       if (a.typ==="embed") return `<button class="btn primary" type="button" data-embed="${t.id}" aria-expanded="${embedOpen.has(t.id)}" aria-controls="embed-${t.id}">${embedOpen.has(t.id)?"Einbettung schließen":esc(a.label)}</button>`;
+      if (a.typ==="demo") return `<button class="btn primary" type="button" data-demo="${t.id}" aria-expanded="${demoOpen===t.id}" aria-controls="demo-${t.id}">${demoOpen===t.id?"Demo schließen":esc(a.label)}</button>`;
       if (a.typ==="link") return `<a class="btn" href="${esc(a.href)}" target="_blank" rel="noopener">${esc(a.label)} ↗</a>`;
       if (a.typ==="datei") return a.href
-        ? `<a class="btn" href="${esc(a.href)}" ${/\.html?$/.test(a.href)?'target="_blank" rel="noopener"':'download'}>${esc(a.label)}</a>`
+        ? `<a class="btn" href="${esc(a.href)}" ${/\.html?$/.test(a.href)&&!a.laden?'target="_blank" rel="noopener"':'download'}>${esc(a.label)}${a.laden?" ↓":""}</a>`
         : `<button class="btn" type="button" disabled title="Noch keine Datei hinterlegt. Trage den Pfad im Feld „href“ ein.">${esc(a.label)}</button>`;
       return "";
     }).join("");
     const datei = t.aktionen.find(a=>a.typ==="datei");
     parts.push(`<article class="trow" id="tool-${t.id}">
       <span class="num label">${pad(n)}/</span>
-      <div class="thead"><div class="tname">${toolIcon(t.icon)}<h3>${esc(t.titel)}</h3></div><span class="tagline">${t.tags.map(([l])=>esc(l)).join(" · ")}</span></div>
+      <div class="thead"><div class="tname">${toolIcon(t.icon)}<h3>${t.demo?`<button class="tpick" type="button" data-demo="${t.id}" aria-controls="demo-${t.id}">${esc(t.titel)}</button>`:esc(t.titel)}</h3></div><span class="tagline">${t.tags.map(([l])=>esc(l)).join(" · ")}</span></div>
       <div class="tbody">
         <p>${esc(t.text)}</p>
         <ul class="facts">${t.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
         ${t.hinweis?`<p class="hint">${esc(t.hinweis)}</p>`:""}
       </div>
       <div class="tact">${acts}${datei && !datei.href?`<span class="label">Download folgt</span>`:""}</div>
-      ${embedOpen.has(t.id)?`<div class="embed" id="embed-${t.id}"><iframe src="${esc(SKINCARE_URL)}" title="${esc(t.titel)} – eingebettet" loading="lazy" referrerpolicy="no-referrer"></iframe></div>`:""}
+      ${embedOpen.has(t.id)?`<div class="embed${t.embedHoch?" hoch":""}" id="embed-${t.id}"><iframe src="${esc(t.embed||SKINCARE_URL)}" title="${esc(t.titel)} – eingebettet" loading="lazy" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div>`:""}
+      ${t.demo?`<figure class="demo" id="demo-${t.id}" ${demoOpen===t.id?"":"hidden"}>
+        <div class="dframe" data-src="${esc(t.demo)}" data-title="Demo ${esc(t.titel)}: klickbare Simulation in Photoshop"></div>
+        <figcaption class="label"><span>Simulation · läuft von selbst, klicken zum Übernehmen · Bilder sind Platzhalter</span></figcaption>
+      </figure>`:""}
     </article>`);
   });
   if (open) parts.push(`</div></div>`);
@@ -1036,6 +1055,33 @@ async function route(){
   wire();
   Goo.scan();
 }
+/* Skript-Demos: immer nur eine läuft, ohne die Seite neu aufzubauen (eine offene Einbettung bleibt erhalten) */
+function setDemo(id, scroll){
+  demoOpen = id;
+  document.querySelectorAll(".demo").forEach(box=>{
+    const on = box.id === "demo-"+id, fr = box.querySelector(".dframe");
+    box.hidden = !on;
+    if (on){
+      if (!fr.firstChild){ // erst beim Öffnen laden; startet bei Schritt 1 und läuft von selbst
+        const f = document.createElement("iframe");
+        f.src = fr.dataset.src; f.title = fr.dataset.title; f.loading = "eager";
+        f.style.height = Math.round(fr.clientWidth * 948 / 1920 + 110) + "px";
+        fr.appendChild(f);
+      }
+      if (scroll){ const r = box.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) box.scrollIntoView({block:"center",behavior:reduceMotion.matches?"auto":"smooth"}); }
+    } else fr.innerHTML = ""; // geschlossen: Demo stoppen
+  });
+  document.querySelectorAll("button[data-demo]").forEach(b=>{
+    const on = b.dataset.demo === id; b.setAttribute("aria-expanded", on);
+    if (b.classList.contains("btn")) b.textContent = on ? "Demo schließen" : "Demo ansehen";
+    b.closest(".trow")?.classList.toggle("picked", on);
+  });
+}
+/* Höhe der Demo-Rahmen: die Demo meldet, wie hoch sie gerade ist */
+addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || !e.data.demoHeight) return;
+  document.querySelectorAll(".dframe iframe").forEach(f => { if (f.contentWindow === e.source) f.style.height = e.data.demoHeight + "px"; });
+});
 function focusHead(){ const hh=$("h-main"); if(hh){ hh.focus({preventScroll:true}); } }
 function wire(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("video[data-motion]").forEach(v => { v.removeAttribute("autoplay"); v.pause(); });
@@ -1051,6 +1097,8 @@ function wire(){
   document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{
     filter=b.dataset.filter; const y=scrollY; route().then(()=>{ scrollTo(0,y); document.querySelector(`[data-filter="${CSS.escape(filter)}"]`)?.focus(); });
   }));
+  document.querySelectorAll("[data-demo]").forEach(b=>b.addEventListener("click",()=>setDemo(demoOpen===b.dataset.demo?null:b.dataset.demo, true)));
+  if (demoOpen) setDemo(demoOpen, false);
   document.querySelectorAll("[data-embed]").forEach(b=>b.addEventListener("click",()=>{
     const id=b.dataset.embed; embedOpen.has(id)?embedOpen.delete(id):embedOpen.add(id);
     const y=scrollY; route().then(()=>{ scrollTo(0,y); document.querySelector(`[data-embed="${id}"]`)?.focus(); });

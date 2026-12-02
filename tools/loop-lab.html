@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop Lab – MP4 zu GIF, lokal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22c%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2262%22%20r%3D%2223.5%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%3E%3Cpath%20class%3D%22wave%22%20d%3D%22M-22%2067%20Q-10%2061%202%2067%20T26%2067%20T50%2067%20T74%2067%20T98%2067%20V100%20H-22%20Z%22%20fill%3D%22%23CDF443%22/%3E%3C/g%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23151412%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M56%2035.67%20A27%2027%200%201%201%2034.51%2039.88%22/%3E%3Cpath%20d%3D%22M32.47%2047.42%20L34.51%2039.88%20L26.73%2039.22%22/%3E%3Cpath%20d%3D%22M44%2035.67%20V21%20H40.5%20V14%20H59.5%20V21%20H56%20V35.67%22/%3E%3C/g%3E%3C/svg%3E">
+<!--
+  Loop Lab · lokales MP4-zu-GIF-Studio
+  Eigenständiger Code ohne Fremdbibliotheken (GIF89a-/LZW-Encoder, Median-Cut-Quantisierung,
+  Floyd–Steinberg-Dithering, ZIP-Writer). Keine Netzwerkzugriffe, keine externen Ressourcen.
+-->
+<style>
+:root{
+  --paper:#F3EEE3; --paper-2:#E9E2D2; --paper-3:#DED5C1;
+  --ink:#151412; --ink-2:#4A463E; --ink-3:#6E685C;
+  --lime:#CDF443; --lav:#BCA9F7; --pink:#FFA6D0; --orange:#FF6B1A;
+  --err-bg:#FFD9E9; --err:#8A1500; --ok:#1F5A00;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --rule: 1px solid var(--ink);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:15px/1.45 var(--sans); -webkit-font-smoothing:antialiased;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:100vh; height:100dvh; overflow:hidden;
+}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink); outline-offset:2px; box-shadow:0 0 0 6px var(--lime)}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Kopf ---------- */
+.top{display:grid; grid-template-columns:auto 1fr auto; align-items:end; gap:28px; padding:16px 24px 14px; position:relative; overflow:hidden}
+.brand{display:flex; align-items:center; gap:14px}
+.mark{width:clamp(58px,6vw,84px); height:clamp(58px,6vw,84px); flex:none; margin:-10px -10px -4px -14px}
+.mark .wave{fill:var(--lime)}
+.mark .lines{fill:none; stroke:var(--ink); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round}
+body.busy .mark .wave{animation:wave 1.2s linear infinite}
+@keyframes wave{to{transform:translateX(24px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0; font-size:clamp(38px,4.4vw,64px); line-height:.86; font-weight:850; letter-spacing:-.055em}
+.claim{margin:0; font-size:clamp(16px,1.5vw,21px); line-height:1.08; font-weight:700; letter-spacing:-.02em; max-width:30ch}
+.claim span{color:var(--ink-3); font-weight:500}
+.facts{display:flex; gap:8px; list-style:none; margin:0; padding:0; flex-wrap:wrap; justify-content:flex-end; position:relative; z-index:1}
+.facts li{font:600 12px/1 var(--mono); text-transform:uppercase; letter-spacing:.04em; padding:7px 10px; border:var(--rule); border-radius:99px; background:var(--paper)}
+.facts li.lime{background:var(--lime)}
+.facts li.lav{background:var(--lav)}
+.top{padding-right:150px}
+.deco{position:absolute; right:0; top:0; width:130px; height:100%; pointer-events:none; border-left:var(--rule)}
+
+/* ---------- Raster ---------- */
+.app{display:grid; grid-template-columns:minmax(250px,292px) minmax(0,1fr) minmax(320px,384px); min-height:0; border-top:var(--rule)}
+.col{overflow:auto; min-height:0; padding:18px 22px 32px}
+.col + .col{border-left:var(--rule)}
+.sec-h{display:flex; align-items:baseline; gap:12px; margin:0 0 14px}
+.sec-n{font:700 12px/1 var(--mono); display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--ink); color:var(--paper); transform:translateY(-4px)}
+.sec-h h2{margin:0; font-size:26px; line-height:1; font-weight:800; letter-spacing:-.035em}
+.sec-h .aside{margin-left:auto; font:500 12px/1.2 var(--mono); color:var(--ink-3); text-align:right; overflow-wrap:anywhere}
+.hint{margin:6px 0 0; font-size:13px; color:var(--ink-2)}
+.mono{font-family:var(--mono)}
+
+/* ---------- Buttons ---------- */
+.btn{appearance:none; border:var(--rule); background:var(--paper); border-radius:99px; padding:9px 16px; font-weight:650; font-size:14px; cursor:pointer; line-height:1.1; white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--paper-2)}
+.btn.primary{background:var(--ink); color:var(--paper)}
+.btn.primary:hover:not(:disabled){background:#000}
+.btn.lime{background:var(--lime)}
+.btn.lime:hover:not(:disabled){background:#BCE52E}
+.btn.small{padding:5px 10px; font-size:12.5px}
+.btn.icon{width:32px; height:32px; padding:0; display:inline-grid; place-items:center; font-size:18px; font-weight:700; flex:none}
+.btn:disabled{opacity:.42; cursor:not-allowed}
+.linkbtn{appearance:none; border:0; background:none; padding:0; font-size:12.5px; text-decoration:underline; text-underline-offset:2px; cursor:pointer; color:var(--ink-2)}
+.linkbtn:disabled{opacity:.4; cursor:not-allowed}
+
+/* ---------- Warteschlange ---------- */
+.drop{border:1.5px dashed var(--ink); border-radius:18px 18px 18px 0; padding:16px; background:var(--paper); text-align:left; transition:background .15s}
+.drop.over{background:var(--lime)}
+.drop strong{display:block; font-size:18px; letter-spacing:-.02em; line-height:1.15; margin-bottom:10px}
+.drop .btns{display:flex; gap:8px; flex-wrap:wrap}
+.qmeta{display:flex; justify-content:space-between; align-items:center; margin:16px 0 6px; font:500 12px/1.2 var(--mono); color:var(--ink-2); gap:8px}
+.queue{list-style:none; margin:0; padding:0; border-top:var(--rule)}
+.queue li{border-bottom:1px solid var(--paper-3); padding:10px 0 10px; display:grid; grid-template-columns:28px minmax(0,1fr); gap:2px 10px}
+.queue li.sample{background:linear-gradient(var(--lime),var(--lime)) left top/4px 100% no-repeat; padding-left:10px; margin-left:-10px}
+.queue .num{font:600 12px/1.6 var(--mono); color:var(--ink-3)}
+.queue .name{font-weight:650; font-size:14px; overflow-wrap:anywhere; line-height:1.25}
+.queue .path{font:11.5px/1.3 var(--mono); color:var(--ink-3); overflow-wrap:anywhere}
+.queue .info{grid-column:2; font:12px/1.35 var(--mono); color:var(--ink-2)}
+.queue .info .bad{color:var(--err); white-space:pre-line}
+.queue .acts{grid-column:2; display:flex; gap:12px; margin-top:4px; align-items:center; flex-wrap:wrap}
+.tag{display:inline-block; font:700 10.5px/1 var(--mono); text-transform:uppercase; letter-spacing:.05em; padding:4px 7px; border-radius:99px; border:1px solid var(--ink); vertical-align:1px}
+.tag.lime{background:var(--lime)} .tag.lav{background:var(--lav)} .tag.pink{background:var(--pink)} .tag.org{background:var(--orange); color:#000} .tag.ink{background:var(--ink); color:var(--paper)}
+.empty-q{padding:18px 0; color:var(--ink-3); font-size:13.5px}
+.conflict{margin-top:10px; padding:10px 12px; background:var(--err-bg); border-left:4px solid var(--err); font-size:13px}
+
+/* ---------- Bühne ---------- */
+.panes{display:grid; grid-template-columns:1fr 1fr; gap:0; border-top:var(--rule); border-bottom:var(--rule)}
+.pane{margin:0; padding:14px 0 14px; min-width:0}
+.pane + .pane{border-left:var(--rule); padding-left:18px}
+.pane:first-child{padding-right:18px}
+.pane figcaption{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-weight:700; font-size:15px; letter-spacing:-.01em}
+.media{position:relative; background:var(--paper-2); aspect-ratio:16/10; display:grid; place-items:center; overflow:hidden}
+.media canvas,.media img{max-width:100%; max-height:100%; width:auto; height:auto; display:block; image-rendering:auto}
+.media .ph{display:grid; place-items:center; gap:8px; text-align:center; padding:16px; color:var(--ink-2); font-size:13px}
+.media .ph svg{width:min(170px,60%); height:auto}
+.media:has(.diag){aspect-ratio:auto; min-height:180px; place-items:stretch}
+.media .ph.diag{white-space:pre-line; text-align:left; place-items:start; align-content:start; font-size:12.5px; line-height:1.45}
+.media .phlabel{font:700 10.5px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; border:1px dashed var(--ink-2); padding:5px 8px; border-radius:99px}
+.media .busyov{position:absolute; inset:0; display:grid; place-items:center; background:rgba(243,238,227,.72); font-weight:700}
+.pane.stale .media img{filter:grayscale(.85) opacity(.55)}
+.meta{display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:10px 0 0; font:12.5px/1.35 var(--mono)}
+.meta dt{color:var(--ink-3)} .meta dd{margin:0; overflow-wrap:anywhere}
+.staleNote{display:none; margin:10px 0 0; padding:9px 12px; background:var(--lav); font-weight:650; font-size:13.5px}
+.pane.stale .staleNote{display:block}
+.protstat{margin:14px 0 0; font-size:13px; color:var(--ink-2)}
+.stage-empty{display:grid; grid-template-columns:auto 1fr; gap:24px; align-items:center; padding:20px 0 26px; border-top:var(--rule); border-bottom:var(--rule)}
+.stage-empty svg{width:200px; height:auto}
+.stage-empty h3{margin:0 0 6px; font-size:clamp(26px,3vw,40px); line-height:.95; letter-spacing:-.045em; font-weight:850}
+.stage-empty p{margin:0; color:var(--ink-2); max-width:42ch}
+.export{margin-top:26px}
+.target{display:grid; gap:10px; padding:14px 0; border-top:var(--rule)}
+.target .line{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.results{list-style:none; margin:0; padding:0; border-top:var(--rule)}
+.results li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:9px 0; border-bottom:1px solid var(--paper-3); align-items:center}
+.results .rn{font-weight:650; font-size:14px; overflow-wrap:anywhere}
+.results .rm{grid-column:1; font:12px/1.35 var(--mono); color:var(--ink-2)}
+.results .rm.bad{color:var(--err); white-space:pre-line}
+.results .ra{grid-row:1 / span 2; grid-column:2}
+.zipline{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 0}
+
+/* ---------- Einstellungen ---------- */
+fieldset{border:0; margin:0; padding:14px 0 16px; border-top:var(--rule); min-width:0}
+legend{float:left; width:100%; padding:0; margin:0 0 10px; font-weight:800; font-size:16px; letter-spacing:-.02em}
+legend + *{clear:both}
+fieldset:disabled{opacity:.6}
+.seg{position:relative; display:inline-flex; border:var(--rule); border-radius:99px; overflow:hidden; flex-wrap:wrap}
+.seg input{position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; pointer-events:none}
+.seg label{padding:7px 13px; font-size:13.5px; font-weight:650; cursor:pointer; border-left:var(--rule)}
+.seg label:first-of-type{border-left:0}
+.seg input:checked + label{background:var(--lime)}
+.seg input:focus-visible + label{outline:3px solid var(--ink); outline-offset:-3px}
+.field{display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 10px; margin-top:10px}
+.field label{font-size:13.5px; font-weight:600}
+.field input[type=number],.field input[type=text]{width:96px; padding:6px 8px; border:var(--rule); border-radius:8px; background:#FBF8F1; font-family:var(--mono); font-size:13.5px; text-align:right}
+.field input[type=range]{grid-column:1 / -1; width:100%; accent-color:var(--ink)}
+.field .unit{font:12px var(--mono); color:var(--ink-3)}
+.check{display:flex; gap:8px; align-items:flex-start; margin-top:10px; font-size:13.5px; font-weight:600; cursor:pointer}
+.check input{margin-top:3px; accent-color:var(--ink); width:16px; height:16px; flex:none}
+.allow{margin:4px 0 6px 24px}
+.allow .check{margin-top:5px; font-weight:500}
+.emergency{margin-top:10px; padding-top:8px; border-top:1px dashed var(--paper-3)}
+.emergency .subhead{margin-top:0; color:var(--ink-3); opacity:.8}
+.emergency .check{color:var(--ink-3); font-size:12.5px; font-weight:400; margin-top:3px}
+.emergency .check input{width:13px; height:13px; opacity:.55; accent-color:var(--ink-3)}
+.emergency .check:has(input:checked){color:var(--err); font-weight:600}
+.emergency .check:has(input:checked) input{opacity:1; accent-color:var(--err)}
+.invalid{border-color:var(--err)!important; background:var(--err-bg)!important}
+.prot{list-style:none; margin:0; padding:0}
+.prot li{display:flex; align-items:center; gap:8px; padding:5px 0}
+.sw{width:28px; height:28px; border-radius:50%; border:var(--rule); flex:none; background:transparent}
+.sw.none{background:repeating-linear-gradient(45deg,var(--paper-2) 0 4px,var(--paper) 4px 8px)}
+.prot input{width:110px; padding:6px 8px; border:var(--rule); border-radius:8px; background:#FBF8F1; font:13.5px var(--mono); text-transform:uppercase}
+.prot input[readonly]{background:transparent; border-style:dashed}
+.prot .lock{font:600 11px var(--mono); color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em}
+.prot .msg{font-size:12px; color:var(--err)}
+.subhead{font:700 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); margin:12px 0 4px}
+.honest{margin:12px 0 0; padding:10px 12px; border-left:4px solid var(--orange); background:#FBF6EC; font-size:12.8px; color:var(--ink-2)}
+.estimate{margin:0; padding:12px 0; border-top:var(--rule); font:12.5px/1.45 var(--mono)}
+.errors{margin:0; padding:10px 12px 10px 28px; background:var(--err-bg); border-left:4px solid var(--err); color:var(--err); font-size:13px; font-weight:600}
+.errors:empty{display:none}
+
+/* ---------- Leiste ---------- */
+.bar{border-top:var(--rule); background:var(--paper); display:grid; grid-template-columns:minmax(0,1.2fr) minmax(240px,1fr) auto; gap:18px; align-items:center; padding:11px 22px; position:relative; z-index:5}
+.status{font-size:13.5px; font-weight:600; min-height:1.4em; overflow-wrap:anywhere}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)}
+.progs{display:grid; gap:5px}
+.prog{display:grid; grid-template-columns:62px 1fr 52px; gap:8px; align-items:center; font:11.5px/1 var(--mono); color:var(--ink-2)}
+.prog .pv{text-align:right}
+progress{appearance:none; -webkit-appearance:none; width:100%; height:9px; border:1px solid var(--ink); border-radius:99px; background:var(--paper-2); overflow:hidden}
+progress::-webkit-progress-bar{background:var(--paper-2)}
+progress::-webkit-progress-value{background:var(--orange)}
+progress::-moz-progress-bar{background:var(--orange)}
+.actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+
+
+
+/* ---------- Vollbild ---------- */
+.fsbtn{margin-left:auto}
+.fs-bar{display:none}
+#gifMedia:fullscreen{background:var(--paper); aspect-ratio:auto; width:100vw; height:100vh; display:grid; place-items:center; overflow:auto; padding:56px 24px 24px}
+#gifMedia:fullscreen img{max-width:calc(100vw - 48px); max-height:calc(100vh - 80px); width:auto; height:auto; cursor:zoom-in; outline:1px solid var(--ink)}
+#gifMedia:fullscreen.actual{place-items:start center}
+#gifMedia:fullscreen.actual img{max-width:none; max-height:none; cursor:zoom-out}
+#gifMedia:fullscreen .fs-bar{display:flex; gap:10px; align-items:center; position:fixed; top:0; left:0; right:0; padding:10px 18px; background:var(--paper); border-bottom:var(--rule); font:600 12.5px/1.2 var(--mono); z-index:2}
+#gifMedia:fullscreen .fs-bar span{margin-right:auto; overflow-wrap:anywhere}
+
+
+/* ---------- Ordner beobachten ---------- */
+.watch{margin-top:14px; padding:12px 14px; background:var(--lav); border:var(--rule); border-radius:0 18px 18px 18px}
+.watch .wtop{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.watch .wname{font-size:15px; overflow-wrap:anywhere}
+.watch .tag.lav{background:var(--paper)}
+.watch .wstat{font:12px/1.4 var(--mono); margin-top:6px}
+.watch .wstat.bad{color:var(--err); font-weight:700}
+.watch .hint{color:var(--ink)}
+.pulse{width:10px; height:10px; border-radius:50%; background:var(--ink); animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.55); opacity:.4}}
+
+/* ---------- Abschlussdialog ---------- */
+dialog{border:var(--rule); border-radius:22px 22px 22px 0; background:var(--paper); color:var(--ink); padding:28px 30px 24px; width:min(520px, calc(100vw - 32px)); overflow:hidden; position:fixed}
+dialog::backdrop{background:rgba(21,20,18,.42)}
+dialog h2{margin:0 0 10px; font-size:clamp(28px,3.4vw,38px); line-height:.98; letter-spacing:-.045em; font-weight:850; max-width:16ch; position:relative}
+dialog p{position:relative}
+.dlg-deco{position:absolute; right:0; bottom:0; width:120px; height:120px; pointer-events:none}
+.dlg-kicker{margin:0 0 8px; font:700 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3)}
+#doneText{margin:0 0 12px; font-size:15px; max-width:40ch}
+.dlg-warn{margin:0 0 12px; padding:9px 12px; background:var(--lav); font-weight:600; font-size:13.5px; max-width:44ch}
+.dlg-extra{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px; position:relative}
+.dlg-actions{display:flex; gap:10px; flex-wrap:wrap; position:relative; padding-top:16px; border-top:var(--rule); max-width:calc(100% - 90px)}
+.dlg-actions .btn{font-size:15px; padding:11px 20px}
+#doneCloseHint{position:relative; max-width:calc(100% - 100px)}
+
+/* ---------- schmalere Bildschirme ---------- */
+@media (max-width:1100px){
+  body{display:block; height:auto; overflow:visible}
+  .app{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}
+  .col{overflow:visible}
+  .col-settings{grid-column:1 / -1; border-left:0!important; border-top:var(--rule)}
+  #fsAll{columns:2 320px; column-gap:36px}
+  #fsAll > fieldset{break-inside:avoid}
+  .bar{position:sticky; bottom:0; grid-template-columns:1fr; gap:10px}
+  .actions{justify-content:flex-start}
+  .deco{display:none}
+  .top{padding-right:24px}
+}
+@media (max-width:760px){
+  .top{grid-template-columns:1fr; gap:10px}
+  .facts{justify-content:flex-start}
+  .app{grid-template-columns:1fr}
+  .col + .col{border-left:0; border-top:var(--rule)}
+  #fsAll{columns:auto}
+  .panes{grid-template-columns:1fr}
+  .pane + .pane{border-left:0; border-top:var(--rule); padding-left:0}
+  .pane:first-child{padding-right:0}
+  .stage-empty{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important; transition:none!important; scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 100 100" role="img" aria-label="Loop-Lab-Logo: Kolben, dessen Bauch ein Kreispfeil ist">
+      <defs><clipPath id="ll-in"><circle cx="50" cy="62" r="23.5"/></clipPath></defs>
+      <g clip-path="url(#ll-in)"><path class="wave" d="M-22 67 Q-10 61 2 67 T26 67 T50 67 T74 67 T98 67 V100 H-22 Z"/></g>
+      <g class="lines">
+        <path d="M56 35.67 A27 27 0 1 1 34.51 39.88"/>
+        <path d="M32.47 47.42 L34.51 39.88 L26.73 39.22"/>
+        <path d="M44 35.67 V21 H40.5 V14 H59.5 V21 H56 V35.67"/>
+      </g>
+    </svg>
+    <h1>Loop Lab</h1>
+  </div>
+  <p class="claim">MP4 rein. GIF raus.<br><span>Ein Exporttool von Marcel Rittau &lt;3</span></p>
+  <ul class="facts" aria-label="Eigenschaften">
+    <li class="lime">100&nbsp;% lokal</li>
+    <li>offline</li>
+    <li class="lav" id="engineMode">Rechenmodus …</li>
+  </ul>
+  <svg class="deco" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M130 0 A70 70 0 0 1 60 70 L60 0 Z" fill="var(--pink)" transform="translate(0,0)"/>
+    <path d="M0 100 A40 40 0 0 1 80 100 Z" fill="var(--lav)"/>
+    <circle cx="28" cy="30" r="14" fill="var(--orange)"/>
+    <circle cx="108" cy="80" r="9" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+  </svg>
+</header>
+
+<div class="app">
+  <!-- 01 Warteschlange -->
+  <section class="col col-queue" aria-labelledby="h-queue">
+    <div class="sec-h"><span class="sec-n">01</span><h2 id="h-queue">Videos</h2></div>
+    <div class="drop" id="drop">
+      <strong>MP4-Dateien oder einen Ordner hierher ziehen</strong>
+      <div class="btns">
+        <button class="btn primary" type="button" id="pickFiles">Dateien wählen</button>
+        <button class="btn" type="button" id="pickFolder">Ordner wählen</button>
+        <button class="btn" type="button" id="watchBtn" hidden>Ordner beobachten</button>
+      </div>
+      <p class="hint">Chrome fragt bei Ordnern eventuell „Dateien hochladen?“. Es wird nichts hochgeladen – die Videos bleiben auf deinem Mac.</p>
+      <input type="file" id="fileInput" accept=".mp4,video/mp4" multiple hidden>
+      <input type="file" id="folderInput" webkitdirectory multiple hidden>
+    </div>
+    <div class="watch" id="watchPanel" hidden>
+      <div class="wtop"><span class="pulse" aria-hidden="true"></span><span class="tag lav">Beobachtet</span><strong class="wname"></strong></div>
+      <div class="wstat" aria-live="polite"></div>
+      <p class="hint">Neue MP4s landen automatisch in der Liste. Läuft der Stapel, werden sie sofort verarbeitet. Loop Lab muss dafür geöffnet und sichtbar bleiben – in einem verdeckten oder minimierten Fenster pausiert Chrome die Videos.</p>
+      <button class="linkbtn" type="button" id="watchEnd">Beobachtung beenden</button>
+    </div>
+    <div class="qmeta"><span id="qcount">Keine Videos</span><button class="linkbtn" type="button" id="clearQueue" disabled>Liste leeren</button></div>
+    <ol class="queue" id="queue" aria-label="Warteschlange"></ol>
+    <p class="empty-q" id="emptyQ">Noch nichts geladen. Sortiert wird nach Dateiname; das erste Video dient als Beispiel.</p>
+    <div class="conflict" id="conflict" hidden></div>
+  </section>
+
+  <!-- 02 Vorschau + 04 Export -->
+  <main class="col col-stage" aria-labelledby="h-stage">
+    <div class="sec-h"><span class="sec-n">02</span><h2 id="h-stage">Vorschau</h2><span class="aside" id="sampleName"></span></div>
+
+    <div class="stage-empty" id="stageEmpty">
+      <svg viewBox="0 0 200 160" role="img" aria-label="Grafischer Platzhalter">
+        <rect x="0" y="0" width="200" height="160" fill="var(--paper-2)"/>
+        <circle cx="60" cy="52" r="30" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="90" cy="52" r="30" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="60" cy="82" r="30" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="90" cy="82" r="30" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.5"/>
+        <path d="M200 160 A70 70 0 0 0 130 90 L130 160 Z" fill="var(--lav)"/>
+        <circle cx="168" cy="38" r="16" fill="var(--orange)"/>
+        <rect x="8" y="138" width="70" height="14" rx="7" fill="none" stroke="var(--ink)" stroke-dasharray="3 3"/>
+        <text x="43" y="148" font-family="ui-monospace,Menlo,monospace" font-size="8" text-anchor="middle" fill="var(--ink)">PLATZHALTER</text>
+      </svg>
+      <div>
+        <h3>Erst ein Beispiel.<br>Dann der Stapel.</h3>
+        <p>Lade MP4-Dateien. Hier erscheinen anschließend ein echtes Standbild des Beispielvideos und die tatsächlich erzeugte GIF-Vorschau. Die Grafik links ist nur ein Platzhalter.</p>
+      </div>
+    </div>
+
+    <div class="panes" id="panes" hidden>
+      <figure class="pane" id="paneOrig">
+        <figcaption><span class="tag org">Original</span> Standbild aus dem MP4</figcaption>
+        <div class="media" id="origMedia"></div>
+        <dl class="meta" id="origMeta"></dl>
+      </figure>
+      <figure class="pane" id="paneGif">
+        <figcaption><span class="tag lime">GIF</span> Echte GIF-Vorschau <span class="tag lav" id="staleTag" hidden>Veraltet</span><button class="btn small fsbtn" type="button" id="fsBtn" hidden aria-label="GIF-Vorschau im Vollbild anzeigen">⤢ Vollbild</button></figcaption>
+        <div class="media" id="gifMedia"></div>
+        <dl class="meta" id="gifMeta"></dl>
+        <p class="staleNote" id="staleNote">Die Einstellungen wurden geändert. Diese Vorschau entspricht ihnen nicht mehr – bitte „GIF-Vorschau aktualisieren“.</p>
+        <p class="protstat" id="protStat"></p>
+      </figure>
+    </div>
+
+    <section class="export" aria-labelledby="h-export">
+      <div class="sec-h"><span class="sec-n">04</span><h2 id="h-export">Export</h2></div>
+      <div class="target">
+        <p class="hint" id="fsSupport" style="margin:0"></p>
+        <div class="line">
+          <button class="btn" type="button" id="pickDir">Zielordner wählen</button>
+          <span id="dirName" class="mono" style="font-size:12.5px">Kein Zielordner – GIFs werden als Download bereitgestellt.</span>
+          <button class="linkbtn" type="button" id="clearDir" hidden>Ordner nicht verwenden</button>
+        </div>
+        <label class="check" id="overwriteWrap"><input type="checkbox" id="overwrite"> Vorhandene GIFs im Zielordner überschreiben (Standard: überspringen)</label>
+      </div>
+      <ul class="results" id="results" aria-label="Ergebnisse"></ul>
+      <div class="zipline" id="zipLine" hidden>
+        <button class="btn lime" type="button" id="zipBtn">Alle als ZIP herunterladen</button>
+        <button class="btn" type="button" id="retryBtn" hidden>Fehlerhafte erneut versuchen</button>
+        <button class="linkbtn" type="button" id="clearResults">Ergebnisse aus dem Speicher entfernen</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 03 Einstellungen -->
+  <section class="col col-settings" aria-labelledby="h-settings">
+    <div class="sec-h"><span class="sec-n">03</span><h2 id="h-settings">Einstellungen</h2><span class="aside">gelten für alle Videos</span></div>
+    <form id="settings" onsubmit="return false" novalidate>
+      <fieldset id="fsAll" style="border:0;padding:0">
+      <fieldset>
+        <legend>Ausgabegröße</legend>
+        <div class="seg" role="radiogroup" aria-label="Größenmodus">
+          <input type="radio" name="sizeMode" id="sizeOrig" value="original"><label for="sizeOrig">Originalgröße</label>
+          <input type="radio" name="sizeMode" id="sizeWidth" value="width" checked><label for="sizeWidth">Feste Breite</label>
+        </div>
+        <div class="field" id="widthField"><label for="width">Breite</label><span><input id="width" type="number" min="16" max="1920" step="1" value="480"> <span class="unit">px</span></span></div>
+        <label class="check"><input type="checkbox" id="upscale"> Hochskalieren erlauben, wenn das Video schmaler ist</label>
+        <p class="hint">Höhe wird proportional berechnet, nichts wird beschnitten.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Zeit &amp; Bildrate</legend>
+        <div class="field"><label for="fps">Ziel-Bildrate</label><span><input id="fpsNum" type="number" min="2" max="30" step="1" value="12" aria-label="Bildrate als Zahl"> <span class="unit">FPS</span></span>
+          <input id="fps" type="range" min="2" max="30" step="1" value="12"></div>
+        <div class="field"><label for="start">Startzeitpunkt</label><span><input id="start" type="text" inputmode="decimal" value="0"> <span class="unit">s</span></span></div>
+        <div class="field"><label for="maxLen">Maximale Cliplänge</label><span><input id="maxLen" type="text" inputmode="decimal" value="" placeholder="ganz"> <span class="unit">s</span></span></div>
+        <p class="hint">Leer lassen = bis zum Videoende. Dezimalwerte mit Komma oder Punkt.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Farben</legend>
+        <div class="field"><label for="colors">Palettenfarben (inkl. geschützter)</label><span><input id="colorsNum" type="number" min="2" max="256" step="1" value="256" aria-label="Palettenfarben als Zahl"></span>
+          <input id="colors" type="range" min="2" max="256" step="1" value="256"></div>
+        <div class="subhead">Dithering</div>
+        <div class="seg" role="radiogroup" aria-label="Dithering">
+          <input type="radio" name="dither" id="ditherNone" value="none"><label for="ditherNone">Kein Dither</label>
+          <input type="radio" name="dither" id="ditherFs" value="fs" checked><label for="ditherFs">Diffusion</label>
+          <input type="radio" name="dither" id="ditherOrd" value="ordered"><label for="ditherOrd">Geordnet</label>
+        </div>
+        <div class="field" id="dsField"><label for="ds">Dither-Stärke</label><span><input id="dsNum" type="number" min="10" max="100" step="5" value="100" aria-label="Dither-Stärke in Prozent"> <span class="unit">%</span></span>
+          <input id="ds" type="range" min="10" max="100" step="5" value="100"></div>
+        <p class="hint">Diffusion (Floyd–Steinberg) sieht am weichsten aus, rauscht aber und erzeugt große Dateien. „Geordnet“ (Bayer-Raster) bleibt von Frame zu Frame stabil und komprimiert meist deutlich besser. Weniger Stärke = weniger Körnung = kleiner.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Kompression &amp; Zielgröße</legend>
+        <label class="check"><input type="checkbox" id="fitOn" checked> Automatisch auf Zielgröße bringen</label>
+        <div class="field" id="fitField"><label for="fitKB">Maximale Dateigröße</label><span><input id="fitKB" type="number" min="10" max="100000" step="10" value="300"> <span class="unit">KB</span></span></div>
+        <div id="fitAllow" class="allow">
+          <div class="subhead">Darf anpassen</div>
+          <label class="check"><input type="checkbox" id="fitThr" checked> Bewegungsschwelle</label>
+          <label class="check"><input type="checkbox" id="fitDither" checked> Dithering</label>
+          <div class="emergency" role="group" aria-labelledby="emgHead">
+            <div class="subhead" id="emgHead">Nur im Notfall</div>
+            <label class="check"><input type="checkbox" id="fitColors"> Farbanzahl</label>
+            <label class="check"><input type="checkbox" id="fitFps"> Bildrate (min. 5 FPS)</label>
+            <label class="check"><input type="checkbox" id="fitWidth"> Breite (min. 120 px)</label>
+          </div>
+          <p class="hint">Loop Lab kodiert das Video wiederholt (höchstens 12 Versuche) und lockert die erlaubten Werte Schritt für Schritt, bis das GIF unter die Grenze passt. Die eingestellten Werte sind das Maximum. Bei jedem Video wird einzeln angepasst; was geändert wurde, steht im Ergebnis.</p>
+        </div>
+        <div class="subhead">Verlustfrei</div>
+        <label class="check"><input type="checkbox" id="optimize" checked> Nur geänderte Bildbereiche speichern</label>
+        <p class="hint">Jeder Frame enthält nur den Ausschnitt, der sich verändert hat; gleich gebliebene Pixel werden transparent. Das Bild bleibt identisch. Kostet einen Palettenplatz.</p>
+        <label class="check"><input type="checkbox" id="merge" checked> Identische Frames zusammenfassen</label>
+        <p class="hint">Standbilder werden ein einziger, länger angezeigter Frame statt vieler gleicher.</p>
+        <div class="subhead">Verlustbehaftet</div>
+        <div class="field"><label for="thr">Bewegungsschwelle</label><span><input id="thrNum" type="number" min="0" max="40" step="1" value="0" aria-label="Bewegungsschwelle als Zahl"></span>
+          <input id="thr" type="range" min="0" max="40" step="1" value="0"></div>
+        <p class="hint">0 = aus. Pixel, deren Farbe sich gegenüber dem vorherigen Frame um weniger als diesen RGB-Abstand ändert, werden nicht neu gespeichert. Entfernt Kompressionsrauschen aus dem MP4 und spart oft viel. Zu hoch → Schlieren bei weichen Übergängen. Schutzfarben sind ausgenommen.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Wiedergabe</legend>
+        <div class="seg" role="radiogroup" aria-label="Wiedergabe">
+          <input type="radio" name="loop" id="loopInf" value="endless" checked><label for="loopInf">Endlos</label>
+          <input type="radio" name="loop" id="loopOnce" value="once"><label for="loopOnce">Einmal</label>
+        </div>
+      </fieldset>
+
+      <fieldset id="protGroup">
+        <legend>Geschützte HEX-Farben</legend>
+        <div class="subhead">Fest geschützt</div>
+        <ul class="prot" id="protFixed"></ul>
+        <div class="subhead">Weitere Farben</div>
+        <ul class="prot" id="protExtra"></ul>
+        <button class="btn small" type="button" id="addHex">+ Farbe hinzufügen</button>
+        <label class="check"><input type="checkbox" id="tolOn"> Farbtoleranz aktivieren (zusätzliche Farbkorrektur)</label>
+        <div class="field" id="tolField" hidden><label for="tol">Toleranz (RGB-Abstand)</label><span><input id="tolNum" type="number" min="1" max="60" step="1" value="6" aria-label="Toleranz als Zahl"></span>
+          <input id="tol" type="range" min="1" max="60" step="1" value="6"></div>
+        <p class="hint" id="tolHint">Standard 0: Nur Pixel, die exakt einer Schutzfarbe entsprechen, werden geschützt.</p>
+        <p class="honest">Geschützte Farben belegen feste Palettenplätze. Jedes Pixel, das nach Dekodierung und Skalierung exakt diesen RGB-Wert hat, bleibt im GIF exakt erhalten – Quantisierung und Dithering verändern es nicht.</p>
+      </fieldset>
+      </fieldset>
+    </form>
+    <p class="estimate" id="estimate">Noch kein Beispielvideo.</p>
+    <ul class="errors" id="errors" aria-live="polite"></ul>
+  </section>
+</div>
+
+<footer class="bar">
+  <div class="status" id="status" role="status" aria-live="polite">Bereit. Lade MP4-Dateien, um zu beginnen.</div>
+  <div class="progs" aria-label="Fortschritt">
+    <div class="prog"><span>Datei</span><progress id="progFile" max="1" value="0" aria-label="Fortschritt aktuelle Datei"></progress><span class="pv" id="pvFile">–</span></div>
+    <div class="prog"><span>Stapel</span><progress id="progAll" max="1" value="0" aria-label="Fortschritt gesamter Stapel"></progress><span class="pv" id="pvAll">–</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn lime" type="button" id="previewBtn" disabled>GIF-Vorschau erzeugen</button>
+    <button class="btn primary" type="button" id="batchBtn" disabled>Stapel starten</button>
+    <button class="btn lime" type="button" id="watchStopBtn" hidden>Ordner beobachten beenden</button>
+    <button class="btn" type="button" id="cancelBtn" disabled>Abbrechen</button>
+  </div>
+</footer>
+
+<dialog id="doneDlg" aria-labelledby="doneTitle">
+  <svg class="dlg-deco" viewBox="0 0 120 120" aria-hidden="true"><path d="M120 0 A120 120 0 0 1 0 120 L120 120 Z" fill="var(--lime)"/><circle cx="92" cy="92" r="14" fill="var(--orange)"/></svg>
+  <p class="dlg-kicker" id="doneKicker">Stapel</p>
+  <h2 id="doneTitle">Export abgeschlossen.</h2>
+  <p id="doneText"></p>
+  <p id="doneWarn" class="dlg-warn" hidden></p>
+  <div class="dlg-extra" id="doneExtra"></div>
+  <div class="dlg-actions">
+    <button class="btn" type="button" id="doneAgain">Noch ein Stapel</button>
+    <button class="btn primary" type="button" id="doneClose">Fertig</button>
+  </div>
+  <p class="hint" id="doneCloseHint" hidden></p>
+</dialog>
+<div id="videoHost" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:4px;height:4px;overflow:hidden;opacity:0;pointer-events:none"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Rechenkern: Palette, Indizierung (mit Farbschutz), Dithering, GIF/LZW.
+   Läuft im Web Worker – oder als Fallback im Hauptthread.
+   ===================================================================== */
+function engineFactory(scope){
+  'use strict';
+  const STAMP = new Int32Array(1 << 20), VAL = new Int32Array(1 << 20);
+  let GEN = 0, CACHE = null, S = null;
+
+  class Out {
+    constructor(c){ this.b = new Uint8Array(Math.max(64, c|0)); this.n = 0; }
+    ensure(k){ if (this.n + k > this.b.length){ let c = this.b.length * 2; while (c < this.n + k) c *= 2; const nb = new Uint8Array(c); nb.set(this.b.subarray(0, this.n)); this.b = nb; } }
+    byte(v){ if (this.n >= this.b.length) this.ensure(1); this.b[this.n++] = v; }
+    u16(v){ this.byte(v & 255); this.byte((v >> 8) & 255); }
+    bytes(a){ this.ensure(a.length); this.b.set(a, this.n); this.n += a.length; }
+    ascii(s){ for (let i = 0; i < s.length; i++) this.byte(s.charCodeAt(i)); }
+    result(){ return this.b.slice(0, this.n); }
+  }
+
+  // Liefert -1, Index (exakt) oder Index|256 (über Toleranz)
+  function matchProt(r, g, b, prot, tol2){
+    const key = (r << 16) | (g << 8) | b;
+    for (let i = 0; i < prot.length; i++) if (prot[i] === key) return i;
+    if (tol2 > 0){
+      let best = -1, bd = tol2 + 1;
+      for (let i = 0; i < prot.length; i++){
+        const k = prot[i], dr = r - ((k >> 16) & 255), dg = g - ((k >> 8) & 255), db = b - (k & 255);
+        const d = dr*dr + dg*dg + db*db;
+        if (d <= tol2 && d < bd){ bd = d; best = i; }
+      }
+      if (best >= 0) return best | 256;
+    }
+    return -1;
+  }
+
+  function medianCut(bins, cnt, sr, sg, sb, F){
+    const mk = arr => {
+      let r0=31,r1=0,g0=31,g1=0,b0=31,b1=0,c=0;
+      for (let k = 0; k < arr.length; k++){ const i = arr[k], r = i >> 10, g = (i >> 5) & 31, b = i & 31;
+        if (r<r0)r0=r; if (r>r1)r1=r; if (g<g0)g0=g; if (g>g1)g1=g; if (b<b0)b0=b; if (b>b1)b1=b; c += cnt[i]; }
+      return { arr, c, rr:r1-r0, gr:g1-g0, br:b1-b0 };
+    };
+    const boxes = [mk(bins)];
+    while (boxes.length < F){
+      let bi = -1, best = -1;
+      for (let j = 0; j < boxes.length; j++){ const bx = boxes[j]; if (bx.arr.length < 2) continue;
+        const sc = bx.c * (Math.max(bx.rr, bx.gr, bx.br) + 1); if (sc > best){ best = sc; bi = j; } }
+      if (bi < 0) break;
+      const bx = boxes[bi];
+      const ax = (bx.rr >= bx.gr && bx.rr >= bx.br) ? 0 : (bx.gr >= bx.br ? 1 : 2);
+      const key = ax === 0 ? (i => i >> 10) : ax === 1 ? (i => (i >> 5) & 31) : (i => i & 31);
+      const arr = bx.arr.slice().sort((a, b) => key(a) - key(b));
+      const half = bx.c / 2; let acc = 0, cut = arr.length - 1;
+      for (let k = 0; k < arr.length - 1; k++){ acc += cnt[arr[k]]; if (acc >= half){ cut = k + 1; break; } }
+      boxes.splice(bi, 1, mk(arr.slice(0, cut)), mk(arr.slice(cut)));
+    }
+    return boxes.map(bx => { let c=0,r=0,g=0,b=0; for (const i of bx.arr){ c+=cnt[i]; r+=sr[i]; g+=sg[i]; b+=sb[i]; } return [r/c, g/c, b/c]; });
+  }
+
+  function kmeans(bins, cnt, sr, sg, sb, cols, iters){
+    const n = bins.length, K = cols.length;
+    const R = new Float64Array(n), G = new Float64Array(n), B = new Float64Array(n), W = new Float64Array(n);
+    for (let k = 0; k < n; k++){ const i = bins[k]; W[k] = cnt[i]; R[k] = sr[i]/cnt[i]; G[k] = sg[i]/cnt[i]; B[k] = sb[i]/cnt[i]; }
+    const C = new Float64Array(K * 3); cols.forEach((c, j) => { C[j*3]=c[0]; C[j*3+1]=c[1]; C[j*3+2]=c[2]; });
+    for (let it = 0; it < iters; it++){
+      const A = new Float64Array(K * 4);
+      for (let k = 0; k < n; k++){
+        let best = 0, bd = Infinity; const r = R[k], g = G[k], b = B[k];
+        for (let j = 0; j < K; j++){ const dr = r - C[j*3], dg = g - C[j*3+1], db = b - C[j*3+2]; const d = dr*dr*3 + dg*dg*4 + db*db*2; if (d < bd){ bd = d; best = j; } }
+        A[best*4] += W[k]; A[best*4+1] += r*W[k]; A[best*4+2] += g*W[k]; A[best*4+3] += b*W[k];
+      }
+      for (let j = 0; j < K; j++) if (A[j*4] > 0){ C[j*3] = A[j*4+1]/A[j*4]; C[j*3+1] = A[j*4+2]/A[j*4]; C[j*3+2] = A[j*4+3]/A[j*4]; }
+    }
+    const out = []; for (let j = 0; j < K; j++) out.push([C[j*3], C[j*3+1], C[j*3+2]]); return out;
+  }
+
+  const clamp8 = v => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+
+  function palette(p){
+    const prot = Int32Array.from(p.protected), P = prot.length, tol2 = p.tol > 0 ? p.tol * p.tol : 0;
+    const F = p.colors - P - (p.reserve ? 1 : 0);
+    if (F < 2) throw new Error('Farbbudget zu klein.');
+    const cnt = new Float64Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+    let total = 0; for (const s of p.samples) total += s.byteLength / 4;
+    const step = Math.max(1, Math.floor(total / 1500000));
+    for (const buf of p.samples){
+      const d = new Uint8Array(buf);
+      for (let i = 0; i < d.length; i += 4 * step){
+        const r = d[i], g = d[i+1], b = d[i+2];
+        if (P && matchProt(r, g, b, prot, tol2) >= 0) continue;
+        const bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        cnt[bin]++; sr[bin] += r; sg[bin] += g; sb[bin] += b;
+      }
+    }
+    const bins = []; for (let i = 0; i < 32768; i++) if (cnt[i] > 0) bins.push(i);
+    let cols;
+    if (!bins.length) cols = [[0,0,0]];
+    else if (bins.length <= F) cols = bins.map(i => [sr[i]/cnt[i], sg[i]/cnt[i], sb[i]/cnt[i]]);
+    else cols = kmeans(bins, cnt, sr, sg, sb, medianCut(bins, cnt, sr, sg, sb, F), 3);
+    const out = new Uint8Array((P + cols.length) * 3);
+    for (let i = 0; i < P; i++){ out[i*3] = (prot[i] >> 16) & 255; out[i*3+1] = (prot[i] >> 8) & 255; out[i*3+2] = prot[i] & 255; }
+    cols.forEach((c, j) => { const o = (P + j) * 3; out[o] = clamp8(c[0]); out[o+1] = clamp8(c[1]); out[o+2] = clamp8(c[2]); });
+    return { palette: out, entries: P + cols.length };
+  }
+
+  function nearest(r, g, b){
+    const key = (r << 16) | (g << 8) | b;
+    const c = CACHE[key]; if (c >= 0) return c;
+    const pal = S.pal; let best = S.freeStart, bd = Infinity;
+    for (let j = S.freeStart; j < S.freeEnd; j++){
+      const dr = r - pal[j*3], dg = g - pal[j*3+1], db = b - pal[j*3+2];
+      const d = dr*dr*3 + dg*dg*4 + db*db*2;
+      if (d < bd){ bd = d; best = j; if (d === 0) break; }
+    }
+    CACHE[key] = best; return best;
+  }
+
+  // 8×8-Bayer-Matrix, normiert auf [-0.5, 0.5)
+  const BAYER = (() => { const m = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+    return Float32Array.from(m, v => (v + 0.5) / 64 - 0.5); })();
+
+  function begin(p){
+    let pal = new Uint8Array(p.palette);
+    const transparent = !!p.optimize;
+    if (transparent){ const q = new Uint8Array(pal.length + 3); q.set(pal); pal = q; } // letzter Eintrag = Transparenz
+    const entries = pal.length / 3, n = p.w * p.h;
+    let bits = 1; while ((1 << bits) < entries) bits++;
+    if (!CACHE) CACHE = new Int16Array(1 << 24);
+    CACHE.fill(-1);
+    const free = entries - p.protected.length - (transparent ? 1 : 0);
+    S = { w:p.w, h:p.h, pal, entries, freeStart:p.protected.length, freeEnd: transparent ? entries - 1 : entries,
+          T: transparent ? entries - 1 : -1, optimize: transparent, merge: !!p.merge,
+          thr2: p.threshold > 0 ? p.threshold * p.threshold : 0,
+          prot:Int32Array.from(p.protected), tol2: p.tol > 0 ? p.tol * p.tol : 0,
+          dither: p.dither || 'none', ds: p.ditherStrength == null ? 1 : p.ditherStrength,
+          spread: (p.ditherStrength == null ? 1 : p.ditherStrength) * 128 / Math.cbrt(Math.max(2, free)),
+          bits, minCode: Math.max(2, bits), hasPrev: false,
+          idx: new Uint8Array(n), prev: new Uint8Array(n), pm: new Uint8Array(n), chg: new Uint8Array(n), sub: new Uint8Array(n),
+          e1: new Float32Array((p.w + 2) * 3), e2: new Float32Array((p.w + 2) * 3) };
+    const o = new Out(800 + (1 << bits) * 3);
+    o.ascii('GIF89a'); o.u16(p.w); o.u16(p.h);
+    o.byte(0x80 | 0x70 | (bits - 1)); o.byte(0); o.byte(0);
+    const tbl = new Uint8Array((1 << bits) * 3); tbl.set(pal); o.bytes(tbl);
+    if (p.loop){ o.byte(0x21); o.byte(0xFF); o.byte(11); o.ascii('NETSCAPE2.0'); o.byte(3); o.byte(1); o.u16(0); o.byte(0); }
+    return { bytes: o.result() };
+  }
+
+  function lzw(idx, n, minCode, o){
+    o.byte(minCode);
+    const clear = 1 << minCode, eoi = clear + 1;
+    let next = clear + 2, size = minCode + 1, gen = ++GEN;
+    let acc = 0, nb = 0;
+    const blk = new Uint8Array(255); let bl = 0;
+    const emit = code => {
+      acc |= code << nb; nb += size;
+      while (nb >= 8){ blk[bl++] = acc & 255; acc >>>= 8; nb -= 8; if (bl === 255){ o.byte(255); o.bytes(blk); bl = 0; } }
+    };
+    emit(clear);
+    let prefix = idx[0];
+    for (let i = 1; i < n; i++){
+      const k = idx[i], key = (prefix << 8) | k;
+      if (STAMP[key] === gen){ prefix = VAL[key]; continue; }
+      emit(prefix);
+      if (next > (1 << size) - 1 && size < 12) size++;
+      if (next < 4096){ STAMP[key] = gen; VAL[key] = next++; }
+      else { emit(clear); gen = ++GEN; next = clear + 2; size = minCode + 1; }
+      prefix = k;
+    }
+    emit(prefix);
+    if (next > (1 << size) - 1 && size < 12) size++;
+    emit(eoi);
+    if (nb > 0){ blk[bl++] = acc & 255; if (bl === 255){ o.byte(255); o.bytes(blk); bl = 0; } }
+    if (bl > 0){ o.byte(bl); o.bytes(blk.subarray(0, bl)); }
+    o.byte(0);
+    if (GEN > 2000000000){ STAMP.fill(0); GEN = 0; }
+  }
+
+  function frame(p){
+    if (!S) throw new Error('Kein aktiver Kodiervorgang.');
+    const d = new Uint8Array(p.data), w = S.w, h = S.h, n = w * h, idx = S.idx, prot = S.prot, P = prot.length, tol2 = S.tol2, pal = S.pal, pm = S.pm;
+    if (d.length !== n * 4) throw new Error('Framegröße passt nicht.');
+    let exact = 0, tolHits = 0;
+    // 1) Indizieren (geschützte Pixel zuerst, unverändert von Dither & Quantisierung)
+    if (S.dither === 'fs'){
+      const ds = S.ds; let cur = S.e1, nxt = S.e2; cur.fill(0);
+      for (let y = 0; y < h; y++){
+        nxt.fill(0);
+        for (let x = 0; x < w; x++){
+          const i = y * w + x, j = i * 4, r0 = d[j], g0 = d[j+1], b0 = d[j+2];
+          const m = P ? matchProt(r0, g0, b0, prot, tol2) : -1;
+          if (m >= 0){ idx[i] = m & 255; pm[i] = 1; if (m & 256) tolHits++; else exact++; continue; } // geschützt: kein Fehler rein, kein Fehler raus
+          pm[i] = 0;
+          const e = (x + 1) * 3;
+          const r = clamp8(r0 + cur[e]), g = clamp8(g0 + cur[e+1]), b = clamp8(b0 + cur[e+2]);
+          const q = nearest(r, g, b); idx[i] = q;
+          const er = (r - pal[q*3]) * ds, eg = (g - pal[q*3+1]) * ds, eb = (b - pal[q*3+2]) * ds;
+          cur[e+3] += er*0.4375; cur[e+4] += eg*0.4375; cur[e+5] += eb*0.4375;
+          nxt[e-3] += er*0.1875; nxt[e-2] += eg*0.1875; nxt[e-1] += eb*0.1875;
+          nxt[e]   += er*0.3125; nxt[e+1] += eg*0.3125; nxt[e+2] += eb*0.3125;
+          nxt[e+3] += er*0.0625; nxt[e+4] += eg*0.0625; nxt[e+5] += eb*0.0625;
+        }
+        const t = cur; cur = nxt; nxt = t;
+      }
+    } else {
+      const ord = S.dither === 'ordered', sp = S.spread;
+      for (let y = 0, i = 0; y < h; y++){
+        for (let x = 0; x < w; x++, i++){
+          const j = i * 4, r0 = d[j], g0 = d[j+1], b0 = d[j+2];
+          const m = P ? matchProt(r0, g0, b0, prot, tol2) : -1;
+          if (m >= 0){ idx[i] = m & 255; pm[i] = 1; if (m & 256) tolHits++; else exact++; continue; }
+          pm[i] = 0;
+          if (ord){ const o = BAYER[((y & 7) << 3) | (x & 7)] * sp; idx[i] = nearest(clamp8(r0 + o), clamp8(g0 + o), clamp8(b0 + o)); }
+          else idx[i] = nearest(r0, g0, b0);
+        }
+      }
+    }
+    // 2) Vergleich mit dem zuletzt angezeigten Bild
+    const first = !S.hasPrev, prev = S.prev, chg = S.chg;
+    let x0 = 0, y0 = 0, x1 = w - 1, y1 = h - 1, changed = n;
+    if (!first){
+      const thr2 = S.thr2; x0 = w; y0 = h; x1 = -1; y1 = -1; changed = 0;
+      for (let y = 0, i = 0; y < h; y++){
+        for (let x = 0; x < w; x++, i++){
+          let v = idx[i]; const pv = prev[i];
+          if (v !== pv && thr2 && !pm[i] && pv >= P){ // Bewegungsschwelle: fast gleiche Pixel vom Vorbild übernehmen (nie bei Schutzfarben)
+            const j = i * 4, dr = d[j] - pal[pv*3], dg = d[j+1] - pal[pv*3+1], db = d[j+2] - pal[pv*3+2];
+            if (dr*dr + dg*dg + db*db <= thr2){ v = pv; idx[i] = pv; }
+          }
+          if (v !== pv){ chg[i] = 1; changed++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          else chg[i] = 0;
+        }
+      }
+      if (!changed){
+        if (S.merge) return { bytes: new Uint8Array(0), empty: true, exact, tolHits };
+        x0 = y0 = 0; x1 = y1 = 0; if (!S.optimize){ x1 = w - 1; y1 = h - 1; }
+      } else if (!S.optimize){ x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+    }
+    // 3) Teilbild schreiben (unveränderte Pixel transparent)
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, sub = S.sub, useT = S.optimize && !first;
+    let k = 0;
+    for (let y = y0; y <= y1; y++){
+      let i = y * w + x0;
+      for (let x = x0; x <= x1; x++, i++) sub[k++] = (useT && !chg[i]) ? S.T : idx[i];
+    }
+    if (first){ prev.set(idx); S.hasPrev = true; }
+    else for (let i = 0; i < n; i++) if (chg[i]) prev[i] = idx[i];
+    const o = new Out((k >> 1) + 1024);
+    o.byte(0x21); o.byte(0xF9); o.byte(4); o.byte(0x04 | (useT ? 1 : 0)); o.u16(Math.max(2, Math.min(65535, p.delay|0))); o.byte(useT ? S.T : 0); o.byte(0);
+    o.byte(0x2C); o.u16(x0); o.u16(y0); o.u16(bw); o.u16(bh); o.byte(0);
+    lzw(sub, k, S.minCode, o);
+    return { bytes: o.result(), exact, tolHits, changed };
+  }
+
+  function end(){ S = null; return { bytes: new Uint8Array([0x3B]) }; }
+  function ping(){ return { pong: true }; }
+
+  const core = { palette, begin, frame, end, ping };
+  if (scope){
+    scope.onmessage = ev => {
+      const { id, type, payload } = ev.data;
+      try {
+        const res = core[type](payload);
+        const tr = res && res.bytes ? [res.bytes.buffer] : res && res.palette ? [res.palette.buffer] : [];
+        scope.postMessage({ id, ok: true, res }, tr);
+      } catch (err){ scope.postMessage({ id, ok: false, error: String(err && err.message || err) }); }
+    };
+  }
+  return core;
+}
+
+/* =====================================================================
+   Hilfen
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat('de-DE');
+const nf1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtBytes = b => b < 1024 ? nf.format(b) + ' B' : b < 1048576 ? nf1.format(b / 1024) + ' KB' : nf2.format(b / 1048576) + ' MB';
+const fmtSec = s => nf2.format(s) + ' s';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const FIXED = ['#DC3002', '#FF5404', '#FF8605'];
+const LIMITS = { maxWidth: 1920, maxPixels: 1920 * 1200, maxFrames: 1500, maxGifBytes: 400 * 1048576, warnGifBytes: 50 * 1048576, seekTimeout: 10000, loadTimeout: 20000, paletteSamples: 12, fitAttempts: 12, cacheBytes: 384 * 1048576, watchInterval: 2000 };
+
+class AbortedError extends Error { constructor(){ super('Abgebrochen.'); this.name = 'AbortedError'; } }
+
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crcUpdate(crc, buf){ let c = crc ^ 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+function mediaErrorText(err){
+  if (!err) return 'Unbekannter Videofehler.';
+  switch (err.code){
+    case 1: return 'Laden des Videos wurde abgebrochen.';
+    case 2: return 'Netzwerk-/Lesefehler beim Zugriff auf die Datei.';
+    case 3: return 'Dekodierfehler – die Datei ist vermutlich beschädigt.';
+    case 4: return 'Format oder Codec wird von diesem Browser nicht unterstützt (oder die Datei ist beschädigt).';
+    default: return 'Videofehler: ' + (err.message || err.code);
+  }
+}
+
+/* ---------- Rechenmodus: Worker mit Fallback ---------- */
+class Engine {
+  constructor(){ this.seq = 0; this.pending = new Map(); this.worker = null; this.core = null; this.mode = 'init'; this.note = ''; }
+  async init(){
+    try {
+      if (typeof Worker === 'undefined') throw new Error('Web Worker nicht verfügbar');
+      const src = '(' + engineFactory.toString() + ')(self);';
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      const w = new Worker(url);
+      w.onmessage = ev => { const m = ev.data, p = this.pending.get(m.id); if (!p) return; this.pending.delete(m.id); m.ok ? p.res(m.res) : p.rej(new Error(m.error)); };
+      w.onerror = ev => { ev.preventDefault && ev.preventDefault(); this.crash('Rechenprozess abgestürzt (vermutlich zu wenig Arbeitsspeicher). Reduziere Breite, Bildrate oder Cliplänge.'); };
+      this.worker = w;
+      await Promise.race([this.call('ping', {}), sleep(4000).then(() => { throw new Error('Worker antwortet nicht'); })]);
+      URL.revokeObjectURL(url);
+      this.mode = 'worker';
+    } catch (e){
+      if (this.worker) this.worker.terminate();
+      this.worker = null; this.core = engineFactory(null); this.mode = 'main';
+      this.note = 'Web Worker konnte nicht gestartet werden (' + e.message + '). Die Berechnung läuft im Hauptfenster – etwas langsamer, die Oberfläche kann kurz stocken.';
+    }
+  }
+  crash(msg){
+    for (const p of this.pending.values()) p.rej(new Error(msg));
+    this.pending.clear();
+    if (this.worker){ this.worker.terminate(); this.worker = null; }
+    this.init();
+  }
+  call(type, payload, transfer = []){
+    if (this.worker) return new Promise((res, rej) => { const id = ++this.seq; this.pending.set(id, { res, rej }); this.worker.postMessage({ id, type, payload }, transfer); });
+    if (this.core) return sleep(0).then(() => this.core[type](payload));
+    return Promise.reject(new Error('Rechenkern nicht bereit.'));
+  }
+}
+const engine = new Engine();
+
+
+/* ---------- MP4-Diagnose: liest Codec-Angaben direkt aus dem Container ---------- */
+async function readBytes(file, off, len){ return new Uint8Array(await file.slice(off, off + len).arrayBuffer()); }
+const fourcc = (u, o) => String.fromCharCode(u[o], u[o+1], u[o+2], u[o+3]);
+const u32 = (u, o) => ((u[o] << 24) | (u[o+1] << 16) | (u[o+2] << 8) | u[o+3]) >>> 0;
+function boxes(u, start, end){
+  const out = []; let o = start;
+  while (o + 8 <= end){
+    let size = u32(u, o); const type = fourcc(u, o + 4); let hdr = 8;
+    if (size === 1){ size = u32(u, o + 8) * 4294967296 + u32(u, o + 12); hdr = 16; } else if (size === 0) size = end - o;
+    if (size < hdr || o + size > end) break;
+    out.push({ type, start: o + hdr, end: o + size }); o += size;
+  }
+  return out;
+}
+async function probeMp4(file){
+  const info = { brand: null, tracks: [] };
+  let off = 0, moov = null;
+  for (let i = 0; i < 64 && off + 8 <= file.size; i++){
+    const h = await readBytes(file, off, 16);
+    let size = u32(h, 0); const type = fourcc(h, 4);
+    if (size === 1) size = u32(h, 8) * 4294967296 + u32(h, 12); else if (size === 0) size = file.size - off;
+    if (size < 8 || !/^[\x20-\x7e]{4}$/.test(type)) break;
+    if (type === 'ftyp') info.brand = fourcc(await readBytes(file, off + 8, 4), 0).trim();
+    if (type === 'moov'){ if (size > 64 * 1048576) return info; moov = await readBytes(file, off, size); break; }
+    off += size;
+  }
+  if (!moov) { info.noMoov = true; return info; }
+  const find = (u, s, e, path) => { let cur = [{ start: s, end: e }]; for (const t of path){ const nx = []; for (const c of cur) for (const b of boxes(u, c.start, c.end)) if (b.type === t) nx.push(b); cur = nx; } return cur; };
+  const root = boxes(moov, 0, moov.length)[0];
+  for (const trak of find(moov, root.start, root.end, ['trak'])){
+    const hdlr = find(moov, trak.start, trak.end, ['mdia', 'hdlr'])[0];
+    const handler = hdlr ? fourcc(moov, hdlr.start + 8) : '?';
+    const stsd = find(moov, trak.start, trak.end, ['mdia', 'minf', 'stbl', 'stsd'])[0];
+    if (!stsd) continue;
+    const e = boxes(moov, stsd.start + 8, stsd.end)[0]; if (!e) continue;
+    const t = { handler, codec: e.type };
+    if (handler === 'vide'){
+      t.w = (moov[e.start + 24] << 8) | moov[e.start + 25]; t.h = (moov[e.start + 26] << 8) | moov[e.start + 27];
+      for (const c of boxes(moov, e.start + 78, e.end)){
+        if (c.type === 'avcC'){ t.profile = moov[c.start + 1]; t.level = moov[c.start + 3];
+          t.codecString = 'avc1.' + [moov[c.start + 1], moov[c.start + 2], moov[c.start + 3]].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+          if ([100, 110, 122, 244].includes(t.profile) && c.end - c.start > 7){ // Chroma/Bittiefe stehen im erweiterten avcC (falls vorhanden)
+            let q = c.start + 5; const nsps = moov[q++] & 31; for (let i = 0; i < nsps; i++){ const l = (moov[q] << 8) | moov[q+1]; q += 2 + l; }
+            const npps = moov[q++]; for (let i = 0; i < npps; i++){ const l = (moov[q] << 8) | moov[q+1]; q += 2 + l; }
+            if (q + 3 <= c.end){ t.chroma = moov[q] & 3; t.bitDepth = (moov[q+1] & 7) + 8; } } }
+        if (c.type === 'hvcC'){ t.profile = moov[c.start + 1] & 31; t.chroma = moov[c.start + 16] & 3; t.bitDepth = (moov[c.start + 17] & 7) + 8; }
+        if (c.type === 'av1C'){ const b = moov[c.start + 2]; t.bitDepth = (b & 0x40) ? ((b & 0x20) ? 12 : 10) : 8; t.chroma = (b & 0x10) ? (b & 0x08 ? 0 : 1) : 3; }
+      }
+    }
+    info.tracks.push(t);
+  }
+  return info;
+}
+const AVC_PROFILES = { 66: 'Baseline', 77: 'Main', 88: 'Extended', 100: 'High', 110: 'High 10', 122: 'High 4:2:2', 244: 'High 4:4:4 Predictive' };
+const CHROMA = ['4:0:0', '4:2:0', '4:2:2', '4:4:4'];
+const FIX = 'Lösung: Neu exportieren als H.264 (Profil „High“ oder „Main“), 8 Bit, 4:2:0 – z. B. in Media Encoder/Premiere/After Effects „H.264“ mit Standardeinstellungen, in Final Cut/Compressor „H.264“, in HandBrake „H.264 (x264)“. Achtung: Bei 4:2:0 verschieben sich Farben leicht, exakte Schutzfarb-Treffer werden dadurch seltener (dafür gibt es die Toleranz).';
+async function diagnose(file){
+  let info;
+  try { info = await probeMp4(file); } catch (e){ return 'Diagnose nicht möglich: ' + e.message; }
+  if (info.noMoov) return 'Diagnose: Kein „moov“-Block (Inhaltsverzeichnis) gefunden – die Datei ist unvollständig, beschädigt oder gar kein MP4.\n' + FIX;
+  const v = info.tracks.find(t => t.handler === 'vide');
+  if (!v) return 'Diagnose: Die Datei enthält keine Videospur' + (info.tracks.length ? ' (nur ' + info.tracks.map(t => t.handler === 'soun' ? 'Audio' : t.handler).join(', ') + ')' : '') + '.';
+  const bits = [], dims = v.w ? `${v.w} × ${v.h}` : '';
+  let name = v.codec, reason = '';
+  if (v.codec === 'avc1' || v.codec === 'avc3'){
+    name = 'H.264 ' + (AVC_PROFILES[v.profile] || ('Profil ' + v.profile));
+    if (v.profile === 110 || v.bitDepth > 8) reason = '10-Bit-H.264 wird nicht von jeder Chrome-Version bzw. jedem Mac dekodiert – hier offenbar nicht.';
+    else if (v.profile === 122 || v.profile === 244 || v.chroma > 1) reason = 'H.264 mit ' + (v.chroma > 1 ? CHROMA[v.chroma] : '4:2:2/4:4:4') + ' wird nicht von jeder Chrome-Version bzw. jedem Mac dekodiert – hier offenbar nicht.';
+  } else if (v.codec === 'hvc1' || v.codec === 'hev1'){
+    name = 'HEVC/H.265' + (v.profile === 2 ? ' Main 10' : v.profile === 1 ? ' Main' : v.profile === 4 ? ' Range Extensions' : '');
+    reason = 'Chrome spielt HEVC auf dem Mac nur über die Hardware-Dekodierung des Systems ab. ' + ((v.chroma > 1 || v.profile === 4) ? 'Varianten mit ' + CHROMA[v.chroma] + ' (Range Extensions) scheitern dabei häufig – so auch hier.' : 'Mit Alpha-Kanal oder auf manchen Macs schlägt das trotzdem fehl.');
+  } else if (/^ap(4h|4x|ch|cn|cs|co)$/.test(v.codec)){ name = 'Apple ProRes'; reason = 'ProRes kann Chrome nicht abspielen.'; }
+  else if (v.codec === 'mp4v'){ name = 'MPEG-4 Part 2'; reason = 'Dieser ältere Codec wird von Chrome nicht unterstützt.'; }
+  else if (v.codec === 'encv'){ name = 'verschlüsselt (DRM)'; reason = 'Kopiergeschützte Videos können nicht verarbeitet werden.'; }
+  else if (v.codec === 'av01'){ name = 'AV1'; } else if (v.codec === 'vp09'){ name = 'VP9'; }
+  if (v.bitDepth) bits.push(v.bitDepth + ' Bit'); if (v.chroma !== undefined) bits.push(CHROMA[v.chroma]);
+  const head = `Erkannt: ${name}${bits.length ? ' · ' + bits.join(' · ') : ''}${dims ? ' · ' + dims + ' px' : ''}${info.brand ? ' · Container „' + info.brand + '“' : ''}.`;
+  if (!reason) return { text: head, supported: true };
+  return head + '\n' + reason + '\n' + FIX;
+}
+async function explain(item, err){
+  if (!err || !err.media) return err ? err.message : 'Unbekannter Fehler.';
+  if (!item.diag) item.diag = await diagnose(item.file);
+  const d = item.diag;
+  if (typeof d === 'object' && d.supported){
+    const why = err.timeout
+      ? 'Der Codec ist unterstützt, aber Chrome hat die Datei nicht rechtzeitig geliefert. Das passiert vor allem, wenn Chrome stark ausgelastet ist oder Loop Lab lange im Hintergrund lag.'
+      : 'Der Codec ist unterstützt, Chrome hat die Datei trotzdem abgelehnt – meist ein vorübergehender Decoder-Fehler.';
+    return err.message + '\n' + d.text + '\n' + why + (err.retried ? ' Auch die automatischen Wiederholungen sind gescheitert.' : '') + '\nLösung: „Erneut versuchen“. Scheitert es dauerhaft, ist die Datei vermutlich beschädigt – dann neu exportieren.';
+  }
+  return err.message + '\n' + d;
+}
+/* ---------- Video öffnen / springen ---------- */
+// Zeitlimit, das nur läuft, solange die Seite sichtbar ist (Chrome pausiert Videos in verdeckten Tabs/Fenstern)
+function visibleTimer(ms, onTimeout){
+  let left = ms, last = performance.now();
+  const id = setInterval(() => { const now = performance.now(); if (!document.hidden) left -= now - last; last = now; if (left <= 0){ clearInterval(id); onTimeout(); } }, 200);
+  return () => clearInterval(id);
+}
+// höchstens zwei gleichzeitig geöffnete Videos – schont Chromes Hardware-Decoder
+const videoSlots = { free: 2, queue: [] };
+function acquireVideo(){ if (videoSlots.free > 0){ videoSlots.free--; return Promise.resolve(); } return new Promise(r => videoSlots.queue.push(r)); }
+function releaseVideo(){ const n = videoSlots.queue.shift(); if (n) n(); else videoSlots.free++; }
+
+function openVideoOnce(file){
+  return new Promise((resolve, reject) => {
+    if (window.__llFailOpen > 0){ window.__llFailOpen--; const e = new Error('Format oder Codec wird von diesem Browser nicht unterstützt (oder die Datei ist beschädigt).'); e.media = true; return reject(e); } // Testhaken
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    $('videoHost').appendChild(v);
+    const close = () => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(_){} v.remove(); URL.revokeObjectURL(url); };
+    let done = false;
+    const fin = err => { if (done) return; done = true; stop(); v.onloadeddata = v.onerror = null; if (err){ close(); reject(err); } else resolve({ v, close }); };
+    const stop = visibleTimer(LIMITS.loadTimeout, () => { const e = new Error('Zeitüberschreitung beim Öffnen.'); e.media = true; e.timeout = true; fin(e); });
+    v.onerror = () => { const e = new Error(mediaErrorText(v.error)); e.media = true; fin(e); };
+    v.onloadeddata = () => {
+      if (!v.videoWidth || !v.videoHeight){ const e = new Error('Keine Videospur bzw. keine Bildabmessungen gefunden.'); e.media = true; return fin(e); }
+      if (!isFinite(v.duration) || v.duration <= 0){ const e = new Error('Videolänge fehlt in den Metadaten.'); e.media = true; return fin(e); }
+      fin();
+    };
+    v.src = url;
+  });
+}
+// Öffnen mit bis zu 3 Versuchen – vorübergehende Decoder-Fehler sind in Chrome nicht selten
+async function openVideo(file){
+  await acquireVideo();
+  let last;
+  for (let a = 0; a < 3; a++){
+    if (a) await sleep(a === 1 ? 600 : 1800);
+    try {
+      const r = await openVideoOnce(file);
+      let released = false;
+      return { v: r.v, close(){ r.close(); if (!released){ released = true; releaseVideo(); } } };
+    } catch (e){ last = e; if (!e.media) break; }
+  }
+  releaseVideo();
+  last.retried = true;
+  throw last;
+}
+function seekTo(v, t){
+  return new Promise((res, rej) => {
+    let done = false, nudged = false, stop = null;
+    const fin = err => { if (done) return; done = true; stop(); v.removeEventListener('seeked', onS); v.removeEventListener('error', onE); v.removeEventListener('canplay', onC); err ? rej(err) : res(); };
+    const onC = () => fin();
+    const onS = () => { if (v.readyState >= 2) fin(); else v.addEventListener('canplay', onC); };
+    const onE = () => { const e = new Error(mediaErrorText(v.error)); e.media = true; fin(e); };
+    const arm = () => { stop = visibleTimer(LIMITS.seekTimeout, () => {
+      if (!nudged){ nudged = true; arm(); v.currentTime = Math.max(0, t - 0.001); return; } // ein zweiter Anlauf mit minimal verschobener Zeit
+      const e = new Error('Zeitüberschreitung beim Springen zu ' + fmtSec(t) + ' – Frame konnte nicht dekodiert werden.'); e.media = true; e.timeout = true; fin(e); }); };
+    arm();
+    v.addEventListener('seeked', onS); v.addEventListener('error', onE);
+    v.currentTime = t;
+  });
+}
+
+/* ---------- Plan: Größe, Zeiten, Delays ---------- */
+function outSize(meta, s){
+  let w = s.sizeMode === 'original' ? meta.w : (s.upscale ? s.width : Math.min(s.width, meta.w));
+  const h = Math.max(1, Math.round(w * meta.h / meta.w));
+  return { w, h };
+}
+function makePlan(meta, s){
+  const { w, h } = outSize(meta, s);
+  if (w > LIMITS.maxWidth || w * h > LIMITS.maxPixels)
+    throw new Error(`Ausgabegröße ${w} × ${h} px überschreitet die Sicherheitsgrenze (max. ${LIMITS.maxWidth} px Breite bzw. ${nf.format(LIMITS.maxPixels)} Pixel pro Frame). Wähle „Feste Breite“ mit einem kleineren Wert.`);
+  if (s.start >= meta.duration) throw new Error(`Startzeitpunkt ${fmtSec(s.start)} liegt hinter dem Videoende (${fmtSec(meta.duration)}).`);
+  let end = s.maxLen ? s.start + s.maxLen : meta.duration, clipped = false;
+  if (end > meta.duration){ if (s.maxLen) clipped = true; end = meta.duration; }
+  const n = Math.max(1, Math.ceil((end - s.start) * s.fps - 1e-6));
+  if (n > LIMITS.maxFrames){
+    const maxSec = LIMITS.maxFrames / s.fps;
+    throw new Error(`${nf.format(n)} Frames überschreiten die Sicherheitsgrenze von ${nf.format(LIMITS.maxFrames)}. Reduziere die Bildrate oder begrenze die Cliplänge (bei ${s.fps} FPS höchstens ${nf1.format(maxSec)} s).`);
+  }
+  const times = [], delays = [];
+  for (let i = 0; i < n; i++){
+    times.push(Math.max(0, Math.min(s.start + i / s.fps + 0.0005, meta.duration - 0.001)));
+    delays.push(Math.max(2, Math.round((i + 1) * 100 / s.fps) - Math.round(i * 100 / s.fps)));
+  }
+  return { w, h, n, times, delays, start: s.start, end, clipped };
+}
+
+/* ---------- Ein Video → GIF ---------- */
+async function encodeOnce(v, meta, s, ctl, report, cache){
+  const plan = makePlan(meta, s);
+  const { w, h, n } = plan;
+  if (cache.dim !== w + 'x' + h){ cache.map.clear(); cache.bytes = 0; cache.dim = w + 'x' + h; }
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  const grab = async t => {
+    ctl.check();
+    const key = t.toFixed(4), hit = cache.map.get(key);
+    if (hit) return hit.slice();
+    await seekTo(v, t);
+    ctl.check();
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(v, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let any = false; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] !== 0){ any = true; break; }
+    if (!any) throw new Error('Leerer Frame bei ' + fmtSec(t) + ' – an dieser Stelle konnte nichts dekodiert werden.');
+    if (cache.on && cache.bytes + d.length <= LIMITS.cacheBytes){ cache.map.set(key, d.slice()); cache.bytes += d.length; }
+    return d;
+  };
+  const tol = s.tolOn ? s.tol : 0;
+  // 1) Palette aus Beispielframes
+  const k = Math.min(LIMITS.paletteSamples, n), sIdx = [];
+  for (let i = 0; i < k; i++) sIdx.push(k === 1 ? 0 : Math.round(i * (n - 1) / (k - 1)));
+  const samples = [];
+  for (let i = 0; i < sIdx.length; i++){ samples.push((await grab(plan.times[sIdx[i]])).buffer); report('Palette wird berechnet …', 0.1 * (i + 1) / sIdx.length); }
+  const pal = await engine.call('palette', { samples, colors: s.colors, protected: s.protInts, tol, reserve: s.optimize }, samples);
+  ctl.check();
+  // 2) Frames kodieren
+  const head = await engine.call('begin', { w, h, palette: pal.palette, protected: s.protInts, tol, dither: s.dither, ditherStrength: s.ditherStrength,
+    optimize: s.optimize, merge: s.merge, threshold: s.threshold, loop: s.loop === 'endless' }, [pal.palette.buffer]);
+  const chunks = [head.bytes]; let size = head.bytes.length, crc = crcUpdate(0, head.bytes), exact = 0, tolHits = 0, frames = 0, merged = 0;
+  let pending = null;
+  const flush = () => {
+    if (!pending) return;
+    chunks.push(pending); size += pending.length; crc = crcUpdate(crc, pending); frames++; pending = null;
+    if (size > LIMITS.maxGifBytes) throw new Error(`GIF überschreitet ${fmtBytes(LIMITS.maxGifBytes)}. Reduziere Breite, Bildrate, Cliplänge oder Farben.`);
+  };
+  const collect = (r, delay) => {
+    exact += r.exact; tolHits += r.tolHits;
+    if (r.empty && pending){ // identischer Frame: Anzeigedauer des vorherigen verlängern
+      const dl = Math.min(65535, (pending[4] | (pending[5] << 8)) + delay);
+      pending[4] = dl & 255; pending[5] = dl >> 8; merged++; return;
+    }
+    flush(); pending = r.bytes;
+  };
+  const inflight = [];
+  for (let i = 0; i < n; i++){
+    const d = await grab(plan.times[i]);
+    const p = engine.call('frame', { data: d.buffer, delay: plan.delays[i] }, [d.buffer]); p.catch(() => {});
+    inflight.push([p, plan.delays[i]]);
+    if (inflight.length >= 2){ const [q, dl] = inflight.shift(); collect(await q, dl); ctl.check(); }
+    report(`Frame ${nf.format(i + 1)} von ${nf.format(n)} …`, 0.1 + 0.9 * (i + 1) / n);
+  }
+  while (inflight.length){ const [q, dl] = inflight.shift(); collect(await q, dl); }
+  flush();
+  const tail = await engine.call('end', {});
+  chunks.push(tail.bytes); size += tail.bytes.length; crc = crcUpdate(crc, tail.bytes);
+  const blob = new Blob(chunks, { type: 'image/gif' });
+  chunks.length = 0;
+  return { blob, size, crc, w, h, frames, merged, plan, exact, tolHits };
+}
+
+// Nächster Schritt der Zielgrößen-Automatik – oder null, wenn nichts mehr erlaubt ist
+function nextFit(cur, res, target, meta){
+  const a = cur.fitAllow, ratio = res.size / target, s = JSON.parse(JSON.stringify(cur)), notes = [];
+  const minColors = Math.max(16, cur.protected.length + 2 + (cur.optimize ? 1 : 0));
+  const curW = outSize(meta, s).w, minW = Math.min(curW, 120);
+  const canFps = a.fps && s.fps > 5, canW = a.width && curW > minW;
+  const setW = nw => { nw = Math.max(minW, Math.min(curW - 1, Math.round(nw))); if (nw < curW){ s.sizeMode = 'width'; s.width = nw; s.upscale = false; notes.push(`Breite ${curW} → ${nw} px`); return true; } return false; };
+  const setFps = nf_ => { nf_ = Math.max(5, Math.min(s.fps - 1, Math.floor(nf_))); if (nf_ < s.fps){ notes.push(`Bildrate ${s.fps} → ${nf_} FPS`); s.fps = nf_; return true; } return false; };
+  // Stufe 1 (einmalig, kaum sichtbar): Schwelle, Dither-Stärke, Farben gemeinsam
+  if (!cur._soft){
+    if (a.thr && s.threshold < 4){ notes.push(`Bewegungsschwelle ${s.threshold} → 4`); s.threshold = 4; }
+    if (a.dither && s.dither !== 'none' && s.ditherStrength > 0.6){ notes.push(`Dither-Stärke ${Math.round(s.ditherStrength * 100)} → 60 %`); s.ditherStrength = 0.6; }
+    if (a.colors && s.colors > 128 && 128 >= minColors){ notes.push(`Farben ${s.colors} → 128`); s.colors = 128; }
+    s._soft = true;
+    if (notes.length) return { s, notes };
+  }
+  if (ratio > 1.8 && (canFps || canW)){ // weit über dem Ziel: Bildrate und Fläche gemeinsam reduzieren
+    const f = canFps && canW ? Math.sqrt(ratio * 1.08) : ratio * 1.08;
+    if (canFps) setFps(s.fps / f);
+    if (canW) setW(curW / Math.sqrt(f));
+    return notes.length ? { s, notes } : null;
+  }
+  if (notes.length) return { s, notes };
+  const steps = [
+    () => a.dither && s.dither !== 'none' && s.ditherStrength > 0.6 && (notes.push(`Dither-Stärke ${Math.round(s.ditherStrength * 100)} → 60 %`), s.ditherStrength = 0.6, true),
+    () => a.colors && s.colors > 128 && (notes.push(`Farben ${s.colors} → 128`), s.colors = 128, true),
+    () => a.thr && s.threshold < 10 && (notes.push(`Bewegungsschwelle ${s.threshold} → 10`), s.threshold = 10, true),
+    () => a.colors && s.colors > Math.max(64, minColors) && (notes.push(`Farben ${s.colors} → ${Math.max(64, minColors)}`), s.colors = Math.max(64, minColors), true),
+    () => a.dither && s.dither !== 'none' && (notes.push('Dithering aus'), s.dither = 'none', true),
+    () => canFps && setFps(s.fps / Math.max(1.12, ratio * 1.05)),
+    () => canW && setW(curW / Math.sqrt(Math.max(1.12, ratio * 1.05))),
+    () => a.colors && s.colors > Math.max(32, minColors) && (notes.push(`Farben ${s.colors} → ${Math.max(32, minColors)}`), s.colors = Math.max(32, minColors), true),
+    () => a.thr && s.threshold < 18 && (notes.push(`Bewegungsschwelle ${s.threshold} → 18`), s.threshold = 18, true),
+    () => a.colors && s.colors > minColors && (notes.push(`Farben ${s.colors} → ${minColors}`), s.colors = minColors, true),
+  ];
+  for (const st of steps) if (st()) return { s, notes };
+  return null;
+}
+
+async function encodeVideo(item, s, ctl, report){
+  report('Video wird geöffnet …', 0);
+  const vid = await openVideo(item.file);
+  const cache = { map: new Map(), bytes: 0, dim: '', on: !!s.fitOn };
+  try {
+    const v = vid.v, meta = { w: v.videoWidth, h: v.videoHeight, duration: v.duration };
+    if (!s.fitOn){ const r = await encodeOnce(v, meta, s, ctl, report, cache); return Object.assign(r, { meta, used: s }); }
+    const target = s.fitKB * 1024, notes = [];
+    let cur = s, best = null, attempt = 0;
+    for (attempt = 1; attempt <= LIMITS.fitAttempts; attempt++){
+      const r = await encodeOnce(v, meta, cur, ctl, (t, f) => report(`Versuch ${attempt} · ${t}`, f), cache);
+      r.used = cur;
+      if (!best || r.size < best.size || r.size <= target) best = r;
+      if (r.size <= target) break;
+      const nx = nextFit(cur, r, target, meta);
+      if (!nx) break;
+      notes.push(...nx.notes); cur = nx.s;
+    }
+    best.fit = { target, ok: best.size <= target, attempts: Math.min(attempt, LIMITS.fitAttempts), notes: fitSummary(s, best.used, meta) };
+    return Object.assign(best, { meta });
+  } finally { cache.map.clear(); vid.close(); }
+}
+function fitSummary(a, b, meta){
+  const out = [], wa = outSize(meta, a).w, wb = outSize(meta, b).w;
+  if (wa !== wb) out.push(`Breite ${wa} → ${wb} px`);
+  if (a.fps !== b.fps) out.push(`${a.fps} → ${b.fps} FPS`);
+  if (a.colors !== b.colors) out.push(`Farben ${a.colors} → ${b.colors}`);
+  if (a.threshold !== b.threshold) out.push(`Schwelle ${a.threshold} → ${b.threshold}`);
+  if (a.dither !== b.dither) out.push('Dithering aus');
+  else if (a.ditherStrength !== b.ditherStrength) out.push(`Dither ${Math.round(a.ditherStrength * 100)} → ${Math.round(b.ditherStrength * 100)} %`);
+  return out;
+}
+
+/* ---------- GIF prüfen (liest das erzeugte GIF zurück) ---------- */
+function inspectGif(u8){
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (String.fromCharCode(...u8.subarray(0, 6)) !== 'GIF89a') throw new Error('Kein GIF89a');
+  const w = dv.getUint16(6, true), h = dv.getUint16(8, true), pk = u8[10];
+  let p = 13; if (pk & 0x80) p += 3 * (1 << ((pk & 7) + 1));
+  let frames = 0, delay = 0, loop = null, gct = (pk & 0x80) ? (1 << ((pk & 7) + 1)) : 0;
+  const skipSub = () => { while (u8[p] !== 0){ p += u8[p] + 1; } p++; };
+  while (p < u8.length){
+    const b = u8[p++];
+    if (b === 0x3B) return { w, h, frames, delay, loop, gct, complete: true };
+    if (b === 0x21){
+      const lab = u8[p++];
+      if (lab === 0xF9){ delay += dv.getUint16(p + 2, true); p += u8[p] + 1; skipSub(); }
+      else if (lab === 0xFF){ const id = String.fromCharCode(...u8.subarray(p + 1, p + 12)); p += u8[p] + 1; if (id === 'NETSCAPE2.0' && u8[p] === 3) loop = dv.getUint16(p + 2, true); skipSub(); }
+      else { p += u8[p] + 1; skipSub(); }
+    } else if (b === 0x2C){
+      frames++; const ipk = u8[p + 8]; p += 9; if (ipk & 0x80) p += 3 * (1 << ((ipk & 7) + 1)); p++; skipSub();
+    } else throw new Error('Unerwarteter Block 0x' + b.toString(16));
+  }
+  return { w, h, frames, delay, loop, gct, complete: false };
+}
+
+/* ---------- ZIP (Store, UTF-8-Namen) ---------- */
+function makeZip(entries){
+  const enc = new TextEncoder(), parts = [], central = [];
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let offset = 0;
+  for (const e of entries){
+    const name = enc.encode(e.name);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, e.crc, true);
+    lh.setUint32(18, e.size, true); lh.setUint32(22, e.size, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, name, e.blob);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, e.crc, true);
+    ch.setUint32(20, e.size, true); ch.setUint32(24, e.size, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(ch.buffer, name);
+    offset += 30 + name.length + e.size;
+    if (offset > 0xFFFFFFF0) throw new Error('ZIP wäre größer als 4 GB – bitte Dateien einzeln herunterladen.');
+  }
+  let cdSize = 0; for (const c of central) cdSize += c.byteLength;
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+}
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* =====================================================================
+   Zustand & Oberfläche
+   ===================================================================== */
+const state = {
+  items: [], seq: 0, sampleId: null, sampleExplicit: false,
+  preview: null, busy: false, ctl: null,
+  dir: null, results: [], extraHex: [], probing: false,
+};
+const fsSupported = typeof window.showDirectoryPicker === 'function' && window.isSecureContext;
+
+function setStatus(text, kind = ''){ const el = $('status'); el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : ''); }
+function setProg(which, frac, label){ $(which === 'file' ? 'progFile' : 'progAll').value = Math.max(0, Math.min(1, frac)); $(which === 'file' ? 'pvFile' : 'pvAll').textContent = label; }
+
+function outName(name){ return name.replace(/\.mp4$/i, '') + '.gif'; }
+function sortItems(){ state.items.sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' }) || a.path.localeCompare(b.path, 'de', { numeric: true })); }
+function sample(){ return state.items.find(i => i.id === state.sampleId) || null; }
+
+function addFiles(list){
+  if (state.busy) return;
+  let added = 0, ignored = 0, dup = 0;
+  for (const f of list){
+    if (!/\.mp4$/i.test(f.name)){ ignored++; continue; }
+    const path = f.webkitRelativePath || f._path || '';
+    if (state.items.some(i => i.file.name === f.name && i.file.size === f.size && i.file.lastModified === f.lastModified && i.path === path)){ dup++; continue; }
+    state.items.push({ id: ++state.seq, file: f, name: f.name, path, out: outName(f.name), size: f.size, meta: null, metaState: 'pending', metaError: '' });
+    added++;
+  }
+  sortItems();
+  if (!state.sampleExplicit || !sample()) state.sampleId = state.items.length ? state.items[0].id : null;
+  const bits = [];
+  if (added) bits.push(`${added} Video${added === 1 ? '' : 's'} hinzugefügt`);
+  if (ignored) bits.push(`${ignored} Datei${ignored === 1 ? '' : 'en'} ignoriert (kein .mp4)`);
+  if (dup) bits.push(`${dup} bereits in der Liste`);
+  setStatus(bits.length ? bits.join(' · ') + '.' : 'Keine Dateien gefunden.', added ? '' : 'err');
+  renderAll(); probeAll(); loadStill();
+}
+
+async function probeAll(){
+  if (state.probing) return; state.probing = true;
+  try {
+    for (;;){
+      const it = state.items.find(i => i.metaState === 'pending'); if (!it) break;
+      if (state.busy){ await sleep(400); continue; }
+      it.metaState = 'loading'; renderQueue();
+      try { const { v, close } = await openVideo(it.file); it.meta = { w: v.videoWidth, h: v.videoHeight, duration: v.duration }; it.metaState = 'ok'; close(); }
+      catch (e){ it.metaState = 'error'; it.metaError = await explain(it, e); }
+      renderQueue(); if (it.id === state.sampleId){ updateSettingsUI(); loadStill(); }
+    }
+  } finally { state.probing = false; }
+}
+
+function conflicts(){
+  const m = new Map();
+  for (const it of state.items){ const k = it.out.toLowerCase(); if (!m.has(k)) m.set(k, []); m.get(k).push(it); }
+  return [...m.values()].filter(g => g.length > 1);
+}
+
+function renderQueue(){
+  const ul = $('queue'); ul.innerHTML = '';
+  const conf = conflicts(), confIds = new Set(conf.flat().map(i => i.id));
+  state.items.forEach((it, n) => {
+    const li = document.createElement('li');
+    if (it.id === state.sampleId) li.className = 'sample';
+    let info;
+    if (it.metaState === 'ok') info = `${it.meta.w} × ${it.meta.h} · ${fmtSec(it.meta.duration)} · ${fmtBytes(it.size)}`;
+    else if (it.metaState === 'error') info = `<span class="bad">Nicht lesbar: ${esc(it.metaError.split('\n').slice(0, 3).join('\n'))}</span>`;
+    else info = `${fmtBytes(it.size)} · wird gelesen …`;
+    const dir = it.path ? it.path.slice(0, it.path.length - it.name.length).replace(/\/$/, '') : '';
+    li.innerHTML = `<span class="num">${String(n + 1).padStart(2, '0')}</span>
+      <div><div class="name">${esc(it.name)} ${it.id === state.sampleId ? '<span class="tag lime">Beispiel</span>' : ''} ${confIds.has(it.id) ? '<span class="tag pink">Namenskonflikt</span>' : ''}</div>
+      ${dir ? `<div class="path">${esc(dir)}/</div>` : ''}</div>
+      <div class="info">${info}<br>→ ${esc(it.out)}</div>
+      <div class="acts">${it.metaState === 'error' ? `<button class="linkbtn" type="button" data-reprobe="${it.id}" ${state.busy ? 'disabled' : ''}>Erneut versuchen</button>` : ''}${it.id !== state.sampleId ? `<button class="linkbtn" type="button" data-sample="${it.id}" ${state.busy ? 'disabled' : ''}>Als Beispiel</button>` : ''}
+      <button class="linkbtn" type="button" data-remove="${it.id}" ${state.busy ? 'disabled' : ''} aria-label="${esc(it.name)} entfernen">Entfernen</button></div>`;
+    ul.appendChild(li);
+  });
+  $('emptyQ').hidden = state.items.length > 0;
+  const total = state.items.reduce((a, i) => a + i.size, 0);
+  $('qcount').textContent = state.items.length ? `${state.items.length} Video${state.items.length === 1 ? '' : 's'} · ${fmtBytes(total)}` : 'Keine Videos';
+  $('clearQueue').disabled = !state.items.length || state.busy;
+  const c = $('conflict');
+  if (conf.length){
+    c.hidden = false;
+    c.innerHTML = '<strong>Namenskonflikt:</strong> Diese Dateien ergäben denselben GIF-Namen. Namen werden nicht automatisch geändert – entferne doppelte Einträge, bevor du den Stapel startest.<br>' +
+      conf.map(g => `→ ${esc(g[0].out)}: ${g.map(i => esc((i.path || i.name))).join(', ')}`).join('<br>');
+  } else c.hidden = true;
+}
+
+$('queue').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || state.busy) return;
+  if (b.dataset.reprobe){ const it = state.items.find(i => i.id === +b.dataset.reprobe); if (it){ it.metaState = 'pending'; it.metaError = ''; it.diag = null; renderAll(); probeAll(); } return; }
+  if (b.dataset.sample){ state.sampleId = +b.dataset.sample; state.sampleExplicit = true; renderAll(); loadStill(); }
+  if (b.dataset.remove){
+    const id = +b.dataset.remove; state.items = state.items.filter(i => i.id !== id);
+    if (state.sampleId === id){ state.sampleId = state.items.length ? state.items[0].id : null; state.sampleExplicit = false; loadStill(); }
+    renderAll();
+  }
+});
+$('clearQueue').onclick = () => { if (state.busy) return; state.items = []; state.sampleId = null; state.sampleExplicit = false; setPreview(null); renderAll(); loadStill(); setStatus('Liste geleert.'); };
+
+/* ---------- Datei-Eingabe ---------- */
+$('pickFiles').onclick = () => $('fileInput').click();
+$('pickFolder').onclick = () => $('folderInput').click();
+$('fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+$('folderInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+async function walkEntry(entry, out, prefix){
+  if (entry.isFile){ const f = await new Promise((res, rej) => entry.file(res, rej)); try { f._path = prefix + f.name; } catch(_){} out.push(f); }
+  else if (entry.isDirectory){
+    const r = entry.createReader();
+    for (;;){ const batch = await new Promise((res, rej) => r.readEntries(res, rej)); if (!batch.length) break; for (const e of batch) await walkEntry(e, out, prefix + entry.name + '/'); }
+  }
+}
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); if (!state.busy) drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === document.documentElement || !e.relatedTarget) drop.classList.remove('over'); }));
+window.addEventListener('drop', async e => {
+  e.preventDefault(); drop.classList.remove('over');
+  if (state.busy){ setStatus('Während der Verarbeitung können keine Dateien hinzugefügt werden.', 'err'); return; }
+  const dt = e.dataTransfer; if (!dt) return;
+  const entries = [...(dt.items || [])].filter(i => i.kind === 'file').map(i => i.webkitGetAsEntry ? i.webkitGetAsEntry() : null);
+  const plain = [...dt.files];
+  try {
+    if (entries.length && entries.every(Boolean)){ const out = []; for (const en of entries) await walkEntry(en, out, ''); addFiles(out); }
+    else addFiles(plain);
+  } catch (err){ setStatus('Dateien konnten nicht gelesen werden: ' + err.message, 'err'); }
+});
+
+/* ---------- Einstellungen ---------- */
+function bindPair(range, num){
+  const r = $(range), n = $(num);
+  r.addEventListener('input', () => { n.value = r.value; onSettingsChange(); });
+  n.addEventListener('input', () => { if (n.value !== '' && !isNaN(+n.value)) r.value = n.value; onSettingsChange(); });
+}
+bindPair('fps', 'fpsNum'); bindPair('colors', 'colorsNum'); bindPair('tol', 'tolNum'); bindPair('ds', 'dsNum'); bindPair('thr', 'thrNum');
+$('settings').addEventListener('input', onSettingsChange);
+$('settings').addEventListener('change', onSettingsChange);
+$('tolOn').addEventListener('change', () => { $('tolField').hidden = !$('tolOn').checked; });
+
+function normHex(v){ const m = /^#?([0-9a-fA-F]{6})$/.exec(String(v).trim()); return m ? '#' + m[1].toUpperCase() : null; }
+function renderProt(){
+  $('protFixed').innerHTML = FIXED.map(h => `<li><span class="sw" style="background:${h}"></span><input value="${h}" readonly aria-label="Fest geschützte Farbe ${h}"><span class="lock">fest · nicht löschbar</span></li>`).join('');
+  const ul = $('protExtra'); ul.innerHTML = '';
+  if (!state.extraHex.length) ul.innerHTML = '<li class="hint" style="margin:0">Keine weiteren Farben.</li>';
+  state.extraHex.forEach((e, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="sw none"></span><input type="text" spellcheck="false" autocomplete="off" maxlength="7" placeholder="#RRGGBB" aria-label="Weitere Schutzfarbe ${i + 1}" data-hex="${i}">
+      <button class="btn icon" type="button" data-del="${i}" aria-label="Farbe ${i + 1} entfernen">−</button><span class="msg" aria-live="polite"></span>`;
+    li.querySelector('input').value = e.value;
+    ul.appendChild(li);
+  });
+  validateHexUI();
+}
+function validateHexUI(){
+  const seen = new Set(FIXED); const errs = [];
+  document.querySelectorAll('#protExtra li').forEach(li => {
+    const inp = li.querySelector('input[data-hex]'); if (!inp) return;
+    const i = +inp.dataset.hex, raw = inp.value.trim(), sw = li.querySelector('.sw'), msg = li.querySelector('.msg');
+    const n = normHex(raw); let m = '';
+    if (!raw) m = 'leer – wird ignoriert';
+    else if (!n){ m = 'ungültig (6 Hex-Ziffern)'; errs.push(`Farbe ${i + 1}: „${raw}“ ist kein gültiger HEX-Wert.`); }
+    else if (seen.has(n)){ m = 'doppelt'; errs.push(`Farbe ${i + 1}: ${n} ist doppelt.`); }
+    else seen.add(n);
+    inp.classList.toggle('invalid', !!raw && (!n || m === 'doppelt'));
+    msg.textContent = m; msg.style.color = m === 'leer – wird ignoriert' ? 'var(--ink-3)' : '';
+    if (n){ sw.classList.remove('none'); sw.style.background = n; } else { sw.classList.add('none'); sw.style.background = ''; }
+  });
+  return errs;
+}
+$('protExtra').addEventListener('input', e => { const i = e.target.dataset.hex; if (i !== undefined){ state.extraHex[+i].value = e.target.value; } });
+$('protExtra').addEventListener('blur', e => { const i = e.target.dataset.hex; if (i !== undefined){ const n = normHex(e.target.value); if (n){ e.target.value = n; state.extraHex[+i].value = n; onSettingsChange(); } } }, true);
+$('protExtra').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b || state.busy) return;
+  const i = +b.dataset.del; state.extraHex.splice(i, 1); renderProt(); onSettingsChange();
+  const next = document.querySelector(`#protExtra [data-hex="${Math.min(i, state.extraHex.length - 1)}"]`); (next || $('addHex')).focus();
+});
+$('addHex').onclick = () => { state.extraHex.push({ value: '' }); renderProt(); onSettingsChange(); document.querySelector(`#protExtra [data-hex="${state.extraHex.length - 1}"]`).focus(); };
+
+const parseNum = v => { const t = String(v).trim().replace(',', '.'); return t === '' ? null : (/^\d*\.?\d+$|^\d+\.$/.test(t) ? parseFloat(t) : NaN); };
+
+function readSettings(){
+  const errs = [];
+  const sizeMode = document.querySelector('input[name=sizeMode]:checked').value;
+  const width = parseNum($('width').value);
+  if (sizeMode === 'width' && !(Number.isInteger(width) && width >= 16 && width <= LIMITS.maxWidth)) errs.push(`Breite muss eine ganze Zahl zwischen 16 und ${LIMITS.maxWidth} px sein.`);
+  const fps = parseNum($('fpsNum').value);
+  if (!(Number.isInteger(fps) && fps >= 2 && fps <= 30)) errs.push('Bildrate muss eine ganze Zahl zwischen 2 und 30 FPS sein.');
+  let start = parseNum($('start').value); if (start === null) start = 0;
+  if (!(start >= 0)) errs.push('Startzeitpunkt muss eine Zahl ≥ 0 sein.');
+  const maxLen = parseNum($('maxLen').value);
+  if (maxLen !== null && !(maxLen >= 0.05)) errs.push('Maximale Cliplänge muss leer oder mindestens 0,05 s sein.');
+  const colors = parseNum($('colorsNum').value);
+  if (!(Number.isInteger(colors) && colors >= 2 && colors <= 256)) errs.push('Palettenfarben müssen eine ganze Zahl zwischen 2 und 256 sein.');
+  const hexErrs = validateHexUI(); errs.push(...hexErrs);
+  const prot = [...FIXED];
+  for (const e of state.extraHex){ const n = normHex(e.value); if (n && !prot.includes(n)) prot.push(n); }
+  const optimize = $('optimize').checked, need = prot.length + 2 + (optimize ? 1 : 0);
+  if (Number.isInteger(colors) && colors < need) errs.push(`Farbbudget zu klein: ${prot.length} geschützte Farben${optimize ? ' + 1 Transparenz-Platz' : ''} brauchen mindestens ${need} Palettenfarben (2 freie Plätze für das übrige Bild).`);
+  const ds = parseNum($('dsNum').value);
+  if (!(Number.isInteger(ds) && ds >= 10 && ds <= 100)) errs.push('Dither-Stärke muss zwischen 10 und 100 % liegen.');
+  const thr = parseNum($('thrNum').value);
+  if (!(Number.isInteger(thr) && thr >= 0 && thr <= 40)) errs.push('Bewegungsschwelle muss eine ganze Zahl zwischen 0 und 40 sein.');
+  const fitOn = $('fitOn').checked, fitKB = parseNum($('fitKB').value);
+  if (fitOn && !(fitKB >= 10 && fitKB <= 100000)) errs.push('Zielgröße muss zwischen 10 und 100.000 KB liegen.');
+  const tolOn = $('tolOn').checked, tol = parseNum($('tolNum').value);
+  if (tolOn && !(Number.isInteger(tol) && tol >= 1 && tol <= 60)) errs.push('Toleranz muss eine ganze Zahl zwischen 1 und 60 sein.');
+  const s = {
+    sizeMode, width: sizeMode === 'width' ? width : null, upscale: $('upscale').checked, fps, start, maxLen,
+    colors, dither: document.querySelector('input[name=dither]:checked').value, loop: document.querySelector('input[name=loop]:checked').value,
+    protected: prot, protInts: prot.map(h => parseInt(h.slice(1), 16)), tolOn, tol: tolOn ? tol : 0,
+    ditherStrength: ds / 100, optimize, merge: $('merge').checked, threshold: thr,
+    fitOn, fitKB: fitOn ? fitKB : null,
+    fitAllow: fitOn ? { thr: $('fitThr').checked, dither: $('fitDither').checked, colors: $('fitColors').checked, fps: $('fitFps').checked, width: $('fitWidth').checked } : null,
+  };
+  return { s, errs, key: JSON.stringify(s) };
+}
+
+let stillTimer = 0, lastStart = null;
+function onSettingsChange(){
+  $('widthField').style.opacity = document.querySelector('input[name=sizeMode]:checked').value === 'width' ? '' : '.45';
+  $('width').disabled = document.querySelector('input[name=sizeMode]:checked').value !== 'width';
+  $('fitField').hidden = $('fitAllow').hidden = !$('fitOn').checked;
+  $('dsField').style.opacity = document.querySelector('input[name=dither]:checked').value === 'none' ? '.45' : '';
+  $('tolHint').textContent = $('tolOn').checked
+    ? 'Zusätzliche Farbkorrektur: Pixel innerhalb des RGB-Abstands werden gezielt auf die nächste Schutzfarbe gesetzt.'
+    : 'Standard 0: Nur Pixel, die exakt einer Schutzfarbe entsprechen, werden geschützt.';
+  updateSettingsUI();
+  const st = $('start').value + '|' + $('maxLen').value;
+  if (st !== lastStart){ lastStart = st; clearTimeout(stillTimer); stillTimer = setTimeout(loadStill, 450); }
+}
+
+function updateSettingsUI(){
+  const { s, errs, key } = readSettings();
+  $('errors').innerHTML = errs.map(e => `<li>${esc(e)}</li>`).join('');
+  const sm = sample();
+  let est = 'Noch kein Beispielvideo.';
+  if (sm && sm.metaState === 'ok' && !errs.length){
+    try { const p = makePlan(sm.meta, s);
+      est = `Beispiel: ${p.w} × ${p.h} px · ${nf.format(p.n)} Frames · Clip ${fmtSec(p.start)}–${fmtSec(p.end)}${p.clipped ? ' (auf Videoende gekürzt)' : ''} · ${s.protected.length} geschützte + ${s.colors - s.protected.length - (s.optimize ? 1 : 0)} freie Farben${s.fitOn ? ` · Ziel ≤ ${nf.format(s.fitKB)} KB` : ''}`; }
+    catch (e){ est = 'Beispiel: ' + e.message; }
+  } else if (sm && sm.metaState === 'error') est = 'Beispielvideo nicht lesbar: ' + sm.metaError;
+  else if (sm) est = 'Beispielvideo wird gelesen …';
+  $('estimate').textContent = est;
+  // Veraltet?
+  const pv = state.preview, stale = !!pv && (pv.key !== key || pv.fileId !== state.sampleId);
+  $('paneGif').classList.toggle('stale', stale); $('staleTag').hidden = !stale;
+  $('previewBtn').textContent = pv ? 'GIF-Vorschau aktualisieren' : 'GIF-Vorschau erzeugen';
+  const canPreview = !state.busy && sm && sm.metaState !== 'error' && !errs.length;
+  $('previewBtn').disabled = !canPreview;
+  const conf = conflicts().length;
+  const canBatch = !state.busy && state.items.length && !errs.length && pv && !stale && !conf;
+  $('batchBtn').disabled = !canBatch;
+  $('batchBtn').textContent = state.watch ? `Stapel starten + beobachten (${state.items.length})` : state.items.length ? `Stapel starten (${state.items.length})` : 'Stapel starten';
+  $('batchBtn').title = canBatch ? '' : (!state.items.length ? 'Zuerst Videos laden.' : errs.length ? 'Einstellungen enthalten Fehler.' : conf ? 'Namenskonflikte zuerst auflösen.' : !pv ? 'Zuerst eine GIF-Vorschau erzeugen und prüfen.' : stale ? 'Vorschau ist veraltet – bitte aktualisieren.' : '');
+  $('fsAll').disabled = state.busy;
+  return { s, errs, key };
+}
+
+/* ---------- Bühne ---------- */
+let stillToken = 0;
+async function loadStill(){
+  const sm = sample(), my = ++stillToken;
+  $('stageEmpty').hidden = !!sm; $('panes').hidden = !sm;
+  $('sampleName').textContent = sm ? sm.name : '';
+  if (!sm){ $('origMedia').innerHTML = ''; $('origMeta').innerHTML = ''; return; }
+  if (!state.preview) renderGifPane();
+  if (state.busy) return;
+  if (sm.metaState === 'error'){ $('origMedia').innerHTML = `<div class="ph diag"><span class="tag pink">Fehler</span>${esc(sm.metaError)}</div>`; $('origMeta').innerHTML = ''; return; }
+  $('origMedia').innerHTML = '<div class="ph">Standbild wird geladen …</div>';
+  try {
+    const { v, close } = await openVideo(sm.file);
+    try {
+      let t = parseNum($('start').value); if (!(t >= 0)) t = 0;
+      const ml = parseNum($('maxLen').value);
+      const a = Math.min(t, v.duration), e = (ml > 0) ? Math.min(v.duration, a + ml) : v.duration;
+      const shown = Math.min(a + (e - a) / 2, Math.max(0, v.duration - 0.001)); // Mitte des Clips
+      await seekTo(v, shown + (shown < v.duration - 0.002 ? 0.0005 : 0));
+      if (my !== stillToken) return;
+      const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight;
+      cv.getContext('2d').drawImage(v, 0, 0);
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `Originalstandbild von ${sm.name} bei ${fmtSec(shown)}`);
+      $('origMedia').innerHTML = ''; $('origMedia').appendChild(cv);
+      $('origMeta').innerHTML = `<dt>Quelle</dt><dd>${esc(sm.name)}</dd><dt>Größe</dt><dd>${v.videoWidth} × ${v.videoHeight} px</dd><dt>Länge</dt><dd>${fmtSec(v.duration)}</dd><dt>Standbild</dt><dd>bei ${fmtSec(shown)} (Mitte des Clips)${t >= v.duration ? ' – Start liegt hinter dem Ende' : ''}</dd>`;
+    } finally { close(); }
+  } catch (e){
+    if (my !== stillToken) return;
+    const msg = await explain(sm, e); if (my !== stillToken) return;
+    $('origMedia').innerHTML = `<div class="ph diag"><span class="tag pink">Fehler</span>${esc(msg)}</div>`; $('origMeta').innerHTML = '';
+  }
+}
+function setPreview(pv){
+  if (state.preview && state.preview.url && (!pv || pv.url !== state.preview.url)) URL.revokeObjectURL(state.preview.url);
+  state.preview = pv; renderGifPane(); updateSettingsUI();
+}
+function renderGifPane(){
+  const pv = state.preview, m = $('gifMedia');
+  $('fsBtn').hidden = !pv;
+  if (!pv){
+    m.innerHTML = `<div class="ph"><svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="40" cy="40" r="24" fill="var(--lav)" stroke="var(--ink)"/><circle cx="64" cy="40" r="24" fill="none" stroke="var(--ink)" stroke-dasharray="4 4"/><path d="M120 80 A40 40 0 0 0 80 40 L80 80Z" fill="var(--lime)"/></svg><span class="phlabel">Platzhalter</span>Noch keine GIF-Vorschau. Einstellungen wählen und „GIF-Vorschau erzeugen“.</div>`;
+    $('gifMeta').innerHTML = ''; $('protStat').textContent = ''; return;
+  }
+  m.innerHTML = ''; const img = new Image(); img.src = pv.url; img.alt = `Animierte GIF-Vorschau von ${pv.name}`; m.appendChild(img);
+  const bar = document.createElement('div'); bar.className = 'fs-bar';
+  bar.innerHTML = `<span>${esc(pv.name.replace(/\.mp4$/i, '.gif'))} · ${pv.inspect.w} × ${pv.inspect.h} px · ${fmtBytes(pv.size)}</span><button class="btn small" type="button" data-fs="zoom">1:1 anzeigen</button><button class="btn small primary" type="button" data-fs="exit">Schließen (Esc)</button>`;
+  m.appendChild(bar);
+  const g = pv.inspect, u = pv.used || pv.s;
+  const dname = { none: 'Kein Dither', fs: 'Diffusion', ordered: 'Geordnet' }[u.dither] + (u.dither !== 'none' && u.ditherStrength < 1 ? ` ${Math.round(u.ditherStrength * 100)} %` : '');
+  const free = u.colors - u.protected.length - (u.optimize ? 1 : 0);
+  let fitRow = '';
+  if (pv.fit){
+    fitRow = `<dt>Zielgröße</dt><dd><span class="tag ${pv.fit.ok ? 'lime' : 'pink'}">${pv.fit.ok ? 'erreicht' : 'nicht erreicht'}</span> ${fmtBytes(pv.size)} von max. ${fmtBytes(pv.fit.target)} · ${pv.fit.attempts} Versuch${pv.fit.attempts === 1 ? '' : 'e'}</dd>` +
+      `<dt>Angepasst</dt><dd>${pv.fit.notes.length ? esc(pv.fit.notes.join(' · ')) : 'nichts – passte direkt'}</dd>`;
+  }
+  $('gifMeta').innerHTML = `<dt>Abmessungen</dt><dd>${g.w} × ${g.h} px</dd><dt>Frames</dt><dd>${nf.format(g.frames)}${pv.merged ? ` (${nf.format(pv.merged)} identische zusammengefasst)` : ''} · ${u.fps} FPS</dd><dt>Dateigröße</dt><dd>${fmtBytes(pv.size)}</dd>${fitRow}
+    <dt>Laufzeit</dt><dd>${fmtSec(g.delay / 100)} · ${g.loop === 0 ? 'Endlos' : 'Einmal'}</dd><dt>Palette</dt><dd>${u.protected.length} geschützt + ${free} frei${u.optimize ? ' + Transparenz' : ''} · ${dname}</dd>
+    <dt>Kompression</dt><dd>${[u.optimize ? 'Teilbilder' : null, u.merge ? 'Frames zusammenfassen' : null, u.threshold ? 'Schwelle ' + u.threshold : null].filter(Boolean).join(' · ') || 'keine'}</dd>
+    <dt>Quelle</dt><dd>${esc(pv.name)} · Clip ${fmtSec(pv.plan.start)}–${fmtSec(pv.plan.end)}${pv.plan.clipped ? ' (gekürzt)' : ''}</dd>`;
+  const sizeWarn = pv.size > LIMITS.warnGifBytes ? ` Achtung: Das GIF ist sehr groß (${fmtBytes(pv.size)}) – Breite, Bildrate oder Cliplänge reduzieren.` : '';
+  $('protStat').textContent = `Geschützte Pixel in diesem GIF: ${nf.format(pv.exact)} exakte Treffer${pv.s.tolOn ? `, ${nf.format(pv.tolHits)} über Toleranz korrigiert` : ''}.` +
+    (pv.exact === 0 && !pv.s.tolOn ? ' Kein Pixel des Videos hat exakt eine Schutzfarbe – vermutlich hat die MP4-Kompression die Farbtöne leicht verschoben.' : '') + sizeWarn;
+}
+
+/* ---------- Ablaufsteuerung ---------- */
+function makeCtl(){ const c = { aborted: false, check(){ if (c.aborted) throw new AbortedError(); } }; return c; }
+function setBusy(b){
+  state.busy = b; document.body.classList.toggle('busy', b);
+  $('cancelBtn').disabled = !b; $('pickFiles').disabled = b; $('pickFolder').disabled = b; $('pickDir').disabled = b || !fsSupported; $('clearDir').disabled = b;
+  $('overwrite').disabled = b; $('watchBtn').disabled = b; $('watchStopBtn').disabled = false; renderQueue(); updateSettingsUI(); updateWatchUI();
+  const zb = $('zipBtn'); if (zb) zb.disabled = b;
+}
+$('cancelBtn').onclick = () => { if (state.ctl){ state.ctl.aborted = true; setStatus('Wird abgebrochen …'); $('cancelBtn').disabled = true; } };
+const baseTitle = document.title;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state.busy) document.title = '⏸ Loop Lab – im Hintergrund';
+  else { document.title = baseTitle; if (state.busy) setStatus('Weiter – Loop Lab ist wieder im Vordergrund.'); }
+});
+window.addEventListener('beforeunload', e => { if (state.busy){ e.preventDefault(); e.returnValue = ''; } });
+
+$('previewBtn').onclick = async () => {
+  const { s, errs, key } = readSettings(); const sm = sample();
+  if (errs.length || !sm || state.busy) return;
+  const ctl = state.ctl = makeCtl(); setBusy(true);
+  const ov = document.createElement('div'); ov.className = 'busyov'; ov.textContent = 'GIF wird erzeugt …'; $('gifMedia').appendChild(ov);
+  setProg('all', 0, '–');
+  try {
+    const r = await encodeVideo(sm, s, ctl, (txt, f) => { setProg('file', f, Math.round(f * 100) + ' %'); setStatus('Vorschau · ' + sm.name + ' · ' + txt); });
+    const insp = inspectGif(new Uint8Array(await r.blob.arrayBuffer()));
+    setPreview({ key, fileId: sm.id, name: sm.name, s, blob: r.blob, url: URL.createObjectURL(r.blob), size: r.size, crc: r.crc, plan: r.plan, inspect: insp, exact: r.exact, tolHits: r.tolHits, used: r.used, fit: r.fit, merged: r.merged, frames: r.frames, w: r.w, h: r.h });
+    setStatus(`Vorschau erzeugt: ${insp.w} × ${insp.h} px, ${insp.frames} Frames, ${fmtBytes(r.size)}. Prüfe sie und starte dann den Stapel.`, 'ok');
+  } catch (e){
+    if (!(e instanceof AbortedError) && e.media) e.message = (await explain(sm, e)).split('\n').slice(0, 3).join(' ');
+    if (e instanceof AbortedError) setStatus('Vorschau abgebrochen. Die vorherige Vorschau (falls vorhanden) bleibt erhalten.');
+    else setStatus('Vorschau fehlgeschlagen: ' + e.message, 'err');
+    renderGifPane();
+  } finally { ov.remove(); state.ctl = null; setBusy(false); setProg('file', 0, '–'); }
+};
+
+/* ---------- Zielordner ---------- */
+$('fsSupport').textContent = fsSupported
+  ? 'Optional: Wähle einen Zielordner, dann speichert Loop Lab die GIFs nach deiner Freigabe direkt dort. Ohne Ordner gibt es Einzel-Downloads und ein ZIP.'
+  : 'Direkter Ordnerzugriff ist in diesem Browser bzw. Kontext nicht verfügbar. Die GIFs werden gesammelt und als Einzel-Downloads sowie als ZIP bereitgestellt.';
+$('pickDir').disabled = !fsSupported;
+$('overwriteWrap').hidden = !fsSupported;
+$('pickDir').onclick = async () => {
+  try { const h = await window.showDirectoryPicker({ id: 'looplab-out', mode: 'readwrite' }); state.dir = h; renderDir(); setStatus(`Zielordner „${h.name}“ gewählt.`, 'ok'); }
+  catch (e){ if (e.name !== 'AbortError') setStatus('Ordner konnte nicht gewählt werden: ' + e.message, 'err'); }
+};
+$('clearDir').onclick = () => { state.dir = null; renderDir(); };
+function renderDir(){
+  $('dirName').textContent = state.dir ? `Zielordner: „${state.dir.name}“` : 'Kein Zielordner – GIFs werden als Download bereitgestellt.';
+  $('clearDir').hidden = !state.dir;
+}
+
+/* ---------- Ergebnisse ---------- */
+function clearResults(){ state.results = []; renderResults(); }
+$('clearResults').onclick = () => { if (!state.busy) clearResults(); };
+function renderResults(){
+  const ul = $('results'); ul.innerHTML = '';
+  for (const r of state.results){
+    const li = document.createElement('li');
+    const cls = r.status === 'error' ? 'rm bad' : 'rm';
+    const label = { waiting: 'wartet', running: 'läuft …', done: 'fertig', saved: 'gespeichert', skipped: 'übersprungen', error: 'Fehler', aborted: 'abgebrochen', notrun: 'nicht verarbeitet' }[r.status];
+    const tag = { done: 'lime', saved: 'lime', error: 'pink', skipped: 'lav', aborted: 'org', notrun: 'org', running: 'ink', waiting: '' }[r.status] || '';
+    li.innerHTML = `<div class="rn">${esc(r.name)} <span class="tag ${tag}">${label}</span></div><div class="${cls}">${esc(r.msg || '')}</div>
+      <div class="ra">${r.blob ? `<button class="btn small" type="button" data-dl="${r.id}">Herunterladen</button>` : ''}</div>`;
+    ul.appendChild(li);
+  }
+  const withBlob = state.results.filter(r => r.blob);
+  $('zipLine').hidden = !state.results.length;
+  $('zipBtn').hidden = !withBlob.length;
+  $('zipBtn').textContent = `Alle als ZIP herunterladen (${withBlob.length} · ${fmtBytes(withBlob.reduce((a, r) => a + r.size, 0))})`;
+  $('zipBtn').disabled = state.busy;
+  const failedRows = state.results.filter(r => (r.status === 'error' || r.status === 'aborted' || r.status === 'notrun') && state.items.some(i => i.id === r.id));
+  $('retryBtn').hidden = !failedRows.length || state.busy;
+  $('retryBtn').textContent = `Fehlerhafte erneut versuchen (${failedRows.length})`;
+}
+$('retryBtn').onclick = () => {
+  const ids = state.results.filter(r => r.status === 'error' || r.status === 'aborted' || r.status === 'notrun').map(r => r.id);
+  for (const it of state.items) if (ids.includes(it.id) && it.metaState === 'error'){ it.metaState = 'pending'; it.metaError = ''; it.diag = null; } // beim Nachholen nicht an altem Lesefehler hängen bleiben
+  runBatch(ids);
+};
+$('results').addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (!b) return; const r = state.results.find(x => x.id === +b.dataset.dl); if (r && r.blob){ download(r.blob, r.name); r.downloaded = true; } });
+$('zipBtn').onclick = () => {
+  const list = state.results.filter(r => r.blob); if (!list.length) return;
+  try { download(makeZip(list.map(r => ({ name: r.name, blob: r.blob, crc: r.crc, size: r.size }))), 'loop-lab-gifs.zip'); zipDownloaded = true; setStatus('ZIP-Download gestartet. Falls nichts passiert: Downloads für diese Seite in Chrome erlauben.'); }
+  catch (e){ setStatus('ZIP konnte nicht erstellt werden: ' + e.message, 'err'); }
+};
+
+async function fileExists(dir, name){
+  try { await dir.getFileHandle(name); return true; }
+  catch (e){ if (e.name === 'NotFoundError') return false; if (e.name === 'TypeMismatchError') return true; throw e; }
+}
+async function writeFile(dir, name, blob){
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  try { await w.write(blob); await w.close(); } catch (e){ try { await w.abort(); } catch(_){} throw e; }
+}
+
+/* ---------- Stapel ---------- */
+$('batchBtn').onclick = () => runBatch(null);
+async function runBatch(retryIds){
+  const { s, errs, key } = updateSettingsUI();
+  if (errs.length || state.busy || !state.items.length || conflicts().length) return;
+  const pv = state.preview; if (!pv || pv.key !== key) return;
+  let dir = state.dir;
+  if (dir){
+    try {
+      let perm = await dir.queryPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') perm = await dir.requestPermission({ mode: 'readwrite' });
+      if (perm !== 'granted'){ setStatus('Schreibzugriff auf den Zielordner wurde nicht erteilt. Wähle den Ordner erneut oder entferne ihn, um per Download zu speichern.', 'err'); return; }
+    } catch (e){ setStatus('Ordnerfreigabe fehlgeschlagen: ' + e.message, 'err'); return; }
+  }
+  const overwrite = $('overwrite').checked;
+  const watching = !retryIds && !!state.watch;
+  const items = retryIds ? state.items.filter(it => retryIds.includes(it.id)) : state.items.slice();
+  if (!items.length) return;
+  const fresh = it => ({ id: it.id, name: it.out, status: 'waiting', msg: '', blob: null, size: 0, crc: 0 });
+  let rows;
+  if (retryIds){ rows = items.map(it => { const r = state.results.find(x => x.id === it.id); if (r){ Object.assign(r, fresh(it)); return r; } const n = fresh(it); state.results.push(n); return n; }); }
+  else { state.results = items.map(fresh); rows = state.results.slice(); }
+  const queue = items.map((it, i) => [it, rows[i]]);
+  renderResults();
+  const ctl = state.ctl = makeCtl();
+  state.watchStop = false; state.batchWatching = watching;
+  setBusy(true);
+  let ok = 0, failed = 0, skipped = 0;
+
+  const processOne = async (it, r, i) => {
+    const total = () => queue.length;
+    if (ctl.aborted){ r.status = 'notrun'; r.msg = 'Stapel wurde vor dieser Datei abgebrochen.'; return; }
+    // Namenskonflikt mit einer früher in diesem Lauf verarbeiteten Datei (z. B. später im beobachteten Ordner aufgetaucht)
+    if (queue.slice(0, i).some(([o]) => o.out.toLowerCase() === it.out.toLowerCase())){ r.status = 'error'; r.msg = `Namenskonflikt: „${it.out}“ wurde in diesem Lauf schon erzeugt. Nicht verarbeitet, kein Name geändert.`; failed++; return; }
+    r.status = 'running'; renderResults();
+    setProg('all', i / total(), `${i}/${total()}`);
+    try {
+      if (dir && !overwrite && await fileExists(dir, it.out)){ r.status = 'skipped'; r.msg = 'Existiert bereits im Zielordner – nicht überschrieben.'; skipped++; return; }
+      let res;
+      if (pv.fileId === it.id && pv.key === key){ res = { blob: pv.blob, size: pv.size, crc: pv.crc, w: pv.inspect.w, h: pv.inspect.h, frames: pv.inspect.frames, plan: pv.plan, fit: pv.fit }; setProg('file', 1, '100 %'); }
+      else {
+        for (let attempt = 1; ; attempt++){ // ein automatischer Wiederholungsversuch bei Videofehlern
+          try { res = await encodeVideo(it, s, ctl, (txt, f) => { setProg('file', f, Math.round(f * 100) + ' %'); setProg('all', (i + f) / total(), `${i}/${total()}`); setStatus(`${i + 1}/${total()} · ${it.name}${attempt > 1 ? ' · 2. Anlauf' : ''} · ${txt}`); }); break; }
+          catch (e){ if (attempt >= 2 || !e.media || e instanceof AbortedError) throw e; setStatus(`${it.name}: ${e.message} – neuer Anlauf …`); await sleep(1200); ctl.check(); }
+        }
+      }
+      const desc = `${res.w} × ${res.h} px · ${nf.format(res.frames)} Frames · ${fmtBytes(res.size)}${res.fit ? (res.fit.ok ? ' · Ziel erreicht' : ' · Ziel NICHT erreicht (kleinstmöglich)') + (res.fit.notes.length ? ' · angepasst: ' + res.fit.notes.join(', ') : '') : ''}${res.plan.clipped ? ' · Clip auf Videoende gekürzt' : ''}${res.size > LIMITS.warnGifBytes ? ' · sehr groß' : ''}`;
+      if (dir){
+        try { await writeFile(dir, it.out, res.blob); r.status = 'saved'; r.msg = `${desc} · in „${dir.name}“ gespeichert`; }
+        catch (e){ throw new Error('Schreiben fehlgeschlagen: ' + e.message); }
+      } else { r.status = 'done'; r.msg = desc; r.blob = res.blob; r.size = res.size; r.crc = res.crc; }
+      ok++;
+    } catch (e){
+      if (e instanceof AbortedError){ r.status = 'aborted'; r.msg = 'Während der Verarbeitung abgebrochen – keine Datei geschrieben.'; }
+      else { r.status = 'error'; r.msg = await explain(it, e); failed++; }
+    }
+  };
+
+  let idx = 0;
+  for (;;){
+    if (idx < queue.length){ const [it, r] = queue[idx]; await processOne(it, r, idx); idx++; renderResults(); continue; }
+    if (!watching || ctl.aborted || state.watchStop) break;
+    // Beobachtungsmodus: neu aufgetauchte Videos anhängen
+    const known = new Set(queue.map(q => q[0].id));
+    const neu = state.items.filter(it => !known.has(it.id));
+    if (neu.length){ for (const it of neu){ const r = fresh(it); state.results.push(r); queue.push([it, r]); } renderResults(); continue; }
+    setProg('file', 0, '–'); setProg('all', 1, `${queue.length}/${queue.length}`);
+    setStatus(`Beobachte „${state.watch ? state.watch.dir.name : ''}“ · ${ok} GIF${ok === 1 ? '' : 's'} fertig · warte auf neue MP4-Dateien …`);
+    await sleep(800);
+  }
+  const aborted = ctl.aborted, total = queue.length;
+  if (watching) stopWatch();
+  state.ctl = null; state.batchWatching = false; setBusy(false); renderResults();
+  setProg('file', 0, '–'); setProg('all', ok + failed + skipped ? (ok + failed + skipped) / total : 0, `${ok + failed + skipped}/${total}`);
+  const sum = `${ok} von ${total} GIF${total === 1 ? '' : 's'} ${dir ? 'gespeichert' : 'erstellt'}` + (skipped ? `, ${skipped} übersprungen` : '') + (failed ? `, ${failed} mit Fehler` : '') + (aborted ? ' – Stapel abgebrochen, fertige Ergebnisse bleiben erhalten' : '') + '.' + (!dir && ok ? ' Unten einzeln oder als ZIP herunterladen.' : '');
+  setStatus((watching && !aborted ? 'Ordnerbeobachtung beendet. ' : '') + sum + (failed ? ' Mit „Fehlerhafte erneut versuchen“ lassen sich die gescheiterten Dateien nachholen.' : ''), failed || aborted ? 'err' : 'ok');
+  if (!aborted) showDone({ ok, failed, skipped, total, dir, watched: watching });
+}
+
+/* ---------- Ordner beobachten ---------- */
+state.watch = null;
+async function startWatch(){
+  try {
+    const dir = await window.showDirectoryPicker({ id: 'looplab-watch', mode: 'read' });
+    if (state.watch) stopWatch();
+    state.watch = { dir, known: new Map(), timer: 0, polling: false, added: 0, pending: 0, err: '' };
+    setStatus(`Beobachte „${dir.name}“. Neue MP4-Dateien werden übernommen, sobald sie fertig geschrieben sind.`, 'ok');
+    await pollWatch();
+    state.watch.timer = setInterval(pollWatch, LIMITS.watchInterval);
+  } catch (e){ if (e.name !== 'AbortError') setStatus('Ordner kann nicht beobachtet werden: ' + e.message, 'err'); }
+  updateWatchUI(); updateSettingsUI();
+}
+function stopWatch(){
+  if (!state.watch) return;
+  clearInterval(state.watch.timer); state.watch = null; updateWatchUI(); updateSettingsUI();
+}
+async function pollWatch(){
+  const w = state.watch; if (!w || w.polling) return;
+  w.polling = true;
+  try {
+    let pending = 0;
+    for await (const h of w.dir.values()){
+      if (h.kind !== 'file' || !/\.mp4$/i.test(h.name) || h.name.startsWith('.')) continue;
+      let f; try { f = await h.getFile(); } catch (_){ pending++; continue; } // wird gerade geschrieben
+      const k = w.known.get(h.name);
+      if (!k){ w.known.set(h.name, { size: f.size, lm: f.lastModified, added: false }); pending++; continue; }
+      if (k.added) continue;
+      if (k.size === f.size && k.lm === f.lastModified && f.size > 0){ k.added = true; w.added++; addWatched(f); } // zwei gleiche Messungen = fertig geschrieben
+      else { k.size = f.size; k.lm = f.lastModified; pending++; }
+    }
+    w.pending = pending; w.err = '';
+  } catch (e){ w.err = e.name === 'NotAllowedError' ? 'Kein Lesezugriff mehr – bitte den Ordner erneut wählen.' : e.message; }
+  finally { w.polling = false; if (state.watch === w) updateWatchUI(); }
+}
+function addWatched(f){
+  if (state.items.some(i => i.file.name === f.name && i.file.size === f.size && i.file.lastModified === f.lastModified)) return;
+  state.items.push({ id: ++state.seq, file: f, name: f.name, path: '', out: outName(f.name), size: f.size, meta: null, metaState: 'pending', metaError: '', watched: true });
+  sortItems();
+  const before = state.sampleId;
+  if (!state.sampleExplicit || !sample()) state.sampleId = state.items[0].id;
+  renderAll(); probeAll();
+  if (!state.busy){ setStatus(`Neu im beobachteten Ordner: ${f.name}`); if (state.sampleId !== before) loadStill(); }
+}
+function updateWatchUI(){
+  const w = state.watch, p = $('watchPanel');
+  $('watchBtn').hidden = !!w || !fsSupported;
+  p.hidden = !w;
+  if (w){
+    p.querySelector('.wname').textContent = `„${w.dir.name}“`;
+    p.querySelector('.wstat').textContent = w.err ? w.err : `${w.added} MP4 übernommen${w.pending ? ` · ${w.pending} wird noch geschrieben` : ''} · prüft alle ${LIMITS.watchInterval / 1000} s`;
+    p.querySelector('.wstat').classList.toggle('bad', !!w.err);
+    $('watchEnd').hidden = state.busy;
+  }
+  $('watchStopBtn').hidden = !(state.busy && state.batchWatching);
+}
+$('watchBtn').onclick = startWatch;
+$('watchEnd').onclick = () => { stopWatch(); setStatus('Ordnerbeobachtung beendet.'); };
+$('watchStopBtn').onclick = () => {
+  state.watchStop = true; $('watchStopBtn').disabled = true;
+  setStatus('Beobachtung wird beendet – laufende Datei wird noch fertig verarbeitet …');
+};
+
+function renderAll(){ renderQueue(); updateSettingsUI(); }
+
+
+
+/* ---------- Vollbild-Vorschau ---------- */
+$('fsBtn').onclick = async () => {
+  const m = $('gifMedia');
+  if (!m.requestFullscreen){ setStatus('Vollbild wird von diesem Browser nicht unterstützt.', 'err'); return; }
+  m.classList.remove('actual');
+  try { await m.requestFullscreen(); } catch (e){ setStatus('Vollbild nicht möglich: ' + e.message, 'err'); }
+};
+function toggleZoom(){
+  const m = $('gifMedia'); m.classList.toggle('actual');
+  const b = m.querySelector('[data-fs="zoom"]'); if (b) b.textContent = m.classList.contains('actual') ? 'Einpassen' : '1:1 anzeigen';
+}
+$('gifMedia').addEventListener('click', e => {
+  if (document.fullscreenElement !== $('gifMedia')) return;
+  const b = e.target.closest('[data-fs]');
+  if (b){ if (b.dataset.fs === 'exit') document.exitFullscreen(); else toggleZoom(); return; }
+  if (e.target.tagName === 'IMG') toggleZoom();
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement){ $('gifMedia').classList.remove('actual'); const b = $('gifMedia').querySelector('[data-fs="zoom"]'); if (b) b.textContent = '1:1 anzeigen'; $('fsBtn').focus(); }
+});
+
+/* ---------- Abschlussdialog ---------- */
+let zipDownloaded = false;
+function unsavedCount(){ return zipDownloaded ? 0 : state.results.filter(r => r.blob && !r.downloaded).length; }
+function showDone(info){
+  const d = $('doneDlg');
+  zipDownloaded = false;
+  $('doneTitle').textContent = info.failed ? 'Export abgeschlossen – mit Fehlern.' : 'Export abgeschlossen.';
+  $('doneKicker').textContent = info.watched ? 'Ordnerbeobachtung' : 'Stapel';
+  const parts = [`${info.ok} von ${info.total} GIF${info.total === 1 ? '' : 's'} ${info.dir ? `in „${info.dir.name}“ gespeichert` : 'erstellt'}`];
+  if (info.skipped) parts.push(`${info.skipped} übersprungen (existierten bereits)`);
+  if (info.failed) parts.push(`${info.failed} mit Fehler`);
+  $('doneText').textContent = parts.join(', ') + '.';
+  const ex = $('doneExtra'); ex.innerHTML = '';
+  if (!info.dir && info.ok){
+    const z = document.createElement('button'); z.className = 'btn lime'; z.type = 'button'; z.textContent = 'Alle als ZIP herunterladen';
+    z.onclick = () => { $('zipBtn').click(); zipDownloaded = true; updateWarn(); };
+    ex.appendChild(z);
+  }
+  if (info.failed){
+    const r = document.createElement('button'); r.className = 'btn'; r.type = 'button'; r.textContent = 'Fehlerhafte erneut versuchen';
+    r.onclick = () => { d.close(); $('retryBtn').click(); };
+    ex.appendChild(r);
+  }
+  $('doneCloseHint').hidden = true;
+  updateWarn();
+  if (typeof d.showModal === 'function'){ if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+  $('doneAgain').focus();
+}
+function updateWarn(){
+  const n = unsavedCount(), w = $('doneWarn');
+  w.hidden = !n;
+  w.textContent = n ? `Hinweis: ${n} GIF${n === 1 ? ' ist' : 's sind'} noch nicht heruntergeladen. Beim Schließen des Tabs ${n === 1 ? 'geht es' : 'gehen sie'} verloren.` : '';
+}
+$('doneAgain').onclick = () => {
+  // Auswahl leeren, Einstellungen und Ergebnisliste bleiben erhalten
+  state.items = []; state.sampleId = null; state.sampleExplicit = false;
+  setPreview(null); renderAll(); loadStill();
+  setProg('file', 0, '–'); setProg('all', 0, '–');
+  setStatus('Bereit für den nächsten Stapel. Einstellungen sind erhalten geblieben.');
+  $('doneDlg').close(); $('pickFiles').focus();
+};
+$('doneClose').onclick = () => {
+  const n = unsavedCount();
+  if (n && !confirm(`${n} GIF${n === 1 ? ' ist' : 's sind'} noch nicht heruntergeladen. Tab trotzdem schließen?`)) return;
+  window.close();
+  setTimeout(() => { // Chrome erlaubt das Schließen nur bei Tabs ohne Verlauf
+    const h = $('doneCloseHint'); h.hidden = false;
+    h.textContent = 'Chrome hat das automatische Schließen verhindert. Schließe den Tab mit ⌘ W.';
+  }, 400);
+};
+
+/* ---------- Start ---------- */
+(async () => {
+  renderProt(); renderDir(); renderAll(); loadStill(); renderResults(); updateWatchUI();
+  await engine.init();
+  $('engineMode').textContent = engine.mode === 'worker' ? 'Web Worker aktiv' : 'Hauptthread';
+  if (engine.note) setStatus(engine.note, 'err');
+  const canvasOk = !!document.createElement('canvas').getContext;
+  const vidOk = document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"');
+  if (!canvasOk) setStatus('Dieser Browser unterstützt kein Canvas – Loop Lab kann hier nicht arbeiten.', 'err');
+  else if (!vidOk) setStatus('Hinweis: Dieser Browser meldet keine H.264-Unterstützung. MP4-Dateien lassen sich eventuell nicht dekodieren – bitte aktuelles Google Chrome verwenden.', 'err');
+})();
+window.LoopLab = { state, engine, inspectGif, makeZip, makePlan, readSettings };
+</script>
+</body>
+</html>
