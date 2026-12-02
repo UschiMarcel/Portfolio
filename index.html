@@ -68,10 +68,8 @@ input[type=password]{width:100%;max-width:320px;padding:10px 12px;border:var(--r
 .nav{display:flex;align-items:stretch}
 .nav a{display:flex;align-items:center;gap:8px;padding:0 16px;border-left:var(--rule);text-decoration:none;font:500 13.5px/1 var(--sans);transition:background .15s}
 .nav a:last-child{border-right:var(--rule)}
-.nav a .n{font:500 10.5px/1 var(--mono);color:var(--ink-3)}
 .nav a:hover{background:var(--paper-2)}
 .nav a[aria-current=page]{background:var(--ink);color:var(--paper)}
-.nav a[aria-current=page] .n{color:var(--paper-3)}
 .nav .lock{font:500 10.5px/1 var(--mono);color:var(--ink-3)}
 .nav a[aria-current=page] .lock{color:var(--paper-3)}
 
@@ -92,7 +90,7 @@ main{min-height:70vh}
 .fbtn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 
 /* ---------- Projektliste ---------- */
-.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:var(--rule)}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .prow{display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr);column-gap:20px;padding:22px 0 26px;border-top:var(--rule);text-decoration:none;align-items:stretch}
 .plist .prow:nth-child(odd){padding-right:var(--col)}
 .plist .prow:nth-child(even){padding-left:var(--col);border-left:var(--rule)}
@@ -104,7 +102,6 @@ main{min-height:70vh}
 .prow .pimg .media:not(.loaded):not(:has(> img)){aspect-ratio:1/1;background:var(--paper-2)}
 .prow .pimg .kcov:not(.loaded){display:block;width:100%;aspect-ratio:1/1;background:var(--paper-2)}
 .prow .pinfo{display:flex;flex-direction:column;gap:12px;min-width:0}
-.prow .pnum{display:block;margin-bottom:2px}
 .prow h3{font:600 clamp(22px,2vw,30px)/1.05 var(--sans);letter-spacing:-.03em}
 .prow p{font-size:14.5px;color:var(--ink-2);max-width:38ch}
 .pmeta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 0;font:12px/1.4 var(--mono)}
@@ -135,13 +132,13 @@ main{min-height:70vh}
 .unlockbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
 
 /* ---------- Detail ---------- */
-.dnav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 0;border-bottom:var(--hair)}
+.dnav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 0}
 .dnav a{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;text-decoration:none}
 .dnav a:hover{text-decoration:underline}
 .dhero{padding-top:56px;padding-bottom:40px;row-gap:16px}
 .dhero .ptitle{grid-column:1/11}
 .dhero .sub{grid-column:1/8;font:500 clamp(18px,1.6vw,23px)/1.3 var(--sans);letter-spacing:-.015em;color:var(--ink-2)}
-.dmeta{border-top:var(--rule);border-bottom:var(--rule);padding:14px 0 16px;row-gap:14px;margin:0}
+.dmeta{border-top:var(--rule);padding:14px 0 16px;row-gap:14px;margin:0}
 .dmeta > div{grid-column:span 3;display:flex;flex-direction:column;gap:6px;min-width:0}
 .dmeta dt{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
 .dmeta dd{margin:0;font-size:14px;line-height:1.4}
@@ -196,8 +193,7 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 
 /* ---------- Tools ---------- */
 .trow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col);padding:22px 0 26px;border-top:var(--rule);align-items:start}
-.trow .num{grid-column:1/2}
-.trow .thead{grid-column:2/5;display:flex;flex-direction:column;gap:8px}
+.trow .thead{grid-column:1/5;display:flex;flex-direction:column;gap:8px}
 .trow h3{font:600 clamp(20px,1.8vw,26px)/1.1 var(--sans);letter-spacing:-.03em}
 .trow .tbody{grid-column:5/10;display:flex;flex-direction:column;gap:12px}
 .trow .tbody p{color:var(--ink-2);max-width:60ch}
@@ -223,7 +219,8 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 .dlgate.open{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
 .dlgate.nudge{animation:nudge .5s ease-out}
 @keyframes nudge{0%,100%{background:transparent}30%{background:var(--lime)}}
-.tlist{border-bottom:var(--rule);margin-bottom:24px}
+.tlist{margin-bottom:24px}
+.tlist > .trow:first-child{border-top:0}
 .tgroup{padding-top:40px}
 
 /* ---------- Über mich / Kontakt ---------- */
@@ -271,7 +268,7 @@ footer a{color:var(--ink-2);text-decoration:none} footer a:hover{text-decoration
 .intro{font-size:15px;color:var(--ink-2);max-width:30ch}
 a.label.more{text-decoration:none;display:inline-flex;gap:8px;align-items:center}
 a.label.more:hover{color:var(--ink)}
-.ilist,.tsum{grid-column:4/13;list-style:none;margin:0;padding:0;border-top:var(--hair)}
+.ilist,.tsum{grid-column:4/13;list-style:none;margin:0;padding:0}
 .ilist li a,.tsum li a{display:grid;grid-template-columns:56px minmax(0,1fr) auto 28px;gap:16px;align-items:baseline;padding:14px 0 13px;border-bottom:var(--hair);text-decoration:none}
 .ilist b,.tsum b{font:500 clamp(20px,2vw,30px)/1.05 var(--sans);letter-spacing:-.03em}
 .ib{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:right}
@@ -279,7 +276,7 @@ a.label.more:hover{color:var(--ink)}
 .ilist a:hover .ia,.ilist a:focus-visible .ia{opacity:1}
 .ilist a:hover b,.tsum a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .tsum li a{grid-template-columns:56px 44px minmax(0,1fr) auto;align-items:center}
-.klist{grid-column:4/9;list-style:none;margin:0;padding:0;border-top:var(--hair)}
+.klist{grid-column:4/9;list-style:none;margin:0;padding:0}
 .klist li{font:500 clamp(20px,2vw,30px)/1.05 var(--sans);letter-spacing:-.03em;padding:14px 0 13px;border-bottom:var(--hair)}
 .kfig{grid-column:9/13;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kfig figure{margin:0;display:flex;flex-direction:column;gap:8px}
@@ -308,7 +305,10 @@ a.label.more:hover{color:var(--ink)}
 
 /* ---------- Lebenslauf ---------- */
 .prose.wide{grid-column:4/13}
-.cv{list-style:none;margin:0;padding:0;border-top:var(--hair)}
+.cv{list-style:none;margin:0;padding:0}
+/* keine Haarlinie direkt vor der nächsten Abschnittslinie */
+.cv li:last-child,.ilist li:last-child a,.tsum li:last-child a,.klist li:last-child{border-bottom:0}
+.about + .dmeta{border-top:0;padding-top:0}
 .cv li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;padding:14px 0 15px;border-bottom:var(--hair)}
 .cvd{font:500 11.5px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
 .cv b{display:block;font:600 19px/1.2 var(--sans);letter-spacing:-.02em}
@@ -333,7 +333,7 @@ a.label.more:hover{color:var(--ink)}
   .prow{grid-template-columns:minmax(0,52fr) minmax(0,48fr);column-gap:var(--col)}
   .txt .tb{grid-column:4/13}
   .dmeta > div{grid-column:span 6}
-  .trow .thead{grid-column:2/6} .trow .tbody{grid-column:6/13} .trow .tact{grid-column:6/13;flex-direction:row;flex-wrap:wrap;align-items:center;margin-top:14px;justify-content:flex-start}
+  .trow .thead{grid-column:1/6} .trow .tbody{grid-column:6/13} .trow .tact{grid-column:6/13;flex-direction:row;flex-wrap:wrap;align-items:center;margin-top:14px;justify-content:flex-start}
   .about .prose{grid-column:4/13}
   .phead .ptitle{grid-column:1/-1} .phead .lead{grid-column:1/9}
 }
@@ -359,7 +359,7 @@ a.label.more:hover{color:var(--ink)}
   .mrow figure:only-child{width:100%!important}
   .emb{aspect-ratio:4/5;margin-left:0}
   .gate .tl,.gate form,.about .tl,.about .prose,.contact{grid-column:1/-1}
-  .trow .num,.trow .thead,.trow .tbody,.trow .tact{grid-column:1/-1}
+  .trow .thead,.trow .tbody,.trow .tact{grid-column:1/-1}
   .trow .thead{margin:8px 0 12px}
   .trow .tact{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
   .trow .tact .btn{justify-content:center;width:100%}
@@ -443,12 +443,12 @@ const ARBEITEN = [
 /* Tool-Bereich */
 const SKINCARE_URL = "https://uschimarcel.github.io/UschisSkincare/";
 const TOOLS = [
-  { gruppe:"Web-Apps" },
-  { id:"skincare", titel:"Uschi Skin", tags:[["Web-App","lime"]], feat:true,
+  { gruppe:"Im Browser", sub:"2 Tools · HTML, ohne Installation" },
+  { id:"skincare", titel:"Uschi Skin", tags:[["Hautpflege","lime"]], feat:true,
     text:"Aus einer Produktliste wird eine persönliche Morgen- und Abendroutine: Hauttyp und Baustellen wählen, Erfahrung angeben, Budget einstellen. Die Seite warnt bei Wirkstoffen, die sich nicht vertragen, und schlägt Alternativen vor.",
     facts:["Routine in der richtigen Reihenfolge","Budget-Regler in 0,5-€-Schritten","Konflikt-Warnungen","Export als Bild oder Text","Dunkelmodus","Produkte als JSON"],
     icon:"skincare", aktionen:[{typ:"embed",label:"Hier ausprobieren"},{typ:"link",label:"In neuem Tab öffnen",href:SKINCARE_URL}] },
-  { id:"loop-lab", titel:"Loop Lab", tags:[["Web-App","lime"],["100 % lokal","org"]],
+  { id:"loop-lab", titel:"Loop Lab", tags:[["GIF-Export","lime"],["100 % lokal","org"]],
     text:"MP4 rein. GIF raus. Ein Exporttool für Banner-GIFs, das komplett im Browser läuft. Erst prüfst du die Vorschau an einem Beispiel, dann läuft der ganze Stapel mit denselben Einstellungen.",
     facts:["Zielgröße automatisch, z. B. max. 300 KB","Geschützte Markenfarben bleiben exakt","Ordner beobachten","ZIP oder Zielordner","eigener GIF89a-/LZW-Encoder","offline, kein Upload"],
     icon:"looplab", embed:"tools/loop-lab.html", embedHoch:true,
@@ -579,7 +579,7 @@ const ROUTES = [
 ];
 function renderNav(active){
   $("nav").innerHTML = ROUTES.map(([id,label],i) =>
-    `<a href="#${id}"${id===active?' aria-current="page"':''}><span class="n">${pad(i+1)}/</span>${esc(label)}${id==="kunden" && !KUNDEN ? '<svg class="lock" width="9" height="11" viewBox="0 0 9 11" role="img" aria-label="passwortgeschützt"><rect x=".5" y="4.5" width="8" height="6" fill="none" stroke="currentColor"/><path d="M2 4.5V3a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor"/></svg>':''}</a>`).join("");
+    `<a href="#${id}"${id===active?' aria-current="page"':''}>${esc(label)}${id==="kunden" && !KUNDEN ? '<svg class="lock" width="9" height="11" viewBox="0 0 9 11" role="img" aria-label="passwortgeschützt"><rect x=".5" y="4.5" width="8" height="6" fill="none" stroke="currentColor"/><path d="M2 4.5V3a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor"/></svg>':''}</a>`).join("");
 }
 
 /* ---------- Platzhalter-Grafiken ---------- */
@@ -609,7 +609,6 @@ function tiles(list, kind){
     return `<a class="prow" href="#${kind}/${esc(p.slug)}">
       <div class="pimg">${kind==="kunden" ? kCover(p, n-1) : mediaBox(cov, n-1, cov||"kein Bild hinterlegt", p.titel)}</div>
       <div class="pinfo">
-        <span class="pnum label">${pad(n)}/</span>
         <h3>${esc(p.titel)}</h3>
         ${p.untertitel?`<p>${esc(p.untertitel)}</p>`:""}
         ${meta.length?`<dl class="pmeta">${meta.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`:""}
@@ -647,14 +646,14 @@ function viewStart(){
       <h1 class="statement" id="h-main" tabindex="-1">Marcel Rittau, Grafikdesigner aus Köln. <span class="soft">Branding in 2D und 3D, vom Logo bis zum ganzen Markenbild.</span></h1>
     </section>
     <section class="wrap" aria-label="Ausschnitte">
-      <div class="shrow"><span class="label"><b>00/</b> Ausschnitte</span><span class="label">Arbeiten und Kunden</span></div>
+      <div class="shrow"><span class="label">Ausschnitte</span><span class="label">Arbeiten und Kunden</span></div>
       <div class="strip">${START.ausschnitte.map(a=>`<a class="sfig" href="${a.href}" style="flex:${a.ar} 1 0">${a.video
       ? `<video src="${esc(a.video)}" poster="${esc(a.src)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(a.t)} – Animation" data-motion></video>`
       : `<img src="${esc(a.src)}" alt="${esc(a.t)}" loading="lazy">`}<span class="label"><b>${esc(a.t)}</b> · ${esc(a.k)}</span></a>`).join("")}</div>
     </section>
 
     <section class="wrap sec" aria-labelledby="s-arb">
-      <div class="shrow"><span class="label" id="s-arb"><b>01/</b> Arbeiten</span><a class="label more" href="#arbeiten">Alle ${ARBEITEN.length} Arbeiten <i>${blob("pfeil","b-arrow")}</i></a></div>
+      <div class="shrow"><span class="label" id="s-arb">Arbeiten</span><a class="label more" href="#arbeiten">Alle ${ARBEITEN.length} Arbeiten <i>${blob("pfeil","b-arrow")}</i></a></div>
       <div class="g12 secbody">
         <div class="tl"><p class="intro">Projekte aus Studium und Praxis, vom Albumcover bis zur App.</p></div>
         <ol class="ilist" role="list">${ARBEITEN.map((p,i)=>`<li><a href="#arbeiten/${esc(p.slug)}" data-preview="${esc(p.cover||"")}">
@@ -663,7 +662,7 @@ function viewStart(){
     </section>
 
     <section class="wrap sec" aria-labelledby="s-kun">
-      <div class="shrow"><span class="label" id="s-kun"><b>02/</b> Agentur Kunden</span><a class="label more" href="#kunden">Mit Passwort ansehen <i>${blob("pfeil","b-arrow")}</i></a></div>
+      <div class="shrow"><span class="label" id="s-kun">Agentur Kunden</span><a class="label more" href="#kunden">Mit Passwort ansehen <i>${blob("pfeil","b-arrow")}</i></a></div>
       <div class="g12 secbody">
         <div class="tl"><p class="intro">Social Media und Kampagnen für Beauty- und Skincare-Marken, entstanden 2022 bis 2024 bei Zum goldenen Hirschen. Die ganzen Projekte zeige ich nur mit Passwort.</p></div>
         <ul class="klist" role="list">${START.kunden.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>
@@ -672,7 +671,7 @@ function viewStart(){
     </section>
 
     <section class="wrap sec" aria-labelledby="s-tool">
-      <div class="shrow"><span class="label" id="s-tool"><b>03/</b> ${esc(TOOLS_NAME)}</span><a class="label more" href="#tools">Alle Tools <i>${blob("pfeil","b-arrow")}</i></a></div>
+      <div class="shrow"><span class="label" id="s-tool">${esc(TOOLS_NAME)}</span><a class="label more" href="#tools">Alle Tools <i>${blob("pfeil","b-arrow")}</i></a></div>
       <div class="g12 secbody">
         <div class="tl"><p class="intro">Mit KI gebaut, im Alltag benutzt. Abkürzungen für Routinearbeit.</p></div>
         <ul class="tsum" role="list">${tools.map((t,i)=>`<li><a href="#tools"><span class="label">${pad(i+1)}/</span>${toolIcon(t.icon,"ticon sm")}<b>${esc(t.titel)}</b><span class="ib">${esc(t.tags.map(x=>x[0]).join(" · "))}</span></a></li>`).join("")}</ul>
@@ -680,7 +679,7 @@ function viewStart(){
     </section>
 
     <section class="wrap sec" aria-labelledby="s-ueber">
-      <div class="shrow"><span class="label" id="s-ueber"><b>04/</b> Über mich</span><a class="label more" href="#ueber-mich">Mehr über mich <i>${blob("pfeil","b-arrow")}</i></a></div>
+      <div class="shrow"><span class="label" id="s-ueber">Über mich</span><a class="label more" href="#ueber-mich">Mehr über mich <i>${blob("pfeil","b-arrow")}</i></a></div>
       <div class="g12 secbody">
         <div class="tl">${blob("wurm","b-side drag")}</div>
         <div class="quote"><p class="qbig">„Keine Herausforderung ist zu unorthodox oder unkonventionell.“</p>
@@ -690,7 +689,7 @@ function viewStart(){
     </section>
 
     <section class="wrap sec" aria-labelledby="s-kon">
-      <div class="shrow"><span class="label" id="s-kon"><b>05/</b> Kontakt</span><span class="label">Köln</span></div>
+      <div class="shrow"><span class="label" id="s-kon">Kontakt</span><span class="label">Köln</span></div>
       <div class="g12 secbody">
         <div class="tl"><p class="intro">Für Projekte, Fragen oder einfach Hallo.</p></div>
         <div class="contact"><a class="bigmail" href="mailto:${MAIL}">${MAIL}</a>
@@ -711,7 +710,7 @@ function viewArbeiten(){
     </section>
     <section class="wrap" aria-label="Arbeiten">
       <div class="shrow">
-        <span class="label"><b>01/</b> Arbeiten</span>
+        <span class="label">Arbeiten</span>
         <div class="filters" role="group" aria-label="Nach Bereich filtern">
           ${all.map(b=>`<button class="fbtn" type="button" data-filter="${esc(b)}" aria-pressed="${b===filter}">${esc(b)} (${cnt(b)})</button>`).join("")}
         </div>
@@ -730,7 +729,7 @@ function imgHTML(src, i, alt){
 }
 function blocksHTML(p){
   const out = []; let n = 0, t = 0;
-  const label = () => `<span class="label tl">(${pad(++t)})</span>`;
+  const label = () => `<span class="tl" aria-hidden="true"></span>`;
   (p.blocks||[]).forEach(b => {
     if (b.t==="img") b = {t:"grid", rows:[[{src:b.src, w:100}]]};
     if (b.t==="grid"){ out.push(`<div class="mod">${b.rows.map(r=>`<div class="mrow">${r.map(x=>{const i=n++; return `<figure style="width:${x.w}%">${imgHTML(x.src, i, `${p.titel} – Bild ${i+1}`)}</figure>`;}).join("")}</div>`).join("")}</div>`); return; }
@@ -741,7 +740,7 @@ function blocksHTML(p){
         <p class="hint">Wird erst nach dem Klick von ${esc(anb)} geladen. Dabei gehen Daten an ${esc(anb)}.</p>
         <div class="row"><button class="btn" type="button" data-load-embed>${art} laden</button><a class="linkbtn" href="${esc(b.src)}" target="_blank" rel="noopener">In neuem Tab öffnen ↗</a></div></div></div>`); }
   });
-  return out.join("") || `<div class="txt g12"><span class="label tl">(01)</span><div class="tb"><p class="hint">Für dieses Projekt sind noch keine Inhalte hinterlegt.</p></div></div>`;
+  return out.join("") || `<div class="txt g12"><span class="tl" aria-hidden="true"></span><div class="tb"><p class="hint">Für dieses Projekt sind noch keine Inhalte hinterlegt.</p></div></div>`;
 }
 function viewDetail(kind, slug){
   const list = kind==="arbeiten" ? ARBEITEN : KUNDEN;
@@ -882,7 +881,7 @@ function viewKundenGate(err){
       <p class="lead">Arbeiten für Kund:innen zeige ich nicht öffentlich. Mit dem Passwort, das du von mir bekommen hast, siehst du sie hier.</p>
     </section>
     <section class="wrap"><div class="g12 gate">
-      <div class="tl"><span class="label"><b>02/</b> Zugang</span>${blob("wolke","b-gate drag")}</div>
+      <div class="tl"><span class="label">Zugang</span>${blob("wolke","b-gate drag")}</div>
       <form id="gateForm" novalidate>
         <label class="label" for="pw">Passwort</label>
         <div class="row">
@@ -902,7 +901,7 @@ function viewKunden(){
     </section>
     <section class="wrap" aria-label="Kundenprojekte">
       ${location.protocol==="file:"?`<div class="note" style="margin-bottom:18px">Die Bilder sind einzeln verschlüsselt und laden nur, wenn die Seite über einen Webserver läuft, nicht als lokale Datei.</div>`:""}
-      <div class="shrow"><span class="label"><b>02/</b> Kundenprojekte</span><span class="label">Entsperrt · <button class="linkbtn" type="button" id="lockBtn">Wieder sperren</button></span></div>
+      <div class="shrow"><span class="label">Kundenprojekte</span><span class="label">Entsperrt · <button class="linkbtn" type="button" id="lockBtn">Wieder sperren</button></span></div>
       ${n?tiles(KUNDEN,"kunden"):`<div class="empty"><p>Noch keine Kundenprojekte eingetragen.</p></div>`}
     </section>`;
 }
@@ -1000,7 +999,6 @@ function viewTools(){
     }).join("");
     const datei = t.aktionen.find(a=>a.typ==="datei");
     parts.push(`<article class="trow" id="tool-${t.id}">
-      <span class="num label">${pad(n)}/</span>
       <div class="thead"><div class="tname">${toolIcon(t.icon)}<h3>${t.demo?`<button class="tpick" type="button" data-demo="${t.id}" aria-controls="demo-${t.id}">${esc(t.titel)}</button>`:esc(t.titel)}</h3></div><span class="tagline">${t.tags.map(([l])=>esc(l)).join(" · ")}</span></div>
       <div class="tbody">
         <p>${esc(t.text)}</p>
@@ -1028,12 +1026,12 @@ function viewTools(){
 function viewUeber(){
   const cv = (rows) => `<ol class="cv" role="list">${rows.map(r=>`<li><span class="cvd">${r[0]}</span><div><b>${r[1]}</b><span class="cvo">${r[2]}</span>${r[3]?`<p>${r[3]}</p>`:""}</div></li>`).join("")}</ol>`;
   return `<section class="wrap g12 hero">
-      <div class="side"><span class="label"><b>04/</b> Über mich</span><span class="label">Im Internet zuhause seit 2012 :)</span>${blob("wurm","b-hero drag")}</div>
+      <div class="side"><span class="label">Über mich</span><span class="label">Im Internet zuhause seit 2012 :)</span>${blob("wurm","b-hero drag")}</div>
       <h2 class="statement" id="h-main" tabindex="-1">„Keine Herausforderung ist zu unorthodox oder unkonventionell.“</h2>
     </section>
     <section class="wrap">
       <div class="g12 about">
-        <span class="label tl">(01) Kurz</span>
+        <span class="label tl">Kurz</span>
         <div class="prose">
           <p>Hallöchen, ich bin Marcel, Designer aus Köln. Seit Februar 2025 bin ich bei der nexum, einer inhabergeführten Digitalagentur mit Hauptsitz in Köln. Ich bin dort in der Unit Content, und wie der Name schon sagt, erstellen wir halt Content. Ziemlich viel davon, vor allem für unseren Hauptkunden Coop, die große Einzelhandelskette aus der Schweiz. Bei mir heißt das meistens Animation, und zwar gleich viermal: auf Deutsch, Französisch, Italienisch und Englisch. Daneben gestalte ich seit 2020 als rittau design alles, was ein Logo, einen Look oder einfach eine gute Idee braucht.</p>
           <p>Angefangen hat das Ganze 2012: Mit 13 saß ich in Kalifornien, hatte eine Kamera in der Hand und einen Blog, auf dem ich unser Leben dort festgehalten habe. Seitdem bin ich im Internet zuhause :) Danach kamen Abi, ein halbes Jahr Bali, wo ich an einer Schule Englisch unterrichtet und ihren Social-Media-Auftritt aufgebaut habe, und mein Grafikdesign-Studium an der Media University in Köln.</p>
@@ -1047,7 +1045,7 @@ function viewUeber(){
         <div><dt>Sprachen</dt><dd>Deutsch · Englisch (C2, Cambridge)</dd></div>
       </dl>
       <div class="g12 about">
-        <span class="label tl">(02) Erfahrung</span>
+        <span class="label tl">Erfahrung</span>
         <div class="prose wide">${cv([
           ["Feb. 2025 – heute","Designer","nexum AG · Köln · Vollzeit, hybrid","Digitalagentur aus Köln, inhabergeführt und mit Herz. In der Unit Content gestalte ich Content vor allem für unseren Hauptkunden Coop, die Schweizer Einzelhandelskette, mit viel Animation auf Deutsch, Französisch, Italienisch und Englisch."],
           ["Juni 2020 – heute","Design &amp; Art Direction","rittau design · selbstständig","Markenentwicklung und -positionierung, Gestaltung von Websites, Grafiken und Visuals für Social Media, Umsetzung kreativer Konzepte."],
@@ -1059,7 +1057,7 @@ function viewUeber(){
         ])}</div>
       </div>
       <div class="g12 about">
-        <span class="label tl">(03) Ausbildung</span>
+        <span class="label tl">Ausbildung</span>
         <div class="prose wide">${cv([
           ["seit 2019","B.A. Grafikdesign und visuelle Kommunikation","Media University Köln (ehem. HMKW)",""],
           ["2017","Abitur","Gymnasium am Turmhof",""],
@@ -1067,7 +1065,7 @@ function viewUeber(){
         ])}</div>
       </div>
       <div class="g12 about">
-        <span class="label tl">(04) Engagement</span>
+        <span class="label tl">Engagement</span>
         <div class="prose wide">${cv([
           ["Sep. 2017 – März 2018","Grafikdesigner &amp; Englischlehrer · ehrenamtlich","Window to the World School · Bali, Indonesien","Social-Media-Auftritt der Schule aufgebaut und betreut, Bild- und Videomaterial für die Foundation, Poster, Flyer und Sticker, Englischunterricht für verschiedene Altersgruppen."],
           ["2017","Englisch C2 (CEFR)","University of Cambridge",""]
@@ -1086,7 +1084,7 @@ function viewKontakt(){
     </section>
     <section class="wrap">
       <div class="g12 about">
-        <span class="label tl"><b>05/</b> E-Mail</span>
+        <span class="label tl">E-Mail</span>
         <div class="contact">
           <a class="bigmail" href="mailto:${MAIL}">${MAIL}</a>
           <div class="row">
