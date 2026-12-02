@@ -214,6 +214,10 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 .tpick{appearance:none;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer}
 .tpick:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .trow.picked .ticon{background:var(--lime)}
+.btn.locked{opacity:.42;cursor:not-allowed}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn.locked:hover{background:transparent;color:var(--ink)}
+.btn .dlock{flex:none;margin-left:2px;display:block}
 .dlgate{display:flex;flex-direction:column;gap:10px;padding:18px 0 22px;border-top:var(--rule)}
 .dlgate .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .dlgate.open{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
@@ -983,7 +987,7 @@ function viewTools(){
       if (a.typ==="embed") return `<button class="btn primary" type="button" data-embed="${t.id}" aria-expanded="${embedOpen.has(t.id)}" aria-controls="embed-${t.id}">${embedOpen.has(t.id)?"Einbettung schließen":esc(a.label)}</button>`;
       if (a.typ==="demo") return `<button class="btn primary" type="button" data-demo="${t.id}" aria-expanded="${demoOpen===t.id}" aria-controls="demo-${t.id}">${demoOpen===t.id?"Demo schließen":esc(a.label)}</button>`;
       if (a.typ==="download"){
-        if (!DL) return `<button class="btn" type="button" data-dl-locked aria-describedby="dlGateMsg"><span aria-hidden="true">🔒</span> ${esc(a.label)}</button>`;
+        if (!DL) return `<button class="btn locked" type="button" data-dl-locked aria-disabled="true" aria-describedby="dlGateMsg" title="Erst mit dem Download-Passwort freischalten">${esc(a.label)}<svg class="dlock" width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><rect x=".5" y="4.5" width="8" height="6" fill="none" stroke="currentColor"/><path d="M2 4.5V3a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor"/></svg><span class="sr">, gesperrt</span></button>`;
         return DL.files[a.key]
           ? `<button class="btn" type="button" data-dl="${esc(a.key)}">${esc(a.label)} ↓</button>`
           : `<button class="btn" type="button" disabled title="Die Datei ist noch nicht hinterlegt.">${esc(a.label)}</button><span class="label">Download folgt</span>`;
