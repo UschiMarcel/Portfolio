@@ -17,7 +17,7 @@ Statische Seite ohne Build-Schritt, ohne externe Schriften und ohne Tracking. L�
 | `downloads-verschluesseln.html` | Werkzeug zum Hinzufügen von Downloads und zum Passwortwechsel. **Nicht hochladen.** |
 | `impressum.html`, `datenschutz.html` | Rechtliches. Im Datenschutz noch den Hosting-Anbieter eintragen |
 | `tools/loop-lab.html` | Loop Lab, eingebettet unter „Hier ausprobieren“ und als Download |
-| `tools/demos/` | Klickbare Demos der vier Photoshop-Skripte, aus den Simulationen der Präsentation übernommen, Kundenbilder durch Platzhalter ersetzt. `demo.css` und `demo.js` gelten für alle vier |
+| `tools/demos/` | Klickbare Demos der vier Photoshop-Skripte und des After-Effects-Skripts, mit Platzhaltern statt Kundenbildern. `demo.css` und `demo.js` gelten für alle Demos |
 
 ## Lokal ansehen
 
@@ -59,3 +59,5 @@ Loop Lab ist unter „Hier ausprobieren“ und „In neuem Tab öffnen“ frei e
 ## Skript-Demos
 
 Jedes Skript hat im Feld `demo` den Pfad zu seiner Demo, z. B. `demo:"tools/demos/layer-name-editor.html"`. Ein Klick auf den Namen oder „Demo ansehen“ öffnet sie. Sie läuft von selbst Schritt für Schritt durch (5 s pro Schritt, dann von vorn). Wer klickt, Pfeiltasten drückt oder einen Schritt wählt, übernimmt; ▶ startet die Automatik wieder. Es läuft immer nur eine Demo.
+
+Die Photoshop-Oberfläche liegt in `demo.css` unter `.psx`, die After-Effects-Oberfläche (Demo Zeitversatz) unter `.aex`. Bei einem Skript für ein anderes Programm steht im Tool-Eintrag `programm`, z. B. `programm:"After Effects"`. Der Titel der Demo heißt dann „klickbare Simulation in After Effects“.
