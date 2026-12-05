@@ -90,6 +90,20 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 .ctl.one .fld.focus{max-width:560px}
 .soon{font-size:13px;color:var(--ink-3)}
 
+/* Zeitlupe unter den beiden Bannern */
+.zlbar{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border:1px solid var(--paper-3);background:var(--field);transition:background .2s,border-color .2s}
+.zlbar.on{background:var(--lav);border-color:var(--ink)}
+.zli{width:40px;height:40px;border-radius:50%;border:var(--rule);display:grid;place-items:center;background:var(--paper);flex:none}
+.zlbar.on .zli{background:var(--ink);color:var(--lav)}
+.zlbar.on .zli svg{animation:zlwob 2.4s ease-in-out infinite}
+@keyframes zlwob{50%{transform:scale(1.12) rotate(-8deg)}}
+.zlt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.zlt b{font:600 14px/1.2 var(--sans)}
+.zseg{background:var(--paper);flex:none}
+.zseg button{min-width:46px;font-variant-numeric:tabular-nums}
+@media (max-width:760px){ .zlbar{flex-wrap:wrap} .zlbar .zseg{width:100%} }
+@media (prefers-reduced-motion:reduce){ .zlbar.on .zli svg{animation:none} }
+
 /* Zeitleiste */
 .tl{margin-top:16px;border:1px solid var(--paper-3);background:var(--field);font:500 11px/1 var(--mono)}
 .tl .r{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;height:26px}
@@ -415,7 +429,7 @@ function viewAnim(){
   stopLoop(); toTop(); stepIdx = 0; steps(); hud();
   const n = JOB.n, hasOrder = n>=2, hasCurve = n>=4;
   const mine = {offset:6, order:"lr", curve:"out"};
-  let slow = false, done = false;
+  let speed = 1, done = false;
   const flag = isNew => isNew ? `<span class="flag new">Neu</span>` : `<span class="flag">Einstellen</span>`;
   const ctlSeg = (id, obj, cur, on, isNew, title) => on ? `<div class="fld focus"><div class="top"><b>${title} ${flag(isNew)}</b></div>
     <div class="seg" id="${id}" role="group" aria-label="${title}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===cur}">${esc(v.l)}</button>`).join("")}</div></div>` : "";
@@ -427,6 +441,13 @@ function viewAnim(){
       <div class="cv"><canvas id="cvA" role="img" aria-label="Vorlage, animiert"></canvas><span class="label"><span><b>Vorlage</b></span><span id="fA">0f</span></span></div>
       <div class="cv"><canvas id="cvB" role="img" aria-label="Dein Banner, animiert"></canvas><span class="label"><span><b>Deins</b></span><span>${JOB.w}×${JOB.h}</span></span></div>
     </div>
+    <div class="zlbar" id="zlBox">
+      <span class="zli" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10 6.8V10l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <div class="zlt"><b>Zeitlupe</b><span class="label">Beide Banner langsamer, um Abstände zu vergleichen</span></div>
+      <div class="seg zseg" id="zl" role="group" aria-label="Abspielgeschwindigkeit">
+        <button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="0.5" aria-pressed="false">½×</button><button type="button" data-s="0.25" aria-pressed="false">¼×</button>
+      </div>
+    </div>
     <div class="tl" id="tl" aria-hidden="true"></div>
     <div class="ctl${hasOrder?"":" one"}">
       <div class="fld focus"><div class="top"><b>Versatz ${flag(false)}</b><output id="oOff">6 Frames</output></div>
@@ -436,7 +457,7 @@ function viewAnim(){
       ${ctlSeg("sCur", CURVES, mine.curve, hasCurve, n===4, "Kurve")}
     </div>
     ${soon?`<p class="soon" style="margin-top:12px">${soon}</p>`:""}
-    <div class="actions"><label class="chk"><input type="checkbox" id="slow"> Zeitlupe</label><button class="btn primary" type="button" id="submit">Animation abgeben →</button></div>
+    <div class="actions"><span class="label">Kein Zeitdruck · abgeben, wenn es passt</span><button class="btn primary" type="button" id="submit">Animation abgeben →</button></div>
     <div id="res"></div>`;
   const A = $("cvA"), B = $("cvB"), ca = A.getContext("2d"), cb = B.getContext("2d");
   // Zeitleiste im After-Effects-Stil
@@ -455,7 +476,7 @@ function viewAnim(){
   let t = 0, last = performance.now();
   const tick = now => {
     const dt = Math.min(.1,(now-last)/1000); last = now;
-    if (!still.matches) t = (t + dt*FPS_BASE*(slow?.5:1)) % LOOP; else t = (t + dt*FPS_BASE*.5) % LOOP;
+    t = (t + dt*FPS_BASE*(still.matches ? Math.min(speed,.5) : speed)) % LOOP;
     const a = fitCanvas(A, JOB.banner), b = fitCanvas(B, JOB.banner);
     drawBanner(ca, a.W, a.H, JOB.banner, t, JOB.target);
     drawBanner(cb, b.W, b.H, JOB.banner, t, mine);
@@ -470,7 +491,9 @@ function viewAnim(){
   const segWire = (id, key) => $(id)?.addEventListener("click", e => { const btn = e.target.closest("button[data-v]"); if (!btn || btn.disabled || done) return;
     mine[key] = btn.dataset.v; $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===btn))); drawTL(); restart(); });
   segWire("sOrd","order"); segWire("sCur","curve");
-  $("slow").addEventListener("change", e => { slow = e.target.checked; });
+  $("zl").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (!b) return;
+    speed = +b.dataset.s; $("zl").querySelectorAll("button[data-s]").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+    $("zlBox").classList.toggle("on", speed < 1); t = 0; });
   $("submit").addEventListener("click", () => {
     if (done) return; done = true;
     const tg = JOB.target, d = Math.abs(mine.offset - tg.offset);
