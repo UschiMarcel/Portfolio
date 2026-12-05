@@ -71,7 +71,7 @@ body.mini .stage{aspect-ratio:16/7;border:0}
 .tbar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:#F3EEE3;border-bottom:1px solid #151412}
 .tframe .btn{border-color:#151412;color:#151412}.tframe .btn:hover{background:#151412;color:#F3EEE3}
 .tframe iframe{display:block;width:100%;height:900px;border:0}
-body>.fw{position:absolute;inset:0 0 auto 0;min-height:100%;align-items:start;z-index:50}
+body>.fw{position:relative;inset:auto;min-height:0;align-items:start;z-index:50;padding:20px 14px 28px}
 body>.fw .flyer{margin:24px auto auto}
 @media(max-width:760px){.pin span{display:none}.pin{padding:0 9px;min-height:30px}.pin b{margin:0}}
 @media(max-width:760px){.tframe{position:static;margin-top:12px;border:1px solid #151412}.tbar{position:static}}
@@ -97,6 +97,17 @@ body>.fw .flyer{margin:24px auto auto}
 @media(max-width:760px){.fw{position:fixed;padding:20px 16px;overflow:auto}}
 .iso-pre .card{opacity:0!important;pointer-events:none!important}.iso-pre~.mcard{display:none!important}
 #sc{transition:opacity .6s}
+.legend{position:absolute;top:0;right:0;bottom:0;width:min(440px,94%);z-index:9;overflow:auto;background:var(--paper);border-left:1px solid var(--ink);padding:20px 24px 28px;transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+.legend.on{transform:none;visibility:visible}
+.lgh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.legend .wrap{padding:0;max-width:none}
+.legend .why{display:block;margin:0;padding-top:12px}.legend .why .k{display:block;margin-bottom:10px}.legend .why .big{font-size:24px}.legend .why p{font-size:15px}
+.legend .list{margin-top:24px}.legend .list li button{grid-template-columns:40px minmax(0,1fr);gap:4px 10px;padding:14px 0}.legend .list .d,.legend .list .s{grid-column:2}.legend .list .s{text-align:left}.legend .list .t{font-size:19px}
+body.mini #lgb{display:none}
+body.fit .stage{aspect-ratio:auto;border-top:1px solid var(--ink);border-bottom:0}
+.cps{margin:0 0 10px}.leg{margin:-6px 0 12px!important;font-size:10px!important}
+.mc.ghost .mv,.mc.ghost .st{opacity:.5}
+.basket{display:block;width:180px;margin:6px 0 4px}
 .dk1{animation:dk1 16s ease-in-out infinite alternate}.dk2{animation:dk2 13s ease-in-out infinite alternate}
 @keyframes dk1{to{transform:translate(46px,-14px)}}@keyframes dk2{to{transform:translate(-40px,26px)}}
 .iso{position:absolute;inset:0;opacity:0;transform:scale(1.14);pointer-events:none;transition:opacity .6s,transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -183,7 +194,7 @@ button.lnk{border:0;background:none;padding:0;cursor:pointer;min-height:auto;dis
   <div class="hud" id="hud" aria-live="polite"></div>
   <div id="pins"></div>
   <div class="tip" id="tip" aria-hidden="true"></div>
-  <div class="ctl"><button class="btn back" id="back" type="button">← Zurück zum Garten</button><button class="btn fsb" id="fs" type="button" aria-pressed="false">Vollbild</button></div>
+  <div class="ctl"><button class="btn back" id="back" type="button">← Zurück zum Garten</button><button class="btn fsb" id="fs" type="button" aria-pressed="false">Vollbild</button><button class="btn fsb" id="lgb" type="button" aria-expanded="false" aria-controls="legend">Legende</button></div>
   <div class="card" id="card" aria-live="polite"></div>
   <div class="fw" id="fw" hidden>
     <div class="flyer" role="dialog" aria-modal="true" aria-labelledby="fh">
@@ -216,6 +227,22 @@ button.lnk{border:0;background:none;padding:0;cursor:pointer;min-height:auto;dis
 footer{margin-top:clamp(48px,6vw,88px);border-top:1px solid var(--ink);padding:18px 0 32px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
+<style>
+.why{margin-top:clamp(40px,5vw,72px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;border-top:1px solid var(--ink);padding-top:14px}
+.why .k{grid-column:1/4}.why div{grid-column:4/11}
+.why .big{font-size:clamp(22px,2.4vw,34px);font-weight:500;line-height:1.1;letter-spacing:-.03em;margin:0 0 16px;color:var(--ink);text-wrap:balance}.why .big span{color:var(--ink-3)}
+.why p{margin:0 0 12px;font-size:17px;line-height:1.55;color:var(--ink-2);max-width:64ch}
+body.mini .why{display:none}
+@media(max-width:760px){.why{display:block}.why .k{display:block;margin-bottom:12px}}
+</style>
+<section class="wrap why" aria-labelledby="why-h">
+  <span class="k" id="why-h"><b>Warum ein Garten?</b></span>
+  <div>
+    <p class="big">Im letzten Jahr hab ich die Gartenarbeit für mich entdeckt. <span>Sie ist mein kreativer Ausgleich geworden.</span></p>
+    <p>Draußen in der Erde arbeiten, Dinge wachsen sehen, Beete planen – das tut mir genauso gut wie gestalten und animieren. Mit diesem kleinen Projekt bringe ich meine zwei Leidenschaften zusammen: Ich hole meinen Garten auf meine Website.</p>
+    <p>Jedes Beet ist eine spielbare Demo meiner Skripte, gewachsen aus meinem Arbeitsalltag. Schau dich um, probier dich aus – und komm ruhig wieder, hier wächst immer etwas nach.</p>
+  </div>
+</section>
 <section class="wrap list">
   <div class="lh"><span class="k">Bereiche</span><span class="k"><button type="button" class="lnk2" data-flyer>Gartenordnung</button></span></div>
   <ol id="ol"></ol>
@@ -226,10 +253,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 {
 const AREAS=[
  {id:'wald',n:'01',name:'Der Wald',tool:'Suchen & Ersetzen · 4 Runden',text:'Auf dem Acker am Waldrand grasen Berta und Otto – und fladen alles voll. Räum auf, säe Wildblumen und mach Runde für Runde eine Wiese daraus.',status:'Spielbar',href:'https://claude.ai/artifact/Bxsqj2AqNSJ3jpbjtQDB9V',box:[20,430,420,330],pin:[210,488]},
- {id:'moehren',n:'02',name:'Das Möhrenbeet',tool:'Animation · Timing, Easing, Versatz',text:'Möhren zieht man nicht linear, sonst reißt das Kraut ab. Match die Vorgabe und ernte sauber.',status:'Spielbar',box:[350,590,470,330],pin:[540,632]},
+ {id:'moehren',n:'02',name:'Das Möhrenbeet',tool:'Animation · Timing, Easing, Versatz',text:'Möhren, Radieschen, Erdbeeren: Jede Ernte braucht ihre eigene Bewegung. Probier aus, vergleich mit der Vorgabe und sieh den Unterschied.',status:'Spielbar',box:[350,590,470,330],pin:[540,632]},
  {id:'tisch',n:'03',name:'Der Pflanztisch',tool:'Animation · Challenge & frei animieren',text:'Die Baumschule junior: Hier ziehst du deine ersten Animationen vor. Triff den Rhythmus einer Vorlage oder animier ganz frei.',status:'Spielbar',box:[850,195,240,170],pin:[960,232]},
  {id:'schule',n:'04',name:'Die Baumschule',tool:'After-Effects-Grundkurs',text:'Der Grundkurs für meine Kolleg:innen. Jede Lektion lässt neben dem Gewächshaus einen Baum wachsen.',status:'Noch keine Lektion',box:[990,70,560,360],pin:[1130,140]},
  {id:'teich',n:'06',name:'Der Ententeich',tool:'Noch offen',text:'Die Enten sind schon eingezogen. Welches Spiel hier wächst, verrate ich noch nicht.',status:'In Planung',box:[340,170,300,230],pin:[490,212]},
+ {id:'spa',n:'07',name:'Das Skincare-Retreat',tool:'Ausruhen · Skincare',text:'Liege, Sonnenschirm, Whirlpool: Hier ruht sich der Garten aus. Von hier geht’s zu meiner Skincare-Seite.',status:'Zum Entspannen',href:'https://uschimarcel.github.io/UschisSkincare/',box:[560,350,230,140],pin:[640,372]},
  {id:'sprache',n:'05',name:'Die Kräuterrunde',tool:'Sprach-Sprint · DE FR IT EN',text:'Vier Beete, vier Sprachen. Eine Runde ums Rondell – jedes Schild muss ins richtige Beet.',status:'In Planung',box:[1000,570,440,400],pin:[1220,590]}
 ];
 const OVT=[[1035,175],[1090,175],[1145,175],[1200,175],[1062,235],[1117,235],[1172,235],[1062,295],[1117,295],[1172,295]];
@@ -239,9 +267,10 @@ const SKRIPT={
  tisch:{list:[['Zeitversatz','After Effects','V1.2']],how:'Beim freien Animieren steckt ein kleines Zeitversatz-Panel im Look des Skripts. Damit staffelst du alle Ebenen auf einmal, statt jede einzeln zu schieben.'},
  schule:{list:[['Layer Name Editor','Photoshop','V1.1'],['Bereinige Photoshop-Dateien','Photoshop','V1.6']],how:'Der Kurs fängt in Photoshop an: Ebenen sauber benennen, Dateien aufräumen – und erst dann geht alles nach After Effects zum Animieren.'},
  teich:{list:[],how:'Welches Skript hier landet, ist noch offen.'},
+ spa:{list:[],how:'Hier gibt es kein Skript, nur Entspannung – und den Weg zu meiner Skincare-Seite.'},
  sprache:{list:[['Artboard Export','Photoshop','V1.5']],how:'Vier Sprachen heißen vier Artboards. Im Spiel sortierst du die Schilder in die richtigen Beete – das Skript exportiert alle Sprachversionen auf einmal.'}
 };
-const snames=a=>SKRIPT[a.id].list.length?SKRIPT[a.id].list.map(x=>x[0]).join(' + '):'noch offen';
+const snames=a=>SKRIPT[a.id].list.length?SKRIPT[a.id].list.map(x=>x[0]).join(' + '):a.id==='spa'?'keins, nur Entspannung':'noch offen';
 const scr=a=>{const k=SKRIPT[a.id];if(!k.list.length)return`<div class="skr"><span class="k">Skript</span><p>${k.how}</p></div>`;return`<div class="skr"><span class="k">Demo für ${k.list.length>1?'die Skripte':'das Skript'}</span>${k.list.map(x=>`<div class="sn"><b>${x[0]}</b><span class="k">${x[1]} · ${x[2]}</span></div>`).join('')}<p>${k.how}</p><a class="lnk" href="#" title="Platzhalter: führt später zum Tab Skripte">${k.list.length>1?'Skripte':'Skript'} ansehen →</a></div>`};
 const sc=document.getElementById('sc'),stage=document.getElementById('stage');
 let s=11;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -278,7 +307,7 @@ function tree(x,y,R,pi,noShadow){
   for(let i=0;i<5;i++){const a=r()*6.283,d=r()*R*.8;o+=C(x+Math.cos(a)*d,y+Math.sin(a)*d,1.5+r()*2.5,p[0])}
   return o;
 }
-const NO=[[330,160,320,260],[840,190,260,190],[960,40,620,420],[340,590,500,340],[990,560,470,430],[60,470,320,300],[630,380,380,280]];
+const NO=[[330,160,320,260],[550,360,260,140],[840,190,260,190],[960,40,620,420],[340,590,500,340],[990,560,470,430],[60,470,320,300],[630,380,380,280]];
 const inNo=(x,y)=>NO.some(([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h)||Math.hypot(x-210,y-620)<150;
 let T=[];
 for(let t=0;t<7000&&T.length<150;t++){
@@ -288,7 +317,7 @@ for(let t=0;t<7000&&T.length<150;t++){
   if(T.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]+R)*.72))continue;
   T.push([x,y,R,r()<.07?4:(r()*4|0)]);
 }
-T.push([700,330,52,2],[1480,500,56,0],[900,780,40,2],[1530,980,60,3],[640,170,46,4]);
+T.push([1480,500,56,0],[900,780,40,2],[1530,980,60,3],[640,170,46,4]);
 T.sort((a,b)=>a[1]-b[1]);
 const trees=T.map(q=>tree(...q)).join('');
 
@@ -372,6 +401,21 @@ let teich='';
  const duck=(x,y,a,m)=>`<g transform="translate(${x} ${y}) rotate(${a})"><ellipse cx="2" cy="2" rx="10" ry="6.5" fill="#2f6f7c" opacity=".5"/><ellipse cx="0" cy="0" rx="10" ry="6.5" fill="${m?'#9b7a5a':'#fbf8ee'}"/><path d="M-7 -1q4 -3 9 0" stroke="${m?'#6e5238':'#e4ddcc'}" stroke-width="1.6" fill="none"/>${C(9,0,4.4,m?'#2f7a4a':'#fbf8ee')}<path d="M12.5 -1.4l4 1.4 -4 1.4z" fill="#f0962f"/></g>`;
  teich+=`<g class="dk1">${duck(470,282,-10,true)}${duck(452,298,-20,false)}</g><g class="dk2">${duck(540,262,160,false)}</g>`;}
 
+
+/* --- Skincare-Retreat --- */
+let spa='';
+shadow(`<rect x="584" y="388" width="186" height="92" rx="4" fill="#000"/>`);
+spa+=`<rect x="572" y="378" width="186" height="92" rx="4" fill="#c9a06a"/>${[0,1,2,3,4,5,6,7].map(k=>`<path d="M572 ${389+k*11}h186" stroke="#b08250" stroke-width="1.5"/>`).join('')}`;
+spa+=C(618,424,34,'#d9d4c8')+C(618,424,28,'#4fa9bd')+C(614,420,22,'#7fd0dc');
+for(let k=0;k<14;k++){const a=r()*6.283,d=r()*20;spa+=C(618+Math.cos(a)*d,424+Math.sin(a)*d,1.2+r()*1.8,'#e8fbff')}
+spa+=`<path d="M598 404q20 -10 40 0" stroke="#e8fbff" stroke-width="2" fill="none" opacity=".7"/>`;
+const lounger=(x,y,c)=>{shadow(`<rect x="${x+6}" y="${y+5}" width="26" height="62" rx="5" fill="#000"/>`);return`<rect x="${x}" y="${y}" width="26" height="62" rx="5" fill="#f4f1e6"/><rect x="${x+3}" y="${y+3}" width="20" height="20" rx="3" fill="${c}"/><rect x="${x+3}" y="${y+26}" width="20" height="33" rx="3" fill="${c}" opacity=".85"/><rect x="${x+5}" y="${y+5}" width="16" height="8" rx="3" fill="#fbf8ee"/>`};
+spa+=lounger(672,392,'#e4572e')+lounger(706,392,'#f39066');
+shadow(C(716,416,44,'#000'));
+for(let k=0;k<8;k++){const a0=k*Math.PI/4,a1=a0+Math.PI/4;spa+=`<path d="M700 404L${f(700+Math.cos(a0)*42)} ${f(404+Math.sin(a0)*42)}A42 42 0 0 1 ${f(700+Math.cos(a1)*42)} ${f(404+Math.sin(a1)*42)}z" fill="${k%2?'#fbf4df':'#e4572e'}" opacity=".96"/>`}
+spa+=C(700,404,4.5,'#8a5e33');
+spa+=`<rect x="742" y="440" width="12" height="14" rx="2" fill="#fbf8ee"/><rect x="744" y="436" width="8" height="5" rx="1" fill="#f5a9c2"/><circle cx="735" cy="450" r="5" fill="#c4e3b4"/><circle cx="735" cy="450" r="2" fill="#86c94e"/>`;
+
 /* --- 04 Kräuterrunde --- */
 let spr='';const cx=1220,cy=770,R=134;
 const W=[['#8b6fb8','#b9a0e0'],['#f0962f','#ffc35a'],['#2f7a3a','#6fbf4f'],['#7aa36c','#b6d6a4']];
@@ -388,9 +432,7 @@ spr+=C(cx,cy,30,'#f4f1e6')+C(cx,cy,22,'#7fbfd6')+C(cx-6,cy-6,8,'#bfe6f2');
 
 /* --- Deko: Sonnenschirm, Bank, Hecke, Schild --- */
 let deco='';
-shadow(C(700,445,46,'#000'));
-for(let i=0;i<8;i++){const a0=i*Math.PI/4,a1=a0+Math.PI/4;deco+=`<path d="M680 425L${f(680+Math.cos(a0)*46)} ${f(425+Math.sin(a0)*46)}A46 46 0 0 1 ${f(680+Math.cos(a1)*46)} ${f(425+Math.sin(a1)*46)}z" fill="${i%2?'#e4572e':'#f39066'}"/>`}
-deco+=C(680,425,5,'#fbf4df');
+
 shadow(`<rect x="918" y="404" width="80" height="22" fill="#000"/>`);
 deco+=`<rect x="908" y="396" width="80" height="20" rx="3" fill="#b9864f"/><path d="M908 402h80M908 409h80" stroke="#8a5e33" stroke-width="2"/>`;
 let hedge='';
@@ -407,7 +449,7 @@ sc.innerHTML=`<defs>
 <clipPath id="plz"><circle cx="820" cy="520" r="92"/></clipPath></defs>
 <rect x="-200" y="-200" width="2000" height="1400" fill="url(#mow)"/>${grass}${paths}${pebbles}${flowers}
 <g opacity=".3" fill="#0f2a0c">${SH.join('')}</g>
-<g class="area" id="a-wald">${wald}</g><g class="area" id="a-moehren">${moe}</g><g class="area" id="a-schule">${sch}</g><g class="area" id="a-tisch">${tis}</g><g class="area" id="a-teich">${teich}</g><g class="area" id="a-sprache">${spr}</g>
+<g class="area" id="a-wald">${wald}</g><g class="area" id="a-moehren">${moe}</g><g class="area" id="a-schule">${sch}</g><g class="area" id="a-tisch">${tis}</g><g class="area" id="a-teich">${teich}</g><g class="area" id="a-spa">${spa}</g><g class="area" id="a-sprache">${spr}</g>
 ${deco}${hedge}${trees}
 <rect x="-200" y="-200" width="2000" height="1400" fill="url(#sun)" pointer-events="none"/>
 <rect x="-200" y="-200" width="2000" height="1400" fill="url(#vig)" pointer-events="none"/>
@@ -493,7 +535,7 @@ function sceneMoehren(){
     for(const fy of [.42,.83])o+=`<polyline points="${pt([[x0+.3,y0+fy,H],[x1-.3,y0+fy,H]])}" stroke="#4a2f34" stroke-width="3" stroke-linecap="round"/>`;
     for(let j=0;j<11;j++){const x=x0+.45+j*.66,y=y0+.62+(j%2?.12:-.12),[a,b]=P(x,y,H);
       if(j===5)o+=`<ellipse class="tring" data-b="${i}" cx="${f(a)}" cy="${f(b)}" rx="17" ry="8" fill="none" stroke="#fbf4df" stroke-width="2" stroke-dasharray="4 4" style="opacity:0;transition:opacity .3s"/>`;
-      o+=`<g class="mc" data-b="${i}" data-j="${j}" transform="translate(${f(a)} ${f(b)})"><ellipse cx="0" cy="1" rx="7" ry="3.5" fill="#3e2629"/><g clip-path="url(#soil)"><g class="mv${i===2&&j===5?' demo':''}"><path d="M-7 -2Q-6 22 0 34Q6 22 7 -2z" fill="#f27b2b"/><path d="M-4 8l5 1M-3 18l4 1" stroke="#c4561a" stroke-width="1.5"/><ellipse cx="0" cy="-2" rx="7" ry="4.5" fill="#f27b2b"/><g class="kr"><ellipse cx="-6" cy="-14" rx="3.5" ry="11" fill="#4f9a3a" transform="rotate(-24 -6 -14)"/><ellipse cx="6" cy="-14" rx="3.5" ry="11" fill="#4f9a3a" transform="rotate(24 6 -14)"/><ellipse cx="0" cy="-17" rx="3.5" ry="12" fill="#86c94e"/></g></g></g></g>`}
+      o+=`<g class="mc" data-b="${i}" data-j="${j}" transform="translate(${f(a)} ${f(b)})"><ellipse cx="0" cy="1" rx="7" ry="3.5" fill="#3e2629"/><g class="st"></g><g clip-path="url(#soil)"><g class="trail"></g><g class="mv${i===2&&j===5?' demo':''}"><path d="M-7 -2Q-6 22 0 34Q6 22 7 -2z" fill="#f27b2b"/><path d="M-4 8l5 1M-3 18l4 1" stroke="#c4561a" stroke-width="1.5"/><ellipse cx="0" cy="-2" rx="7" ry="4.5" fill="#f27b2b"/><g class="kr"><ellipse cx="-6" cy="-14" rx="3.5" ry="11" fill="#4f9a3a" transform="rotate(-24 -6 -14)"/><ellipse cx="6" cy="-14" rx="3.5" ry="11" fill="#4f9a3a" transform="rotate(24 6 -14)"/><ellipse cx="0" cy="-17" rx="3.5" ry="12" fill="#86c94e"/></g></g></g></g>`}
   });
   o+=box(8.9,4.3,9.7,5.1,0,.5,'#b9864f','#8a5e33','#6e4a28')+at(9.3,4.7,.5,`<g transform="rotate(-20)"><path d="M-16 -3Q10 -2 16 0Q10 2 -16 3z" fill="#f27b2b"/><path d="M-16 0l-10 -5M-16 0l-11 3" stroke="#4f9a3a" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(4 -6) rotate(14)"><path d="M-14 -3Q8 -2 14 0Q8 2 -14 3z" fill="#f7893a"/><path d="M-14 0l-10 -5" stroke="#4f9a3a" stroke-width="4" stroke-linecap="round"/></g>`);
   o+=at(9.2,6.3,0,`<ellipse cx="6" cy="2" rx="18" ry="6" fill="#0f2a0c" opacity=".25"/><path d="M-12 0v-22h22v22z" fill="#3f7fa8"/><ellipse cx="-1" cy="-22" rx="11" ry="4" fill="#5fa0c8"/><path d="M10 -16l16 -12" stroke="#3f7fa8" stroke-width="5" stroke-linecap="round"/><path d="M-10 -24q10 -18 20 0" stroke="#2c5f80" stroke-width="3" fill="none"/>`);
@@ -505,13 +547,14 @@ const MKEY='marcels-garten-moehren',CKEY='marcels-garten-ok';let memW=0,memM=0;
 const ok=()=>{try{return localStorage.getItem(CKEY)==='ja'}catch(e){return false}};
 const rd=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
 const wr=(k,v)=>{try{if(v>rd(k))localStorage.setItem(k,String(v))}catch(e){}};
-const getM=()=>Math.max(0,Math.min(3,Math.max(memM,ok()?rd(MKEY):0)));
-const setM=v=>{memM=Math.max(memM,v);if(ok())wr(MKEY,v);ovBeds()};
+const rdM=()=>{try{const [n,d]=(localStorage.getItem(MKEY)||'').split('|');return +d===dayNo()?(+n||0):0}catch(e){return 0}};
+const getM=()=>Math.max(0,Math.min(3,Math.max(memM,ok()?rdM():0)));
+const setM=v=>{memM=Math.max(memM,v);if(ok()){try{localStorage.setItem(MKEY,`${Math.max(v,rdM())}|${dayNo()}`)}catch(e){}}ovBeds()};
 function ovBeds(){const m=getM();for(let i=0;i<3;i++){const g=document.getElementById('ov-bed-'+i);if(g)g.style.opacity=i<m?0:1}const e=document.getElementById('ov-ernte');if(e)e.style.opacity=m?1:0;
-  const a=AREAS[1];a.status=m>=3?'Abgeerntet':m?`Spielbar · ${m} von 3 Beeten`:'Spielbar';const s_=document.querySelector('#ol li:nth-child(2) .s .k:last-child');if(s_)s_.textContent=a.status}
+  const a=AREAS[1];a.status=m>=3?'Heute geerntet · morgen wächst neu':m?`Spielbar · ${m} von 3 Beeten`:'Spielbar';const s_=document.querySelector('#ol li:nth-child(2) .s .k:last-child');if(s_)s_.textContent=a.status}
 const MR=[
- {key:'easing',short:'Easing',intro:'Die Vorgabe zieht die Testmöhre im hinteren Beet weich an und bremst weich ab. Welche Kurve ist das? Wähl eine und zieh.'},
- {key:'timing',short:'Timing',target:18,intro:'Jetzt die Dauer. Die Vorgabe braucht eine bestimmte Anzahl Frames. Zu schnell – Kraut ab. Zu langsam – zäh.'},
+ {key:'easing',short:'Easing',intro:'Jedes Gemüse will anders geerntet werden. Links zeigt die Vorgabe, wie es geht, rechts probierst du – beide gleichzeitig. Die Zwiebelhaut macht den Unterschied sichtbar.'},
+ {key:'timing',short:'Timing',target:18,intro:'Jetzt die Dauer. Links die Vorgabe, rechts du. Zu schnell – Kraut ab. Zu langsam – zäh. Mehr Frames heißt dichtere Abstände in der Zwiebelhaut.'},
  {key:'versatz',short:'Versatz',target:3,intro:'Elf Möhren, eine Welle. Schieb die Ebenen in der Zeitleiste auf die gestrichelten Vorgaben. Nach 5 richtigen hilft dir Zeitversatz.'}
 ];
 const EASE={lin:t=>t,in:t=>t*t*t,out:t=>1-(1-t)**3,easy:t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2};
@@ -530,17 +573,66 @@ function pull(el,ease,frames,delay,result,done){const ms=frames/FPS*1000;setTime
   tween(ms,k=>lift(el,EASE[ease](k)),()=>{if(result==='splash')crumbs(el);lay(el);setTimeout(()=>done&&done(),300)})},reduced?0:delay)}
 function sink(el){const t=mv(el).getAttribute('transform');tween(400,k=>lift(el,1-EASE.easy(k)),()=>resetC(el))}
 
-function startMoehren(){G.playing=true;iso.classList.add('playing');iso.querySelectorAll('.demo').forEach(e=>e.classList.remove('demo'));
+/* ---------- Ernte: Gemüsesorten, Vergleich mit Zwiebelhaut ---------- */
+const LEAF=`<ellipse cx="-6" cy="-14" rx="3.5" ry="11" fill="#4f9a3a" transform="rotate(-24 -6 -14)"/><ellipse cx="6" cy="-14" rx="3.5" ry="11" fill="#4f9a3a" transform="rotate(24 6 -14)"/><ellipse cx="0" cy="-17" rx="3.5" ry="12" fill="#86c94e"/>`;
+const HANGPLANT=(c1,c2)=>`<path d="M-3 0Q-12 -30 0 -64" stroke="${c1}" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="-9" cy="-5" rx="7" ry="4" fill="${c2}" transform="rotate(-25 -9 -5)"/><ellipse cx="7" cy="-6" rx="7" ry="4" fill="#4f9a3a" transform="rotate(25 7 -6)"/><ellipse cx="-1" cy="-10" rx="5" ry="3.4" fill="#86c94e"/><ellipse cx="-10" cy="-38" rx="6" ry="3.4" fill="${c2}" transform="rotate(-35 -10 -38)"/>`;
+const CROPS={
+ moehre:{name:'Möhre',pl:'Möhren',es:'sie',up:true,target:'easy',verb:'Ziehen',
+  why:'Fest verwurzelt: sanft anziehen, sanft rausholen – Easy Ease. So bleibt das Kraut dran.',
+  art:`<path d="M-7 -2Q-6 22 0 34Q6 22 7 -2z" fill="#f27b2b"/><path d="M-4 8l5 1M-3 18l4 1" stroke="#c4561a" stroke-width="1.5"/><ellipse cx="0" cy="-2" rx="7" ry="4.5" fill="#f27b2b"/><g class="kr">${LEAF}</g>`,
+  res:{lin:'rip',out:'rip',in:'splash'},bad:{lin:'Kraut ab.',out:'Kraut ab.',in:'Erde spritzt.'}},
+ radies:{name:'Radieschen',pl:'Radieschen',es:'es',up:true,target:'out',verb:'Ziehen',
+  why:'Sitzt locker in der Erde: zack raus und sanft abbremsen – Ease Out.',
+  art:`<path d="M0 10V24" stroke="#f3d6d9" stroke-width="1.5"/><circle cx="0" cy="4" r="8.5" fill="#d93a4a"/><ellipse cx="-3" cy="1" rx="3" ry="2.4" fill="#f07a86"/><g class="kr"><ellipse cx="-5" cy="-10" rx="3.5" ry="8" fill="#4f9a3a" transform="rotate(-25 -5 -10)"/><ellipse cx="5" cy="-10" rx="3.5" ry="8" fill="#86c94e" transform="rotate(25 5 -10)"/></g>`,
+  res:{in:'splash'},bad:{lin:'raus, aber am Ende hart gestoppt.',in:'Erde spritzt.',easy:'zu zögerlich – es sitzt doch ganz locker.'}},
+ kartoffel:{name:'Kartoffel',pl:'Kartoffeln',es:'sie',up:true,target:'in',verb:'Ziehen',
+  why:'Schwer und tief: erst Kraft aufbauen, dann kommt sie auf einmal – Ease In.',
+  art:`<ellipse cx="0" cy="12" rx="11" ry="8" fill="#c8a06a"/>${C(-4,10,1.2,'#8a6a3a')}${C(3,14,1.2,'#8a6a3a')}${C(5,8,1,'#8a6a3a')}<path d="M0 4V-2" stroke="#4f8a3a" stroke-width="2.5"/><g class="kr"><ellipse cx="-7" cy="-9" rx="6" ry="4" fill="#3f7a35" transform="rotate(-20 -7 -9)"/><ellipse cx="7" cy="-11" rx="6" ry="4" fill="#4f8a3a" transform="rotate(20 7 -11)"/><ellipse cx="0" cy="-16" rx="5" ry="4" fill="#5fae46"/></g>`,
+  res:{},bad:{lin:'gleichmäßig wie ein Kran – wirkt leblos.',out:'reißt los, als wäre sie federleicht.',easy:'zu brav – man spürt das Gewicht nicht.'}},
+ beere:{name:'Erdbeere',pl:'Erdbeeren',es:'sie',up:false,target:'in',verb:'Pflücken',
+  why:'Fällt vom Stängel: Die Schwerkraft beschleunigt – Ease In.',
+  art:`<path d="M0 0C-8 -6 -9 -16 0 -18C9 -16 8 -6 0 0z" fill="#e0322b"/>${[[-3,-12],[3,-11],[0,-7],[-4,-6],[4,-6],[0,-14]].map(([x,y])=>C(x,y,.8,'#ffd25a')).join('')}<path d="M-6 -17l3 -3 3 2 3 -2 3 3 -6 -1z" fill="#4f9a3a"/>`,
+  plant:HANGPLANT('#4f8a3a','#3f7a35'),
+  res:{},bad:{lin:'fällt wie ein Fahrstuhl.',out:'schwebt runter wie am Fallschirm.',easy:'landet wie in Zeitlupe.'}},
+ tomate:{name:'Tomate',pl:'Tomaten',es:'sie',up:false,target:'out',verb:'Pflücken',
+  why:'Abknipsen und sanft ablegen – Ease Out. Sonst gibt’s Matsch.',
+  art:`<circle cx="0" cy="-9" r="9.5" fill="#d9412b"/><ellipse cx="-3" cy="-12" rx="3" ry="2.2" fill="#f07a5a"/><path d="M-6 -18l3 -2 3 2 3 -2 3 2 -6 1z" fill="#4f9a3a"/>`,
+  plant:HANGPLANT('#3f7a35','#4f8a3a'),
+  res:{},bad:{lin:'plumpst mechanisch runter.',in:'knallt auf den Boden – Matsch.',easy:'zögert beim Abknipsen.'}}
+};
+const SETS=[['moehre','radies','beere'],['moehre','tomate','kartoffel']];
+const dayNo=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
+const todaySet=()=>SETS[dayNo()%SETS.length],tomorrowSet=()=>SETS[(dayNo()+1)%SETS.length];
+const SPACE={lin:'Alle Abstände in der Zwiebelhaut sind gleich: vom ersten bis zum letzten Frame gleich schnell.',in:'Die Abstände werden zum Ende hin größer: langsam los, schnell am Ende.',out:'Die Abstände werden zum Ende hin kleiner: schnell los, sanft am Ende.',easy:'Dicht an beiden Enden, weit in der Mitte: sanft los, sanft am Ende.'};
+const mvSet=(el,y)=>mv(el).setAttribute('transform',`translate(0 ${f(y)})`);
+function setCrop(el,k,role){const c=CROPS[k];el.querySelector('.st').innerHTML=c.plant||'';mv(el).innerHTML=c.art;el.querySelector('.trail').innerHTML='';
+  el.classList.toggle('ghost',role==='ghost');el.querySelector('.tag')?.remove();
+  if(role)el.insertAdjacentHTML('beforeend',`<g class="tag"><rect x="-25" y="9" width="50" height="14" rx="2" fill="${role==='ghost'?'#fbf4df':'#151412'}"/><text x="0" y="19" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="7.5" font-weight="700" fill="${role==='ghost'?'#151412':'#fbf4df'}">${role==='ghost'?'VORGABE':'DU'}</text></g>`);
+  el.dataset.crop=k;el.dataset.st='';mvSet(el,c.up?0:-46)}
+function cropAnim(el,ease,frames,result,done){const c=CROPS[el.dataset.crop||'moehre'],ms=frames/FPS*1000,tr=el.querySelector('.trail'),K=kr(el);
+  tr.innerHTML='';const Y=v=>c.up?-40*v:-46*(1-v);let last=-9;
+  const stamp=y=>tr.insertAdjacentHTML('beforeend',`<g opacity=".2" transform="translate(0 ${f(y)})">${c.art}</g>`);
+  mvSet(el,Y(0));if(K){K.setAttribute('transform','');K.style.opacity=1}
+  if(result==='rip'){tween(ms*.35,k=>{const y=Y(.14*EASE[ease](k));if(Math.round(k*frames*.35)-last>=2){last=Math.round(k*frames*.35);stamp(y)}mvSet(el,y)},()=>{if(K)tween(650,k=>{K.setAttribute('transform',`translate(${f(6*k)} ${f(-46*k)}) rotate(${f(28*k)})`);K.style.opacity=1-k});tween(220,k=>mvSet(el,Y(.14*(1-k))),()=>{el.dataset.st='rip';done&&done()})});return}
+  tween(ms,k=>{const fr=Math.round(k*frames),y=Y(EASE[ease](k));if(fr-last>=2||k===1){last=fr;stamp(y)}mvSet(el,y)},()=>{if(result==='splash')crumbs(el);done&&done()})}
+const pair=()=>{const els=mcs(G.lv);return[els[3],els[7]]};
+function setupPair(){const k=G.lv===0?G.set[G.ci]:'moehre',[gh,yo]=pair();setCrop(gh,k,'ghost');setCrop(yo,k,'you');G.tried=false;cropUI();graph()}
+function cropUI(){if(G.lv!==0)return;const k=G.set[G.ci],c=CROPS[k];
+  hud.querySelector('#cps').innerHTML=G.set.map((x,i)=>`<span class="${i<G.ci?'done':i===G.ci?'now':''}">${CROPS[x].name}</span>`).join('');
+  hud.querySelector('#cq').innerHTML=`Jetzt: <b>${c.name}</b>. Wie würdest du ${c.es} ${c.up?'rausziehen':'pflücken'}? Probier so oft du willst.`;
+  hud.querySelector('[data-pull]').textContent=c.verb}
+
+function startMoehren(){G.playing=true;G.practice=G.harvested;G.set=todaySet();G.basket={};iso.classList.add('playing');iso.querySelectorAll('.demo').forEach(e=>e.classList.remove('demo'));iso.querySelectorAll('.mc .mv,.mc .st').forEach(e=>e.style.opacity='');
   hud.innerHTML=`<span class="k" id="ghd"></span><div class="lvl l3" id="glv"></div><p id="gins" style="margin-top:12px"></p><div id="gui"></div><div id="gmsg"></div>`;
   mLevel(0)}
-function mLevel(L){Object.assign(G,{lv:L,lvDone:false,busy:false,choice:L===0?'lin':'easy',dur:10,offs:Array(11).fill(0),free:false,hand:new Set()});
-  iso.querySelectorAll('.tring').forEach(e=>e.style.opacity=0);const tr=iso.querySelector(`.tring[data-b="${L}"]`);if(tr&&L<2)tr.style.opacity=1;
-  hud.querySelector('#ghd').innerHTML=`Das Möhrenbeet · Runde ${L+1}/3 · Demo für Zeitversatz`;
+function mLevel(L){Object.assign(G,{lv:L,lvDone:false,busy:false,choice:'lin',dur:10,offs:Array(11).fill(0),free:false,hand:new Set(),ci:0,tried:false});
+  iso.querySelectorAll('.tring').forEach(e=>e.style.opacity=0);
+  hud.querySelector('#ghd').innerHTML=`Das Möhrenbeet · Runde ${L+1}/3${G.practice?' · Übung':''} · Demo für Zeitversatz`;
   hud.querySelector('#glv').innerHTML=MR.map((x,i)=>`<span class="${i<L?'done':i===L?'now':''}">${x.short}</span>`).join('');
   hud.querySelector('#gins').textContent=MR[L].intro;hud.querySelector('#gmsg').innerHTML='';
-  const ui=hud.querySelector('#gui');
-  if(L===0)ui.innerHTML=`<div class="crv">${Object.keys(EASE).map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===G.choice}"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="${cpath(e,40,30)}"/></svg>${ENAME[e]}</button>`).join('')}</div>${graphBox()}<div class="acts"><button class="btn" type="button" data-ghost>Vorgabe zeigen</button><button class="btn pri" type="button" data-pull>Ziehen</button></div>`;
-  if(L===1)ui.innerHTML=`<label class="k" for="gdur">Dauer <b id="gdv"></b></label><input type="range" id="gdur" min="4" max="36" step="1" value="${G.dur}">${graphBox()}<div class="acts"><button class="btn" type="button" data-ghost>Vorgabe zeigen</button><button class="btn pri" type="button" data-pull>Ziehen</button></div>`;
+  const ui=hud.querySelector('#gui'),leg='<p class="leg k">Links blass: Vorgabe · rechts: du · die Zwiebelhaut zeigt jeden zweiten Frame</p>';
+  if(L===0)ui.innerHTML=`<div class="lvl l3 cps" id="cps"></div><p id="cq"></p><div class="crv">${Object.keys(EASE).map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===G.choice}"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="${cpath(e,40,30)}"/></svg>${ENAME[e]}</button>`).join('')}</div>${graphBox()}${leg}<div class="acts"><button class="btn pri" type="button" data-pull>Ziehen</button></div>`;
+  if(L===1)ui.innerHTML=`<label class="k" for="gdur">Dauer <b id="gdv"></b></label><input type="range" id="gdur" min="4" max="36" step="1" value="${G.dur}">${graphBox()}${leg}<div class="acts"><button class="btn pri" type="button" data-pull>Ziehen</button></div>`;
   if(L===2){ui.innerHTML=`<div class="tl" id="gtl"><div class="tlr k"><span>0</span><span>12</span><span>24</span><span>36</span><span>48 f</span></div>${G.offs.map((o,j)=>`<div class="tlrow"><span class="k">Möhre ${pad(j+1)}</span><div class="trk"><i class="gh" style="left:${(j*3)/TL*100}%;width:${DUR/TL*100}%"></i><b class="bar" tabindex="0" role="slider" aria-label="Möhre ${pad(j+1)} Startframe" aria-valuemin="0" aria-valuemax="${TL-DUR}" data-j="${j}"></b></div></div>`).join('')}</div>
     <p class="why" id="ghand"></p>
     <form class="dlg" id="zfrm"><div class="dh k"><b>Zeitversatz</b><span>V1.2 · After Effects</span></div>
@@ -551,13 +643,16 @@ function mLevel(L){Object.assign(G,{lv:L,lvDone:false,busy:false,choice:L===0?'l
     tlInit();hud.querySelector('#zfrm').addEventListener('submit',e=>{e.preventDefault();zApply()})}
   if(L===0)hud.querySelector('.crv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.choice=b.dataset.e;hud.querySelectorAll('.crv button').forEach(x=>x.setAttribute('aria-pressed',x===b));graph()});
   if(L===1)hud.querySelector('#gdur').addEventListener('input',e=>{G.dur=+e.target.value;graph()});
+  if(L<2)setupPair();
   graph();tlDraw()}
 const cpath=(e,w,h)=>Array.from({length:21},(_,i)=>`${i?'L':'M'}${f(2+i/20*(w-4))} ${f(h-3-EASE[e](i/20)*(h-6))}`).join('');
 const graphBox=()=>`<div class="gr"><svg id="ggr" viewBox="0 0 300 110" aria-hidden="true"></svg><div class="lg k"><span><i class="dash"></i>Vorgabe</span><span><i></i>Deine Kurve</span></div></div>`;
 function graph(){const s_=hud.querySelector('#ggr');if(!s_)return;const L=G.lv,mx=36,X=fr=>14+fr/mx*280,Y=v=>96-v*84;
   const curve=(e,fr,cls)=>`<path class="${cls}" d="${Array.from({length:31},(_,i)=>`${i?'L':'M'}${f(X(i/30*fr))} ${f(Y(EASE[e](i/30)))}`).join('')}"/>`;
   let o=`<path class="ax" d="M14 8V96H294"/>`;for(let fr=0;fr<=mx;fr+=6)o+=`<path class="tk" d="M${f(X(fr))} 96v4"/><text x="${f(X(fr))}" y="108">${fr}</text>`;
-  o+=curve('easy',L===1?MR[1].target:DUR,'gv')+curve(L===0?G.choice:'easy',L===1?G.dur:DUR,'gu');s_.innerHTML=o;
+  const tgt=L===0?CROPS[G.set[G.ci]].target:'easy';
+  if(G.tried)o+=curve(tgt,L===1?MR[1].target:DUR,'gv');else o+=`<text x="154" y="40" style="text-anchor:middle">Die Vorgabe-Kurve erscheint nach dem ersten Versuch</text>`;
+  o+=curve(L===0?G.choice:'easy',L===1?G.dur:DUR,'gu');s_.innerHTML=o;
   const dv=hud.querySelector('#gdv');if(dv)dv.textContent=`${G.dur} Frames · ${(G.dur/FPS).toFixed(2).replace('.',',')} s`}
 function tlInit(){const tl=hud.querySelector('#gtl');let drag=null;
   tl.addEventListener('pointerdown',e=>{const b=e.target.closest('.bar');if(!b||G.busy)return;e.preventDefault();b.setPointerCapture(e.pointerId);const tr=b.parentNode.getBoundingClientRect(),j=+b.dataset.j;drag={b,j,tr,grab:(e.clientX-tr.left)/tr.width*TL-G.offs[j]}});
@@ -575,26 +670,36 @@ function zApply(){if(!G.free||G.busy)return;const v=parseInt(hud.querySelector('
   tween(500,k=>{G.offs=from.map((a,j)=>Math.round(a+(to[j]-a)*EASE.easy(k)));tlDraw()},()=>{G.offs=to;G.busy=false;tlDraw();
     mSay(to.every((o,j)=>o===j*MR[2].target)?`<p><b>11 Ebenen versetzt.</b> Ein Klick.</p><p>Jetzt abspielen.</p>`:`<p><b>11 Ebenen versetzt</b> – aber anders als die Vorgabe.</p><p>Vergleich Versatz und Reihenfolge mit den gestrichelten Balken.</p>`)})}
 const mSay=(h,c='hint')=>{const m=hud.querySelector('#gmsg');if(m)m.innerHTML=`<div class="${c}">${h}</div>`};
-function ghost(){if(G.busy)return;G.busy=true;const L=G.lv,els=mcs(L);
-  if(L<2){const el=els[5];resetC(el);const fr=L===1?MR[1].target:DUR,ms=fr/FPS*1000;tween(ms,k=>lift(el,EASE.easy(k)),()=>setTimeout(()=>{sink(el);setTimeout(()=>G&&(G.busy=false),450)},500))}
-  else{els.forEach((el,j)=>{resetC(el);setTimeout(()=>tween(DUR/FPS*1000,k=>lift(el,EASE.easy(k))),j*MR[2].target/FPS*1000)});setTimeout(()=>{els.forEach(sink);setTimeout(()=>G&&(G.busy=false),450)},(10*MR[2].target+DUR)/FPS*1000+600)}}
+function ghost(){if(G.busy||G.lv<2)return;G.busy=true;const els=mcs(2);
+  els.forEach((el,j)=>{resetC(el);setTimeout(()=>tween(DUR/FPS*1000,k=>lift(el,EASE.easy(k))),j*MR[2].target/FPS*1000)});setTimeout(()=>{els.forEach(sink);setTimeout(()=>G&&(G.busy=false),450)},(10*MR[2].target+DUR)/FPS*1000+600)}
 function mPull(){if(G.busy||G.lvDone)return;const L=G.lv,els=mcs(L);G.busy=true;hud.querySelector('#gmsg').innerHTML='';
-  if(L===0){const el=els[5];resetC(el);const e=G.choice,res=e==='easy'?'clean':e==='in'?'splash':'rip';
-    pull(el,e,DUR,0,res,()=>{G.busy=false;
-      if(res==='clean')return mDone();
-      mSay(e==='lin'?'<p><b>Linear: Kraut ab.</b></p><p>Volle Kraft ab Frame 1 – das hält kein Kraut aus.</p><p>Tipp: Schau dir an, wie die Vorgabe startet.</p>':e==='out'?'<p><b>Ease Out: Kraut ab.</b></p><p>Der Start ist ein Ruck, erst am Ende wird’s weich.</p><p>Tipp: Auch der Anfang muss weich sein.</p>':'<p><b>Ease In: Erde spritzt.</b></p><p>Sanft los, aber am Ende schießt die Möhre raus.</p><p>Tipp: Auch das Ende muss weich sein.</p>','err');
-      setTimeout(()=>resetC(el),1100)});return}
-  if(L===1){const el=els[5];resetC(el);const d=G.dur-MR[1].target,res=d<-1?'rip':'clean';
-    pull(el,'easy',G.dur,0,res,()=>{G.busy=false;if(Math.abs(d)<=1)return mDone();
-      mSay(d<-1?`<p><b>${G.dur} Frames: zu schnell.</b></p><p>Das Kraut reißt ab, bevor die Möhre nachgibt.</p><p>Tipp: Mehr Frames.</p>`:`<p><b>${G.dur} Frames: zu zäh.</b></p><p>Raus ist sie – aber die Vorgabe ist flotter.</p><p>Tipp: Weniger Frames.</p>`,'err');setTimeout(()=>resetC(el),1100)});return}
+  if(L===0){const k=G.set[G.ci],c=CROPS[k],[gh,yo]=pair(),e=G.choice,res=c.res[e]||'clean';G.tried=true;graph();
+    cropAnim(gh,c.target,DUR,'clean');cropAnim(yo,e,DUR,res,()=>{G.busy=false;
+      if(e===c.target){if(k!=='moehre')G.basket[k]=(G.basket[k]||0)+1;
+        if(G.ci<G.set.length-1)return mSay(`<p><b>${c.name}: perfekt geerntet.</b> ${c.why}</p><div class="acts"><button class="btn pri" type="button" data-cropnext>Weiter: ${CROPS[G.set[G.ci+1]].name} →</button></div>`);
+        return mSay(`<p><b>${c.name}: perfekt geerntet.</b> ${c.why}</p><p>Und Linear war nie richtig: In der Natur bewegt sich nichts gleichmäßig.</p><div class="acts"><button class="btn pri" type="button" data-cropdone>Beet abernten →</button></div>`)}
+      mSay(`<p><b>${c.name} · ${ENAME[e]}: ${c.bad[e]||'passt noch nicht.'}</b></p><p>${SPACE[e]}</p><p>Tipp: Vergleich die Zwiebelhaut – links die Vorgabe, rechts du.</p>`,'err')});return}
+  if(L===1){const [gh,yo]=pair(),d=G.dur-MR[1].target,res=d<-1?'rip':'clean';G.tried=true;graph();
+    cropAnim(gh,'easy',MR[1].target,'clean');cropAnim(yo,'easy',G.dur,res,()=>{G.busy=false;if(Math.abs(d)<=1)return mDone();
+      mSay(d<-1?`<p><b>${G.dur} Frames: zu schnell.</b></p><p>Das Kraut reißt ab, bevor die Möhre nachgibt. In der Zwiebelhaut siehst du es: weniger Frames, größere Abstände.</p><p>Tipp: Mehr Frames.</p>`:`<p><b>${G.dur} Frames: zu zäh.</b></p><p>Raus ist sie, aber deine Abstände sind viel dichter als links. Die Vorgabe ist flotter.</p><p>Tipp: Weniger Frames.</p>`,'err')});return}
   const ok=G.offs.every((o,j)=>o===j*MR[2].target);let n=0;
   els.forEach((el,j)=>{resetC(el);pull(el,'easy',DUR,G.offs[j]/FPS*1000,'clean',()=>{if(++n<11)return;G.busy=false;if(ok)return mDone();
     const wr=G.offs.map((o,j)=>o===j*MR[2].target?0:1).reduce((a,b)=>a+b,0);mSay(`<p><b>Raus sind sie – aber nicht als Welle.</b></p><p>${wr} von 11 Ebenen starten auf dem falschen Frame.</p><p>Tipp: Gestrichelte Vorgabe ansehen${G.free?' oder Zeitversatz nutzen':''}.</p>`,'err');setTimeout(()=>els.forEach(resetC),1200)})})}
+function nextCrop(){G.ci++;G.choice='lin';hud.querySelectorAll('.crv button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e==='lin'));hud.querySelector('#gmsg').innerHTML='';setupPair()}
 function mDone(){G.lvDone=true;const L=G.lv,els=mcs(L);
-  els.forEach((el,j)=>{if(el.dataset.st!=='out')pull(el,'easy',DUR,j*2/FPS*1000,'clean')});
-  setTimeout(()=>{if(!G||G.dead)return;setM(L+1);hud.querySelectorAll('#glv span')[L].className='done';
-    if(L===2)return mSay(`<p><b>Alle drei Beete geerntet.</b></p><p>Easing, Timing, Versatz – das sind die drei Dinge, die eine Animation weich machen.</p><p>Genau das macht Zeitversatz in After Effects: ausgewählte Ebenen in einem Rutsch zeitlich gegeneinander versetzen.</p><div class="acts"><a class="btn pri" href="#" title="Platzhalter: führt später zum Tab Skripte">Skript ansehen →</a><button class="btn" type="button" data-again>Nochmal von vorn</button><button class="btn" type="button" data-out>Zurück zum Garten</button></div>`);
-    mSay(`<p><b>Runde ${L+1} geschafft.</b> ${L===0?'Easy Ease – weich rein, weich raus. Das Kraut bleibt dran.':`${MR[1].target} Frames, genau wie die Vorgabe.`}</p><p>Das ganze Beet ist geerntet.</p><div class="acts"><button class="btn pri" type="button" data-next>Runde ${L+2} starten →</button></div>`)},reduced?0:1500)}
+  if(L<2)pair().forEach(el=>{setCrop(el,'moehre',null);el.classList.remove('ghost')});
+  els.forEach((el,j)=>{if(el.dataset.st!=='out')pull(el,'easy',DUR,j*2/FPS*1000,'clean')});G.basket.moehre=(G.basket.moehre||0)+els.length;
+  setTimeout(()=>{if(!G||G.dead)return;if(!G.practice)setM(L+1);hud.querySelectorAll('#glv span')[L].className='done';
+    if(L===2)return mFinale();
+    mSay(`<p><b>Runde ${L+1} geschafft.</b> ${L===0?'Drei Ernten, drei Bewegungen.':`${MR[1].target} Frames, genau wie die Vorgabe.`}</p><p>Das ganze Beet ist geerntet.</p><div class="acts"><button class="btn pri" type="button" data-next>Runde ${L+2} starten →</button></div>`)},reduced?0:1500)}
+function basketSVG(){const items=Object.entries(G.basket).filter(([,v])=>v>0);let o='',x=-34;
+  items.forEach(([k,v],i)=>{const c=CROPS[k];o+=`<g transform="translate(${x} ${c.up?-12:-2}) scale(.75)">${c.art.replace('class="kr"','')}</g>`;x+=26});
+  return`<svg class="basket" viewBox="-60 -46 120 70" aria-hidden="true">${o}<path d="M-52 -6H52L44 22H-44z" fill="#b9864f"/><path d="M-52 -6H52" stroke="#8a5e33" stroke-width="4"/>${[-36,-18,0,18,36].map(x=>`<path d="M${x} -4L${x*.86} 20" stroke="#8a5e33" stroke-width="2"/>`).join('')}<path d="M-40 -6Q0 -60 40 -6" stroke="#8a5e33" stroke-width="3.5" fill="none"/></svg>`}
+function mFinale(){const list=Object.entries(G.basket).filter(([,v])=>v>0).map(([k,v])=>`${v} ${v===1?CROPS[k].name:CROPS[k].pl}`).join(', ');
+  const tm=tomorrowSet().filter(k=>k!=='moehre').map(k=>CROPS[k].pl).join(' und ');
+  mSay(`<p><b>Ernte abgeschlossen.</b></p>${basketSVG()}<p>Im Korb: ${list}.</p><p>Easing, Timing, Versatz – die drei Dinge, die eine Animation weich machen. Genau das macht Zeitversatz in After Effects: ausgewählte Ebenen in einem Rutsch zeitlich gegeneinander versetzen.</p>
+    <p><b>Komm morgen wieder</b> – dann ist das Beet nachgewachsen${tm?`, und neben den Möhren reifen ${tm}`:''}.${G.practice?' (Das hier war eine Übungsrunde, heute ist schon geerntet.)':ok()?'':' Damit dein Garten sich das merkt, braucht er dein Okay in der Gartenordnung.'}</p>
+    <div class="acts"><a class="btn pri" href="#" title="Platzhalter: führt später zum Tab Skripte">Skript ansehen →</a><button class="btn" type="button" data-out>Zurück zum Garten</button></div>`)}
 
 /* --- Pflanztisch & Baumschule (iso) --- */
 const LES=[['import','Ab ins Projekt'],['rundgang','Erster Rundgang'],['drehen','Dreh dich!'],['wachsen','Groß rauskommen'],['koppeln','Verknüpfen statt kopieren'],['position','Von links nach rechts'],['deckkraft','Sanft einblenden'],['kopieren','Alle Sprachen verknüpfen'],['sprachen','Eine Komp pro Sprache'],['render','Raus damit']];
@@ -711,8 +816,8 @@ const getW=()=>Math.max(0,Math.min(4,Math.max(memW,ok()?rd(KEY):0)));
 const setW=v=>{memW=Math.max(memW,v);if(ok())wr(KEY,v);ovMeadow()};
 const saveNote=(isW,w)=>ok()?`<p class="note">${w?'Den Fortschritt merkt sich nur dein Browser, ohne Cookies.':'Dein Browser merkt sich, wie weit du kommst – nur auf deinem Gerät.'} ${w?`<button type="button" class="lnk" data-reset>${isW?'Wiese':'Ernte'} zurücksetzen</button>`:''}</p>`:`<p class="note">Dein Fortschritt gilt nur für diesen Besuch. <button type="button" class="lnk" data-flyer>Gartenordnung ansehen</button></p>`;
 const fw=document.getElementById('fw');let flyerSeen=false;
-function openFlyer(){hov(null);(mob()?document.body:stage).appendChild(fw);fw.hidden=false;void fw.offsetWidth;fw.classList.add('on');setTimeout(()=>fw.querySelector('[data-consent]')?.focus({preventScroll:true}),reduced?0:450)}
-function closeFlyer(ans){if(ans==='ja'){try{localStorage.setItem(CKEY,'ja')}catch(e){}if(memW)wr(KEY,memW);if(memM)wr(MKEY,memM)}
+function openFlyer(){hov(null);if(mob())document.body.prepend(fw);else stage.appendChild(fw);fw.hidden=false;void fw.offsetWidth;fw.classList.add('on');setTimeout(()=>fw.querySelector('[data-consent]')?.focus({preventScroll:true}),reduced?0:450)}
+function closeFlyer(ans){if(ans==='ja'){try{localStorage.setItem(CKEY,'ja')}catch(e){}if(memW)wr(KEY,memW);if(memM)setM(memM)}
   else if(ans==='nein'){try{[CKEY,KEY,MKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}}
   flyerSeen=true;fw.classList.remove('on');setTimeout(()=>{fw.hidden=true},reduced?0:300);ovMeadow();ovBeds();if(G&&!G.playing)intro()}
 function ovMeadow(){const v=getW()/4,w=document.getElementById('ov-wiese'),fl=document.getElementById('ov-fladen');
@@ -728,6 +833,7 @@ function buildIso(id){
   iso.style.background=`radial-gradient(ellipse at 35% 30%,${S.bg[1]},${S.bg[0]} 85%)`;
   iso.classList.remove('playing');
   G={id,items:S.items,trees:S.trees||[],cnt:S.cnt||{},deco:[],lv:0,done:0,hand:0,spawned:0,free:false,lvDone:false,clicks:0,scripted:0,totalHand:0,target:'mohn',focus:false,playing:false,cows:[]};
+  if(id==='moehren')G.harvested=getM()>=3;
   if(id==='wald')startCows();
 }
 function mountHud(){(mob()?mhud:stage).appendChild(hud);hud.classList.toggle('show',!!G)}
@@ -735,10 +841,12 @@ function intro(){
   const a=AREAS.find(q=>q.id===G.id),id=G.id,isW=id==='wald',w=isW?getW():id==='moehren'?getM():0;
   let body='',acts='',note='';
   if(isW)body=`<p>Regel: Erst 5 von Hand wegklicken. Jeder Fladen, den Berta und Otto nachlegen, macht's eins mehr. Dann darf das Skript ran. Vier Runden – mit jeder wird aus dem Acker mehr Wildblumenwiese${w?`, und du hast schon ${w} von 4 geschafft`:''}.</p>`;
-  if(id==='moehren')body=`<p>Drei Beete, drei Runden: Easing, Timing, Versatz. Du matchst jeweils die Vorgabe – in der letzten Runde hilft dir Zeitversatz.${w?` Du hast schon ${w} von 3 Beeten geerntet.`:''}</p>`;
+  if(id==='moehren'){const ts=todaySet().filter(k=>k!=='moehre').map(k=>CROPS[k].pl).join(' und ');
+    body=G.harvested?`<p><b>Heute ist schon geerntet.</b> Komm morgen wieder – dann ist das Beet nachgewachsen. Üben kannst du trotzdem.</p>`:`<p>Drei Beete, drei Runden: Easing, Timing, Versatz. Heute reifen neben den Möhren ${ts}. Links zeigt die Vorgabe, wie es geht, rechts probierst du – so oft du willst.${w?` Du hast heute schon ${w} von 3 Beeten geerntet.`:''}</p>`;
+    if(G.harvested&&!G.playing)iso.querySelectorAll('.mc .mv,.mc .st').forEach(e=>e.style.opacity=0)}
   if(id==='tisch')body=introTisch(a);
   if(id==='schule')body=introSchule(a);
-  acts=id==='schule'?`<a class="btn pri" href="grundkurs.html" target="_blank" rel="noopener">Zum Grundkurs →</a><button class="btn" type="button" data-out>Zurück</button>`:`<button class="btn pri" type="button" data-start>Spiel starten</button><button class="btn" type="button" data-out>Zurück</button>`;
+  acts=id==='moehren'&&G.harvested?`<button class="btn pri" type="button" data-start>Trotzdem üben</button><button class="btn" type="button" data-out>Zurück</button>`:id==='schule'?`<a class="btn pri" href="grundkurs.html" target="_blank" rel="noopener">Zum Grundkurs →</a><button class="btn" type="button" data-out>Zurück</button>`:`<button class="btn pri" type="button" data-start>Spiel starten</button><button class="btn" type="button" data-out>Zurück</button>`;
   note=id==='schule'?'<p class="note">Der Grundkurs ist passwortgeschützt und nur für meine Kolleg:innen. Öffnet er sich in diesem Browser, wachsen die Bäume mit.</p>':(isW||id==='moehren')?saveNote(isW,w):'';
   hud.innerHTML=`<span class="k">Marcels Garten</span><h2>${a.name}.</h2><div class="meta2 k"><span>Spiel <b>${a.tool}</b></span><span>Status <b>${a.status}</b></span></div><p>${a.text}</p>${body}${scr(a)}<div class="acts">${acts}</div>${note}`;
 }
@@ -829,10 +937,10 @@ function finale(){const fl=['mohn','korn','kamille','sonne'];
   say(`<p><b>Aus dem Acker ist eine Wildblumenwiese geworden.</b></p><p>4 Runden · ${G.totalHand} von Hand · ${G.scripted} per Skript · ${G.clicks} Klicks.</p><p>Genau das macht das Skript in Photoshop: Text in allen Smartobjekten finden und in einem Rutsch ersetzen.</p><div class="acts"><a class="btn pri" href="#" title="Platzhalter: führt später zum Tab Skripte">Skript ansehen →</a><button class="btn" type="button" data-again>Nochmal von vorn</button><button class="btn" type="button" data-out>Zurück zum Garten</button></div>`)}
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function enter(id){const a=AREAS.find(q=>q.id===id);if(!a)return;if(cur)leave(true);cur=id;hov(null);stage.classList.add('zoomed');stage.setAttribute('aria-label',a.name);
+function enter(id){const a=AREAS.find(q=>q.id===id);if(!a)return;toggleLegend(false);if(cur)leave(true);cur=id;hov(null);stage.classList.add('zoomed');stage.setAttribute('aria-label',a.name);
   const v=fit(a.box,false);
   if(a.iso){stage.classList.add('iso-pre');buildIso(id);intro();mountHud();go(v,900);clearTimeout(isoT);isoT=setTimeout(()=>{if(cur===id){stage.classList.add('iso-on');hud.querySelector('[data-start],[data-out]')?.focus({preventScroll:true})}},reduced?0:700)}
-  else{stage.classList.remove('iso-pre');const html=`<span class="k">Marcels Garten</span><h2>${a.name}.</h2><div class="meta2 k"><span>Spiel <b>${a.tool}</b></span><span>Status <b>${a.status}</b></span></div><p>${a.text}</p>${scr(a)}<div class="acts"><span class="btn pri" aria-disabled="true" title="Dieses Spiel ist noch in Planung">Kommt bald</span><button class="btn" type="button" data-out>Zurück</button></div>`;
+  else{stage.classList.remove('iso-pre');const html=`<span class="k">Marcels Garten</span><h2>${a.name}.</h2><div class="meta2 k"><span>Spiel <b>${a.tool}</b></span><span>Status <b>${a.status}</b></span></div><p>${a.text}</p>${scr(a)}<div class="acts">${a.href&&a.id==='spa'?`<a class="btn pri" href="${a.href}" target="_blank" rel="noopener">Zur Skincare-Seite →</a>`:`<span class="btn pri" aria-disabled="true" title="Dieses Spiel ist noch in Planung">Kommt bald</span>`}<button class="btn" type="button" data-out>Zurück</button></div>`;
     card.innerHTML=html;mcard.innerHTML=`<div style="padding:18px 0 4px">${html}</div>`;
     if(!mob())v[0]-=Math.min(180,v[2]*(card.offsetWidth+24)/stage.clientWidth/2);go(v)}
   if(mob())stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})}
@@ -842,7 +950,7 @@ function leave(quick){if(!cur)return;const id=cur;cur=null;clearTimeout(isoT);
   if(quick===true)return;
   setTimeout(()=>{if(!cur){go(over());iso.innerHTML=''}},wasIso&&!reduced?450:0);
   pins.querySelector(`[data-id="${id}"]`)?.focus({preventScroll:true})}
-AREAS.forEach(a=>a.iso=!['sprache','teich'].includes(a.id));AREAS[0].status='Spielbar';
+AREAS.forEach(a=>a.iso=!['sprache','teich','spa'].includes(a.id));AREAS[0].status='Spielbar';
 sc.addEventListener('mousemove',e=>{if(cur)return;const h=e.target.closest('.hit');hov(h?h.dataset.id:null)});
 sc.addEventListener('mouseleave',()=>hov(null));
 sc.addEventListener('click',e=>{if(MINI){const h=e.target.closest('.hit');if(h)goOut(h.dataset.id);return}if(e.target.closest('.hit-gate'))return openFlyer();const h=e.target.closest('.hit');if(!cur&&h)enter(h.dataset.id)});
@@ -854,14 +962,24 @@ iso.addEventListener('click',e=>{const g=e.target.closest('.pile');if(g)pick(+g.
 iso.addEventListener('keydown',e=>{const g=e.target.closest('.pile');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i)}});
 document.getElementById('ol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});enter(b.dataset.id)});
 document.getElementById('back').addEventListener('click',()=>leave());
-document.addEventListener('click',e=>{if(e.target.closest('[data-out]'))leave();else if(e.target.closest('[data-start]'))({wald:startGame,moehren:startMoehren,tisch:openTisch})[G.id]?.();else if(e.target.closest('[data-tclose]'))closeTisch();else if(e.target.closest('[data-again]')){const id=G.id;buildIso(id);id==='wald'?startGame():startMoehren()}else if(e.target.closest('[data-next]')){if(G&&G.lvDone)G.id==='wald'?setLevel(G.lv+1):mLevel(G.lv+1)}else if(e.target.closest('[data-reset]')){const m_=G&&G.id==='moehren';try{localStorage.removeItem(m_?MKEY:KEY)}catch(_){}if(m_)memM=0;else memW=0;ovMeadow();ovBeds();if(G)intro()}else if(e.target.closest('[data-flyer]'))openFlyer();else if(e.target.closest('[data-consent]'))closeFlyer(e.target.closest('[data-consent]').dataset.consent);else if(e.target.closest('[data-ghost]')){if(G)ghost()}else if(e.target.closest('[data-pull]')){if(G)mPull()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!fw.hidden)closeFlyer('spaeter');else if(!cur&&document.body.classList.contains('full'))toggleFull(false);else leave()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-out]'))leave();else if(e.target.closest('[data-start]'))({wald:startGame,moehren:startMoehren,tisch:openTisch})[G.id]?.();else if(e.target.closest('[data-tclose]'))closeTisch();else if(e.target.closest('[data-again]')){const id=G.id;buildIso(id);id==='wald'?startGame():startMoehren()}else if(e.target.closest('[data-next]')){if(G&&G.lvDone)G.id==='wald'?setLevel(G.lv+1):mLevel(G.lv+1)}else if(e.target.closest('[data-reset]')){const m_=G&&G.id==='moehren';try{localStorage.removeItem(m_?MKEY:KEY)}catch(_){}if(m_)memM=0;else memW=0;ovMeadow();ovBeds();if(G)intro()}else if(e.target.closest('[data-flyer]'))openFlyer();else if(e.target.closest('[data-consent]'))closeFlyer(e.target.closest('[data-consent]').dataset.consent);else if(e.target.closest('[data-ghost]')){if(G)ghost()}else if(e.target.closest('[data-cropnext]')){if(G&&!G.busy)nextCrop()}else if(e.target.closest('[data-cropdone]')){if(G&&!G.busy){hud.querySelector('#gmsg').innerHTML='';mDone()}}else if(e.target.closest('[data-pull]')){if(G)mPull()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lg.classList.contains('on'))return toggleLegend(false);if(!fw.hidden)closeFlyer('spaeter');else if(!cur&&document.body.classList.contains('full'))toggleFull(false);else leave()});
 ovMeadow();ovBeds();ovTrees();
 if(!ok()&&!MINI)setTimeout(()=>{if(!flyerSeen)openFlyer()},reduced?0:600);
 document.getElementById('fs').addEventListener('click',()=>toggleFull());
+const lg=document.createElement('aside');lg.className='legend';lg.id='legend';lg.setAttribute('aria-label','Legende');
+lg.innerHTML='<div class="lgh"><span class="k"><b>Legende</b></span><button class="btn" type="button" id="lgx">Schließen ×</button></div>';
+document.querySelectorAll('section.why,section.list').forEach(s=>lg.appendChild(s));stage.appendChild(lg);
+const lgb=document.getElementById('lgb');
+function toggleLegend(on){on=on??!lg.classList.contains('on');lg.classList.toggle('on',on);lgb.setAttribute('aria-expanded',on);lgb.textContent=on?'Legende ausblenden':'Legende';if(on)hov(null)}
+lgb.addEventListener('click',()=>toggleLegend());document.getElementById('lgx').addEventListener('click',()=>toggleLegend(false));
+let availH=0;
+function sizeStage(){if(MINI)return;document.body.classList.add('fit');const W=stage.clientWidth;let H=availH||innerHeight;if(mob())H=Math.min(H,Math.round(W*1.15));stage.style.height=Math.max(320,H)+'px'}
+addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.gartenH){availH=e.data.gartenH;sizeStage()}});
+addEventListener('resize',sizeStage);sizeStage();
 {const h0=location.hash.slice(1);if(!MINI&&h0==='vollbild')setTimeout(()=>toggleFull(true),100);if(!MINI&&AREAS.some(a=>a.id===h0))setTimeout(()=>enter(h0),reduced?0:500)}
 if(MINI&&!reduced){const t0=performance.now();const dr=t=>{drift=Math.sin((t-t0)/9000)*60;if(!cur)setVB(over());requestAnimationFrame(dr)};requestAnimationFrame(dr)}
-if(parent!==window){let lh=0;const post=()=>{const hh=Math.ceil(document.body.getBoundingClientRect().height);if(hh!==lh){lh=hh;parent.postMessage({spielHeight:hh},'*')}};new ResizeObserver(post).observe(document.body);post()}
+if(parent!==window){let lh=0;const post=()=>{const hh=Math.ceil(document.body.getBoundingClientRect().height);if(hh!==lh){lh=hh;parent.postMessage({spielHeight:hh},'*')}};new ResizeObserver(post).observe(document.body);post();if(!MINI)parent.postMessage({gartenReady:1},'*')}
 const ro=new ResizeObserver(()=>{setVB(cur?fit(AREAS.find(q=>q.id===cur).box,false):over());if(G)mountHud()});ro.observe(stage);
 
 }
