@@ -598,7 +598,8 @@ function mDone(){G.lvDone=true;const L=G.lv,els=mcs(L);
 
 /* --- Pflanztisch & Baumschule (iso) --- */
 const LES=[['import','Ab ins Projekt'],['rundgang','Erster Rundgang'],['drehen','Dreh dich!'],['wachsen','Groß rauskommen'],['koppeln','Verknüpfen statt kopieren'],['position','Von links nach rechts'],['deckkraft','Sanft einblenden'],['kopieren','Alle Sprachen verknüpfen'],['sprachen','Eine Komp pro Sprache'],['render','Raus damit']];
-function kursData(){try{const d=JSON.parse(localStorage.getItem('ae-grundkurs')||'null');return d&&d.done&&typeof d.done==='object'?d.done:{}}catch(e){return{}}}
+/* Admin-Modus aus dem Grundkurs (Passwort in der Hilfe-Suche): alle Bäume ausgewachsen */
+function kursData(){try{const d=JSON.parse(localStorage.getItem('ae-grundkurs')||'null');if(d&&d.admin)return Object.fromEntries(LES.map(l=>[l[0],100]));return d&&d.done&&typeof d.done==='object'?d.done:{}}catch(e){return{}}}
 function lessonXP(){const d=kursData(),known=new Set(LES.map(l=>l[0])),extra=Object.keys(d).filter(k=>!known.has(k));
   return LES.map(l=>Math.max(0,Math.min(100,+d[l[0]]||0)))}
 function ovTrees(){const xp=lessonXP();xp.forEach((v,k)=>{const g=document.getElementById('ovt-'+k);if(g)g.style.transform=`translate(${OVT[k][0]}px,${OVT[k][1]}px) scale(${(.26+.74*v/100).toFixed(2)})`});
