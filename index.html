@@ -783,9 +783,9 @@ function viewStart(){
     <section class="wrap sec" aria-labelledby="s-spiel">
       <div class="shrow"><span class="label" id="s-spiel">Spielplatz</span><a class="label more" href="#spielplatz">Jetzt spielen <i>${blob("pfeil","b-arrow")}</i></a></div>
       <div class="g12 secbody">
-        <div class="tl"><p class="intro">Ein Banner, drei Schritte, kein Zeitlimit. Mit Punkten und Rängen.</p></div>
-        <div class="spteaser"><p class="qbig">Animier ein Banner, räum es mit meinen Skripten auf und bring es als GIF unter 300 KB.</p>
-          <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#spielplatz">Spielplatz öffnen</a><a class="btn" href="#tools">Die Tools dahinter</a></p></div>
+        <div class="tl"><p class="intro">Challenge mit Punkten und Rängen oder freier Sandkasten. Kein Zeitlimit.</p></div>
+        <div class="spteaser"><p class="qbig">Abstand, Kurve, Bewegung: Animier ein Banner so, wie ich es jeden Tag mache.</p>
+          <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#spielplatz">Spielplatz öffnen</a></p></div>
       </div>
     </section>
 
@@ -1137,7 +1137,6 @@ function viewTools(){
       <h2 class="ptitle" id="h-main" tabindex="-1">${esc(TOOLS_NAME)} ${blob("tropfen","b-title drag")}</h2>
       <p class="lead">Werkzeuge, die ich zusammen mit einer KI gebaut habe, Schritt für Schritt aus echten Aufgaben heraus. Keine großen Software-Projekte, sondern Abkürzungen für den Alltag.</p>
     </section>
-    <section class="wrap"><p class="note" style="margin-bottom:16px">Lust, die Tools in Aktion zu sehen? Im <a href="#spielplatz">Spielplatz</a> kommen sie alle in einem kleinen Spiel zusammen.</p></section>
     <section class="wrap">${viewDlGate()}</section>
     <section class="wrap">${parts.join("")}</section>`;
 }
@@ -1146,9 +1145,9 @@ function viewTools(){
 function viewSpielplatz(){
   return `<section class="wrap g12 phead">
       <h2 class="ptitle" id="h-main" tabindex="-1">Spielplatz ${blob("kamm","b-title drag")}</h2>
-      <p class="lead">Ein Banner, drei Schritte, so wie bei mir im Alltag: animieren, mit einem meiner Skripte nachbearbeiten, als GIF exportieren. Kein Zeitlimit, nur Punkte.</p>
+      <p class="lead">Ein Banner, vier Ebenen, dein Timing. Triff in der Challenge den Rhythmus einer Vorlage oder bau im Sandkasten deine eigene Animation. Kein Zeitlimit.</p>
     </section>
-    <section class="wrap spiel"><iframe id="spielFrame" src="tools/spielplatz.html" title="Spielplatz: Banner animieren, bearbeiten und exportieren"></iframe></section>`;
+    <section class="wrap spiel"><iframe id="spielFrame" src="tools/spielplatz.html" title="Spielplatz: Banner-Animationen als Challenge oder im Sandkasten"></iframe></section>`;
 }
 addEventListener("message", e => {
   if (e.origin !== location.origin && location.protocol !== "file:") return;
