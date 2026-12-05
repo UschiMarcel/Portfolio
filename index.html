@@ -230,6 +230,10 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 .embed{grid-column:1/-1;margin-top:20px}
 .embed iframe{display:block;width:100%;height:min(80vh,820px);border:var(--rule);background:var(--field)}
 .embed.hoch iframe{height:min(86vh,900px);min-height:560px}
+.spiel{padding-bottom:72px}
+.spteaser{grid-column:4/13;display:flex;flex-direction:column;gap:18px}
+@media (max-width:760px){ .spteaser{grid-column:1/-1} }
+.spiel iframe{display:block;width:100%;height:760px;border:0;background:var(--paper)}
 .demo{grid-column:1/-1;margin:20px 0 0;display:flex;flex-direction:column;gap:8px}
 .dframe{border:var(--rule);background:#4C5160}
 .dframe iframe{display:block;width:100%;border:0}
@@ -642,7 +646,7 @@ const Goo = (() => {
 
 /* ---------- Navigation ---------- */
 const ROUTES = [
-  ["arbeiten","Arbeiten"],["kunden","Agentur Kunden"],["tools",TOOLS_NAME],["ueber-mich","Über mich"],["kontakt","Kontakt"]
+  ["arbeiten","Arbeiten"],["kunden","Agentur Kunden"],["tools",TOOLS_NAME],["spielplatz","Spielplatz"],["ueber-mich","Über mich"],["kontakt","Kontakt"]
 ];
 /* Kundennamen dürfen öffentlich im Menü stehen; die Projekte selbst bleiben verschlüsselt */
 const KUNDEN_MENU = [
@@ -773,6 +777,15 @@ function viewStart(){
       <div class="g12 secbody">
         <div class="tl"><p class="intro">Mit KI gebaut, im Alltag benutzt. Abkürzungen für Routinearbeit.</p></div>
         <ul class="tsum" role="list">${tools.map((t,i)=>`<li${t.farbe?` style="--tc:${t.farbe}"`:""}><a href="#tools"><span class="label">${pad(i+1)}/</span>${toolIcon(t.icon,"ticon sm",t.farbe)}<b>${esc(t.titel)}</b><span class="ib${t.farbe?" tc":""}">${esc(t.tags.map(x=>x[0]).join(" · "))}</span></a></li>`).join("")}</ul>
+      </div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="s-spiel">
+      <div class="shrow"><span class="label" id="s-spiel">Spielplatz</span><a class="label more" href="#spielplatz">Jetzt spielen <i>${blob("pfeil","b-arrow")}</i></a></div>
+      <div class="g12 secbody">
+        <div class="tl"><p class="intro">Ein Banner, drei Schritte, kein Zeitlimit. Mit Punkten und Rängen.</p></div>
+        <div class="spteaser"><p class="qbig">Animier ein Banner, räum es mit meinen Skripten auf und bring es als GIF unter 300 KB.</p>
+          <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#spielplatz">Spielplatz öffnen</a><a class="btn" href="#tools">Die Tools dahinter</a></p></div>
       </div>
     </section>
 
@@ -1124,9 +1137,25 @@ function viewTools(){
       <h2 class="ptitle" id="h-main" tabindex="-1">${esc(TOOLS_NAME)} ${blob("tropfen","b-title drag")}</h2>
       <p class="lead">Werkzeuge, die ich zusammen mit einer KI gebaut habe, Schritt für Schritt aus echten Aufgaben heraus. Keine großen Software-Projekte, sondern Abkürzungen für den Alltag.</p>
     </section>
+    <section class="wrap"><p class="note" style="margin-bottom:16px">Lust, die Tools in Aktion zu sehen? Im <a href="#spielplatz">Spielplatz</a> kommen sie alle in einem kleinen Spiel zusammen.</p></section>
     <section class="wrap">${viewDlGate()}</section>
     <section class="wrap">${parts.join("")}</section>`;
 }
+
+/* ---------- Spielplatz ---------- */
+function viewSpielplatz(){
+  return `<section class="wrap g12 phead">
+      <h2 class="ptitle" id="h-main" tabindex="-1">Spielplatz ${blob("kamm","b-title drag")}</h2>
+      <p class="lead">Ein Banner, drei Schritte, so wie bei mir im Alltag: animieren, mit einem meiner Skripte nachbearbeiten, als GIF exportieren. Kein Zeitlimit, nur Punkte.</p>
+    </section>
+    <section class="wrap spiel"><iframe id="spielFrame" src="tools/spielplatz.html" title="Spielplatz: Banner animieren, bearbeiten und exportieren"></iframe></section>`;
+}
+addEventListener("message", e => {
+  if (e.origin !== location.origin && location.protocol !== "file:") return;
+  const f = $("spielFrame"); if (!f || !e.data || f.contentWindow !== e.source) return;
+  if (e.data.spielHeight) f.style.height = e.data.spielHeight + "px";
+  if (e.data.spielTop){ const r = f.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight*.5) scrollTo({top: scrollY + r.top - 80, behavior: reduceMotion.matches ? "auto" : "smooth"}); }
+});
 
 /* ---------- Über mich ---------- */
 function viewUeber(){
@@ -1227,13 +1256,14 @@ async function route(){
     case "arbeiten": html = slug ? viewDetail("arbeiten",slug) : viewArbeiten(); break;
     case "kunden":   html = !KUNDEN ? viewKunden() : (slug ? viewDetail("kunden",slug) : viewKunden()); break;
     case "tools":    html = viewTools(); break;
+    case "spielplatz": html = viewSpielplatz(); break;
     case "ueber-mich": html = viewUeber(); break;
     case "kontakt":  html = viewKontakt(); break;
     default: html = viewNotFound(); sec = "";
   }
   renderNav(sec, slug);
   const v = $("view"); v.innerHTML = html;
-  document.title = `${({start:"Grafikdesign aus Köln",arbeiten:"Arbeiten",kunden:"Agentur Kunden",tools:TOOLS_NAME,"ueber-mich":"Über mich",kontakt:"Kontakt"})[sec]||"Portfolio"} – Marcel Rittau`;
+  document.title = `${({start:"Grafikdesign aus Köln",arbeiten:"Arbeiten",kunden:"Agentur Kunden",tools:TOOLS_NAME,spielplatz:"Spielplatz","ueber-mich":"Über mich",kontakt:"Kontakt"})[sec]||"Portfolio"} – Marcel Rittau`;
   wireEnc();
   wireKTiles();
   wire();

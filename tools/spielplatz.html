@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spielplatz – Marcel Rittau</title>
+<style>
+:root{
+  --paper:#F3EEE3; --paper-2:#E9E2D2; --paper-3:#DED5C1; --field:#FBF8F1;
+  --ink:#151412; --ink-2:#4A463E; --ink-3:#6E685C;
+  --lime:#CDF443; --lav:#BCA9F7; --pink:#FFA6D0; --orange:#FF6B1A;
+  --err:#8A1500; --err-bg:#FFD9E9; --ok:#1F5A00;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --rule:1px solid var(--ink);
+  --tc:var(--lime);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+p{margin:0} h2,h3{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--lime)}
+.label{font:500 11px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.label b{font-weight:500;color:var(--ink)}
+.btn{appearance:none;border:var(--rule);background:transparent;border-radius:99px;padding:9px 16px;font:600 13.5px/1.1 var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover:not(:disabled){background:#2c2a26}
+.btn.lime{background:var(--lime)} .btn.lime:hover:not(:disabled){background:#BCE52E;color:var(--ink)}
+.btn.small{padding:5px 11px;font-size:12.5px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- Spielfeld ---------- */
+.game{border:var(--rule);background:var(--paper)}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:var(--rule)}
+.hud > div{padding:12px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.hud > div + div{border-left:1px solid var(--paper-3)}
+.hud .v{font:600 22px/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .v.pop{animation:pop .5s}
+@keyframes pop{30%{transform:scale(1.12);color:var(--ok)}}
+.bar{height:4px;background:var(--paper-3);margin-top:5px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.steps{display:flex;gap:4px;padding:10px 16px;border-bottom:1px solid var(--paper-3);flex-wrap:wrap;align-items:center}
+.steps span{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:6px 10px;border-radius:99px;border:1px solid var(--paper-3);color:var(--ink-3);display:inline-flex;gap:7px;align-items:center}
+.steps span i{width:8px;height:8px;border-radius:50%;background:var(--sc,var(--paper-3))}
+.steps span.on{border-color:var(--ink);color:var(--ink);background:var(--field)}
+.steps span.done{color:var(--ink-2)}
+.steps span.done::after{content:"✓";font-family:var(--sans);font-size:11px}
+.steps .sp{flex:1}
+.stage{padding:22px 16px 24px}
+.shead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.shead h3{font:600 clamp(22px,2.4vw,30px)/1.05 var(--sans);letter-spacing:-.03em}
+.shead p{color:var(--ink-2);font-size:14.5px;margin-top:6px;max-width:62ch}
+.tool{display:inline-flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);text-decoration:none;border:var(--rule);border-radius:99px;padding:6px 11px 6px 7px;background:var(--field)}
+.tool i{width:14px;height:14px;border-radius:50%;background:var(--tc)}
+.tool:hover{background:var(--ink);color:var(--paper)}
+
+/* Banner-Vorschau */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cv{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cv canvas{display:block;width:100%;height:auto;background:var(--paper-2)}
+.cv .label{display:flex;justify-content:space-between;gap:8px}
+
+/* Bedienfelder */
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px;margin-top:20px;padding-top:18px;border-top:1px solid var(--paper-3)}
+.fld{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fld .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.fld .top b{font:600 14px/1.2 var(--sans)}
+.fld .top output{font:500 13px/1 var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:var(--rule);border-radius:99px;overflow:hidden;align-self:flex-start;max-width:100%}
+.seg button{appearance:none;border:0;border-left:var(--rule);background:transparent;padding:8px 13px;font:600 12.5px/1.1 var(--sans);cursor:pointer;white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--lime)}
+.seg button:hover:not([aria-pressed=true]){background:var(--paper-2)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.lock{opacity:.5}
+.lock .top b::after{content:" · ab Auftrag " attr(data-ab);font:500 11px/1 var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+
+/* Zeitleiste */
+.tl{margin-top:16px;border:1px solid var(--paper-3);background:var(--field);font:500 11px/1 var(--mono)}
+.tl .r{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;height:26px}
+.tl .r + .r{border-top:1px solid var(--paper-3)}
+.tl .n{padding:0 10px;display:flex;gap:7px;align-items:center;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);white-space:nowrap;overflow:hidden}
+.tl .n i{width:9px;height:9px;flex:none}
+.tl .t{position:relative;height:100%;border-left:1px solid var(--paper-3)}
+.tl .seg-b{position:absolute;top:8px;bottom:8px;background:var(--paper-3);border-radius:2px}
+.tl .kf{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--ink);transform:rotate(45deg)}
+.tl .kf.ghost{background:transparent;border:1.5px solid var(--orange)}
+.tl .ph{position:absolute;top:0;bottom:0;width:1.5px;background:#2F7BEA;pointer-events:none}
+.tl .ruler .t{color:var(--ink-3)}
+.tl .ruler .t span{position:absolute;top:8px;transform:translateX(-50%)}
+
+/* Rätsel-Karten */
+.qhead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;background:var(--field);border:1px solid var(--paper-3);margin-bottom:14px;font:500 13px/1.3 var(--mono)}
+.qhead .k{color:var(--ink-3);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.qhead code{font:600 14px/1 var(--mono);background:var(--paper);border:var(--rule);padding:5px 8px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.item{appearance:none;border:1px solid var(--paper-3);background:var(--field);text-align:left;padding:12px 12px;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:52px;transition:border-color .12s,background .12s;position:relative}
+.item:hover{border-color:var(--ink)}
+.item[aria-pressed=true]{border-color:var(--ink);background:var(--lime)}
+.item .ic{width:26px;height:26px;flex:none;border:var(--rule);display:grid;place-items:center;font:700 11px/1 var(--mono);background:var(--paper)}
+.item .ic.so{border-radius:4px}
+.item .ic.so::after{content:"";width:8px;height:8px;border:1.5px solid var(--ink);border-radius:2px;box-shadow:3px 3px 0 -1.5px var(--paper),3px 3px 0 0 var(--ink)}
+.item .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.item .tx b{font:600 15px/1.2 var(--sans);overflow-wrap:anywhere}
+.item .tx span{font:500 10.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.item .res{position:absolute;right:8px;top:8px;font:700 11px/1 var(--mono)}
+.item.ok{outline:2px solid var(--ok);outline-offset:-2px}
+.item.bad{outline:2px solid var(--err);outline-offset:-2px;background:var(--err-bg)}
+.item.ok .res{color:var(--ok)} .item.bad .res{color:var(--err)}
+.items.boards{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.item.board{flex-direction:column;align-items:stretch;padding:8px}
+.item.board canvas{width:100%;height:auto;display:block}
+.item.board .tx{flex-direction:row;justify-content:space-between}
+.names{display:grid;gap:6px;margin-bottom:16px}
+.names .nr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;font:500 14px/1.2 var(--mono);padding:10px 12px;background:var(--field);border:1px solid var(--paper-3)}
+.names .nr span{overflow-wrap:anywhere}
+.names .nr i{font-style:normal;color:var(--ink-3)}
+.names .nr span:last-child{font-weight:700}
+.rules{display:flex;flex-wrap:wrap;gap:8px}
+.rules .btn.bad{border-color:var(--err);color:var(--err);background:var(--err-bg);opacity:1}
+.rules .btn.good,.rules .btn.good:hover{background:var(--lime)!important;color:var(--ink)!important;opacity:1}
+
+/* Export-Messung */
+.meter{margin-top:6px}
+.meter .bg{height:12px;background:var(--paper-2);position:relative;border:1px solid var(--paper-3)}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .15s}
+.meter.over .fill{background:var(--err)}
+.meter .lim{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--orange)}
+.meter .nums{display:flex;justify-content:space-between;margin-top:6px}
+.qual{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.qual > div{display:flex;flex-direction:column;gap:3px}
+.qual b{font:600 18px/1.1 var(--sans);font-variant-numeric:tabular-nums}
+
+/* Ergebnis */
+.result{margin-top:20px;padding:16px 18px;border:var(--rule);background:var(--field);display:flex;gap:16px 24px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.result .pts{font:600 clamp(30px,4vw,44px)/1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.result .why{font-size:14px;color:var(--ink-2);max-width:52ch}
+.result .why b{color:var(--ink)}
+.result .verdict{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:5px 8px;border-radius:99px;border:var(--rule);background:var(--lime);display:inline-block;margin-bottom:8px}
+.result .verdict.meh{background:var(--paper-2)}
+.result .verdict.no{background:var(--err-bg);border-color:var(--err);color:var(--err)}
+
+/* Start / Zusammenfassung */
+.intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+.intro h3{font:500 clamp(28px,3.4vw,46px)/1.02 var(--sans);letter-spacing:-.035em}
+.intro p{color:var(--ink-2);margin-top:12px;max-width:48ch}
+.intro ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.intro li{display:flex;gap:10px;align-items:center;font-size:14px}
+.intro li i{width:12px;height:12px;border-radius:50%;flex:none}
+.intro .row{margin-top:20px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.sum > div{border:1px solid var(--paper-3);background:var(--field);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.sum b{font:600 24px/1.1 var(--sans);font-variant-numeric:tabular-nums}
+.rankup{display:inline-block;margin-top:10px;padding:8px 12px;background:var(--lime);border:var(--rule);font-weight:600}
+
+@media (max-width:760px){
+  .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hud > div:nth-child(3){border-left:0}
+  .hud > div:nth-child(n+3){border-top:1px solid var(--paper-3)}
+  .pair,.ctl,.intro,.sum{grid-template-columns:minmax(0,1fr)}
+  .tl .r{grid-template-columns:76px minmax(0,1fr)}
+  .stage{padding:18px 12px 20px}
+  .steps .sp{display:none}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;align-self:stretch}
+  .seg button{white-space:normal;padding:9px 6px;line-height:1.2}
+}
+@media (prefers-reduced-motion:reduce){ .hud .v.pop{animation:none} .bar i{transition:none} }
+</style>
+</head>
+<body>
+<div class="game" id="game">
+  <div class="hud" aria-live="polite">
+    <div><span class="label">Punkte <span id="hStreak"></span></span><span class="v" id="hScore">0</span></div>
+    <div><span class="label">Auftrag</span><span class="v" id="hJob">1</span></div>
+    <div><span class="label">Rang</span><span class="v" id="hRank">Praktikant</span><div class="bar" aria-hidden="true"><i id="hBar" style="width:0"></i></div></div>
+    <div><span class="label">Bestwert</span><span class="v" id="hBest">0</span></div>
+  </div>
+  <div class="steps" id="steps" aria-label="Schritte dieses Auftrags"></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+/* =====================================================================
+   Spielplatz · ein Banner, drei Schritte wie im Alltag:
+   animieren (Zeitversatz) → Skript-Rätsel (Photoshop) → GIF-Export (Loop Lab)
+   Kein Zeitlimit, nur Punkte. Spielstand bleibt im Browser.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtN = n => Math.round(n).toLocaleString("de-DE");
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const TOOLS_URL = "../index.html#tools";
+
+/* ---------- Werkzeuge (Farben wie auf der Tool-Seite) ---------- */
+const T = {
+  zeitversatz:{n:"Zeitversatz", art:"After-Effects-Skript", c:"#FB6F6F"},
+  lne:{n:"Layer Name Editor", art:"Photoshop-Skript", c:"#E062EF"},
+  sofr:{n:"Smartobjekt Text Find & Replace", art:"Photoshop-Skript", c:"#FEDE66"},
+  abx:{n:"Artboard Export", art:"Photoshop-Skript", c:"#5AA5F5"},
+  ber:{n:"Bereinige Photoshop-Ordner", art:"Photoshop-Skript", c:"#FDA968"},
+  loop:{n:"Loop Lab", art:"Browser-Tool", c:"#66D984"}
+};
+const RAETSEL = ["lne","abx","sofr","ber"];
+
+/* ---------- Ränge ---------- */
+const RANKS = [[0,"Praktikant"],[350,"Werkstudent"],[900,"Junior Designer"],[1800,"Designer"],[3000,"Senior Designer"],[4600,"Art Director"],[6800,"Creative Director"],[9500,"Loop-Legende"]];
+const rankOf = s => { let i=0; RANKS.forEach((r,k)=>{ if (s>=r[0]) i=k; }); return i; };
+
+/* ---------- Banner im Platzhalter-Stil ---------- */
+const SCHEMES = {
+  lav:   {bg:"#BCA9F7", ring:"#4A3E7A", dot:"#A08DE8", hi:"#D7CCFB", q:"#9884DC", tx:"#151412"},
+  ink:   {bg:"#151412", ring:"#8A8478", dot:"#34312C", hi:"#5A564E", q:"#3B3832", tx:"#F3EEE3"},
+  paper: {bg:"#E9E2D2", ring:"#6E685C", dot:"#D3CAB6", hi:"#F6F1E6", q:"#C4BAA5", tx:"#151412"},
+  lime:  {bg:"#CDF443", ring:"#3E4C0C", dot:"#B5DD2C", hi:"#E7FB9A", q:"#A6CB25", tx:"#151412"},
+  orange:{bg:"#FF6B1A", ring:"#6A2400", dot:"#EE5A08", hi:"#FFA370", q:"#DC5208", tx:"#151412"},
+  pink:  {bg:"#FFA6D0", ring:"#7A2E52", dot:"#F08DBB", hi:"#FFD3E7", q:"#E27FAE", tx:"#151412"}
+};
+const LANGS = {DE:"PLATZHALTER", FR:"ESPACE RÉSERVÉ", IT:"SEGNAPOSTO", EN:"PLACEHOLDER"};
+const FORMATS = [[970,250],[800,300],[1200,400],[640,260],[1150,300],[710,260]];
+const LOOP = 72, FPS_BASE = 24, IN_LEN = 10, FIRST = 4;
+const LAYERS = [
+  {k:"ring", n:"Kreis"},
+  {k:"dot",  n:"Fläche"},
+  {k:"text", n:"Text"},
+  {k:"q",    n:"Viertel"}
+];
+const ORDERS = {
+  lr: {l:"Links → rechts", o:["ring","dot","text","q"]},
+  rl: {l:"Rechts → links", o:["q","text","dot","ring"]},
+  ai: {l:"Außen → innen",  o:["ring","q","dot","text"]}
+};
+const CURVES = {
+  lin:{l:"Linear",          f:p=>p},
+  out:{l:"Ease out",        f:p=>1-Math.pow(1-p,3)},
+  back:{l:"Überschwingen",  f:p=>{ const c=1.9, x=p-1; return 1+(c+1)*x*x*x+c*x*x; }}
+};
+function layerProgress(t, params, key){
+  const idx = ORDERS[params.order].o.indexOf(key);
+  const start = FIRST + idx*params.offset;
+  const p = clamp((t-start)/IN_LEN, 0, 1);
+  return {p, e: p<=0 ? 0 : CURVES[params.curve].f(p)};
+}
+/* zeichnet einen Frame; params = {offset, order, curve} oder null für das fertige Motiv */
+function drawBanner(ctx, W, H, b, t, params){
+  const s = SCHEMES[b.scheme], h = H, w = W;
+  ctx.save();
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = s.bg; ctx.fillRect(0,0,w,h);
+  const fade = params ? clamp((LOOP - t)/6, 0, 1) : 1;
+  const P = k => params ? layerProgress(t, params, k) : {p:1, e:1};
+  ctx.globalAlpha = fade;
+  // Viertelkreis rechts unten
+  { const {e} = P("q"); const R = .78*h*Math.max(0,e);
+    if (R>0){ ctx.fillStyle = s.q; ctx.beginPath(); ctx.moveTo(w-.78*h, h); ctx.arc(w-.78*h, h, R, -Math.PI/2, 0); ctx.closePath(); ctx.fill(); } }
+  // gefüllter Kreis mit weichem Verlauf (zeigt beim Export Farbstufen)
+  { const {e} = P("dot"); const r = .4*h*Math.max(0,e), cx = .62*h, cy = .5*h;
+    if (r>0){ const g = ctx.createRadialGradient(cx-r*.35, cy-r*.4, r*.05, cx, cy, r); g.addColorStop(0, s.hi); g.addColorStop(1, s.dot);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); } }
+  // Kreislinie
+  { const {e} = P("ring"); const r = .42*h*Math.max(0,e);
+    if (r>0){ ctx.strokeStyle = s.ring; ctx.lineWidth = Math.max(1, h*.008); ctx.beginPath(); ctx.arc(.34*h, .5*h, r, 0, Math.PI*2); ctx.stroke(); } }
+  // Text
+  { const {p, e} = P("text");
+    if (p>0){
+      const label = LANGS[b.lang], x = 1.12*h, maxW = w - .78*h - x - .06*h;
+      let fs = .1*h; ctx.font = `700 ${fs}px ui-monospace,"SF Mono",Menlo,Consolas,monospace`;
+      const mw = ctx.measureText(label).width; if (mw > maxW){ fs *= maxW/mw; ctx.font = `700 ${fs}px ui-monospace,"SF Mono",Menlo,Consolas,monospace`; }
+      ctx.save(); ctx.globalAlpha = fade*clamp(p*2.2,0,1);
+      ctx.beginPath(); ctx.rect(x-2, .2*h, w, .48*h); ctx.clip();
+      const dy = (1-e)*.22*h;
+      ctx.fillStyle = s.tx; ctx.textBaseline = "alphabetic";
+      if ("letterSpacing" in ctx) ctx.letterSpacing = (fs*.06)+"px";
+      ctx.fillText(label, x, .5*h + dy);
+      ctx.font = `500 ${fs*.48}px ui-monospace,"SF Mono",Menlo,Consolas,monospace`;
+      ctx.globalAlpha = fade*clamp(p*2.2,0,1)*.7;
+      ctx.fillText(b.lang, x, .5*h + fs*.95 + dy);
+      ctx.restore();
+    } }
+  ctx.restore();
+}
+function fitCanvas(cv, b, maxDpr){
+  const dpr = Math.min(maxDpr||2, devicePixelRatio||1);
+  const cw = Math.max(50, cv.clientWidth || cv.parentElement.clientWidth);
+  const ch = Math.round(cw * b.h / b.w);
+  if (cv.width !== Math.round(cw*dpr) || cv.height !== Math.round(ch*dpr)){ cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr); }
+  return {W:cv.width, H:cv.height};
+}
+
+/* ---------- Spielstand ---------- */
+const KEY = "mr-spielplatz";
+let S = {score:0, job:1, streak:0, best:0, jobs:0};
+function load(){ try{ const x = JSON.parse(localStorage.getItem(KEY)||"null"); if (x && typeof x.score==="number") S = Object.assign(S, x); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+load();
+
+let JOB = null;        // aktueller Auftrag
+let stepIdx = 0;       // 0 animieren · 1 Skript · 2 Export · 3 fertig
+let jobPts = [0,0,0];
+let loopRaf = 0;
+
+function newJob(){
+  const n = S.job;
+  const [w,h] = pick(FORMATS);
+  JOB = {
+    n, w, h,
+    banner:{w, h, scheme: pick(Object.keys(SCHEMES)), lang: pick(Object.keys(LANGS))},
+    target:{offset: rnd(2, n<3?8:11), order: n>=2 ? pick(Object.keys(ORDERS)) : "lr", curve: n>=4 ? pick(Object.keys(CURVES)) : "out"},
+    raetsel: RAETSEL[(n-1) % RAETSEL.length],
+    limit: Math.max(90, 300 - (n-1)*22)
+  };
+  // Zielversatz nie gleich dem Startwert des Reglers
+  if (JOB.target.offset === 6) JOB.target.offset = pick([5,7]);
+  stepIdx = 0; jobPts = [0,0,0];
+}
+
+/* ---------- HUD ---------- */
+function hud(bump){
+  $("hScore").textContent = fmtN(S.score);
+  $("hJob").textContent = S.job;
+  const r = rankOf(S.score), cur = RANKS[r], nxt = RANKS[r+1];
+  $("hRank").textContent = cur[1];
+  $("hBar").style.width = nxt ? `${clamp((S.score-cur[0])/(nxt[0]-cur[0])*100,0,100)}%` : "100%";
+  $("hStreak").innerHTML = S.streak>1 ? `· <b>Serie ×${S.streak}</b>` : "";
+  $("hBest").textContent = fmtN(Math.max(S.best,S.score));
+  if (bump){ const v=$("hScore"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop"); }
+}
+function steps(){
+  const L = [["Animieren",T.zeitversatz.c],["Nachbearbeiten",T[JOB?.raetsel||"lne"].c],["Exportieren",T.loop.c]];
+  $("steps").innerHTML = L.map(([l,c],i)=>`<span class="${JOB && i===stepIdx?"on":""}${JOB && i<stepIdx?" done":""}" style="--sc:${c}"><i></i>${l}</span>`).join("") +
+    `<span class="sp" aria-hidden="true" style="border:0"></span>${JOB?`<span class="label" style="border:0;padding:0">${esc(`banner-${JOB.banner.lang.toLowerCase()}-${JOB.w}×${JOB.h}`)}</span>`:""}`;
+}
+function toolChip(k){ const t=T[k]; return `<a class="tool" href="${TOOLS_URL}" target="_top" style="--tc:${t.c}" title="${esc(t.n)} auf der Tool-Seite ansehen"><i></i>${esc(t.n)} · ${esc(t.art)} ↗</a>`; }
+function stopLoop(){ cancelAnimationFrame(loopRaf); loopRaf = 0; }
+
+/* ---------- Punkte vergeben ---------- */
+function award(pts, idx){
+  let bonus = 0;
+  if (pts >= 90){ S.streak++; if (S.streak>1) bonus = Math.min(50, 10*(S.streak-1)); } else S.streak = 0;
+  const total = Math.round(pts + bonus);
+  const before = rankOf(S.score);
+  S.score += total; jobPts[idx] = total;
+  S.best = Math.max(S.best, S.score);
+  save(); hud(true);
+  return {total, bonus, rankUp: rankOf(S.score) > before};
+}
+function verdict(p){ return p>=95?["Perfekt",""]:p>=75?["Sehr gut",""]:p>=50?["Ganz gut","meh"]:p>0?["Knapp daneben","meh"]:["Daneben","no"]; }
+function resultBox(pts, why, res, nextLabel){
+  const [v,c] = verdict(pts);
+  return `<div class="result" role="status">
+    <div><span class="verdict ${c}">${v}</span><p class="why">${why}${res.bonus?` <b>Serienbonus +${res.bonus}.</b>`:""}${res.rankUp?` <b>Neuer Rang: ${esc(RANKS[rankOf(S.score)][1])}!</b>`:""}</p></div>
+    <div class="row"><span class="pts">+${res.total}</span><button class="btn primary" type="button" id="nextBtn">${nextLabel} →</button></div>
+  </div>`;
+}
+function wireNext(fn){ const b=$("nextBtn"); b.addEventListener("click", fn); b.focus({preventScroll:true}); b.scrollIntoView({block:"nearest", behavior: still.matches?"auto":"smooth"}); report(); }
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+function viewIntro(){
+  stopLoop(); JOB = null; steps(); hud();
+  const resume = S.job > 1 || S.score > 0;
+  $("stage").innerHTML = `<div class="intro">
+    <div>
+      <span class="label">Spielplatz · kein Zeitlimit</span>
+      <h3>Ein Banner, drei Schritte. So sieht mein Alltag aus.</h3>
+      <p>Jeder Auftrag ist ein Banner im Platzhalter-Look. Du animierst es, räumst mit einem meiner Skripte auf und exportierst es als GIF unter die Größengrenze. Für jeden Schritt gibt es Punkte. Die Aufträge werden schwerer, dein Rang steigt mit.</p>
+      <ul>
+        <li><i style="background:${T.zeitversatz.c}"></i>Animieren mit Zeitversatz</li>
+        <li><i style="background:${T.lne.c}"></i>Nachbearbeiten mit einem Photoshop-Skript</li>
+        <li><i style="background:${T.loop.c}"></i>Exportieren mit Loop Lab</li>
+      </ul>
+      <div class="row">
+        <button class="btn primary" type="button" id="go">${resume?`Weiterspielen · Auftrag ${S.job}`:"Ersten Auftrag starten"} →</button>
+        ${resume?`<button class="btn" type="button" id="reset">Neu anfangen</button>`:""}
+      </div>
+    </div>
+    <div class="cv"><canvas id="cvIntro" aria-label="Beispiel-Banner im Platzhalter-Stil, animiert" role="img"></canvas><span class="label"><span>Beispiel · animiert</span><span>Platzhalter</span></span></div>
+  </div>`;
+  const b = {w:1150,h:300,scheme:"lav",lang:"DE"}, cv = $("cvIntro"), ctx = cv.getContext("2d");
+  const t0 = performance.now(), prm = {offset:6, order:"lr", curve:"back"};
+  const tick = now => { const {W,H} = fitCanvas(cv,b); const t = still.matches ? LOOP-8 : ((now-t0)/1000*FPS_BASE) % LOOP; drawBanner(ctx,W,H,b,t,prm); loopRaf = requestAnimationFrame(tick); };
+  loopRaf = requestAnimationFrame(tick);
+  $("go").addEventListener("click", () => { newJob(); viewAnim(); });
+  $("reset")?.addEventListener("click", () => { const best = Math.max(S.best,S.score); S = {score:0, job:1, streak:0, best, jobs:0}; save(); newJob(); viewAnim(); });
+  report();
+}
+
+/* =====================================================================
+   Schritt 1 · Animieren (Zeitversatz)
+   ===================================================================== */
+function viewAnim(){
+  stopLoop(); toTop(); stepIdx = 0; steps(); hud();
+  const n = JOB.n, hasOrder = n>=2, hasCurve = n>=4;
+  const mine = {offset:6, order:"lr", curve:"out"};
+  let slow = false, done = false;
+  const ctlSeg = (id, obj, cur, on, ab, title) => `<div class="fld${on?"":" lock"}"><div class="top"><b data-ab="${ab}">${title}</b></div>
+    <div class="seg" id="${id}" role="group" aria-label="${title}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===cur}" ${on?"":"disabled"}>${esc(v.l)}</button>`).join("")}</div></div>`;
+  $("stage").innerHTML = `
+    <div class="shead"><div><span class="label">Animieren</span><h3>Triff den Rhythmus der Vorlage.</h3>
+      <p>Links läuft die Vorlage, rechts dein Banner. Stell den Versatz zwischen den Ebenen so ein, dass beide gleich laufen${hasOrder?", dazu Reihenfolge":""}${hasCurve?" und Kurve":""}. Kein Zeitdruck, schau so lange zu, wie du willst.</p></div>${toolChip("zeitversatz")}</div>
+    <div class="pair">
+      <div class="cv"><canvas id="cvA" role="img" aria-label="Vorlage, animiert"></canvas><span class="label"><span><b>Vorlage</b></span><span id="fA">0f</span></span></div>
+      <div class="cv"><canvas id="cvB" role="img" aria-label="Dein Banner, animiert"></canvas><span class="label"><span><b>Deins</b></span><span>${JOB.w}×${JOB.h}</span></span></div>
+    </div>
+    <div class="tl" id="tl" aria-hidden="true"></div>
+    <div class="ctl">
+      <div class="fld"><div class="top"><b>Versatz</b><output id="oOff">6 Frames</output></div>
+        <input type="range" id="rOff" min="0" max="12" step="1" value="6" aria-label="Versatz in Frames">
+        <span class="label">Abstand zwischen dem Start jeder Ebene · 24 fps</span></div>
+      ${ctlSeg("sOrd", ORDERS, mine.order, hasOrder, 2, "Reihenfolge")}
+      ${ctlSeg("sCur", CURVES, mine.curve, hasCurve, 4, "Kurve")}
+      <div class="fld"><div class="top"><b>Ansicht</b></div><label class="chk"><input type="checkbox" id="slow"> Zeitlupe, halbe Geschwindigkeit</label></div>
+    </div>
+    <div class="actions"><span class="label">Tipp: Achte darauf, wann der Text kommt.</span><button class="btn primary" type="button" id="submit">Animation abgeben →</button></div>
+    <div id="res"></div>`;
+  const A = $("cvA"), B = $("cvB"), ca = A.getContext("2d"), cb = B.getContext("2d");
+  // Zeitleiste im After-Effects-Stil
+  const tl = $("tl");
+  const pct = f => `${f/LOOP*100}%`;
+  function drawTL(){
+    const ord = ORDERS[mine.order].o, tOrd = ORDERS[JOB.target.order].o;
+    tl.innerHTML = `<div class="r ruler"><div class="n">Frames</div><div class="t">${[0,12,24,36,48,60].map(f=>`<span style="left:${pct(f)}">${f}f</span>`).join("")}<i class="ph" id="ph"></i></div></div>` +
+      LAYERS.map(L => { const st = FIRST + ord.indexOf(L.k)*mine.offset, tst = FIRST + tOrd.indexOf(L.k)*JOB.target.offset;
+        return `<div class="r"><div class="n"><i style="background:${SCHEMES[JOB.banner.scheme][L.k==="text"?"tx":L.k==="ring"?"ring":L.k==="q"?"q":"dot"]};outline:1px solid var(--ink-3)"></i>${L.n}</div>
+          <div class="t"><span class="seg-b" style="left:${pct(st)};width:${pct(IN_LEN)}"></span><span class="kf" style="left:${pct(st)}"></span><span class="kf" style="left:${pct(st+IN_LEN)}"></span>
+          ${done?`<span class="kf ghost" style="left:${pct(tst)}" title="Vorlage"></span>`:""}</div></div>`; }).join("");
+  }
+  drawTL();
+  let t = 0, last = performance.now();
+  const tick = now => {
+    const dt = Math.min(.1,(now-last)/1000); last = now;
+    if (!still.matches) t = (t + dt*FPS_BASE*(slow?.5:1)) % LOOP; else t = (t + dt*FPS_BASE*.5) % LOOP;
+    const a = fitCanvas(A, JOB.banner), b = fitCanvas(B, JOB.banner);
+    drawBanner(ca, a.W, a.H, JOB.banner, t, JOB.target);
+    drawBanner(cb, b.W, b.H, JOB.banner, t, mine);
+    $("fA").textContent = `${String(Math.floor(t)).padStart(2,"0")}f`;
+    const ph = $("ph"); if (ph) ph.style.left = pct(t);
+    loopRaf = requestAnimationFrame(tick);
+  };
+  loopRaf = requestAnimationFrame(tick);
+  const restart = () => { t = 0; };
+  $("rOff").addEventListener("input", e => { mine.offset = +e.target.value; $("oOff").textContent = `${mine.offset} Frame${mine.offset===1?"":"s"}`; drawTL(); });
+  $("rOff").addEventListener("change", restart);
+  const segWire = (id, key) => $(id).addEventListener("click", e => { const btn = e.target.closest("button[data-v]"); if (!btn || btn.disabled || done) return;
+    mine[key] = btn.dataset.v; $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===btn))); drawTL(); restart(); });
+  segWire("sOrd","order"); segWire("sCur","curve");
+  $("slow").addEventListener("change", e => { slow = e.target.checked; });
+  $("submit").addEventListener("click", () => {
+    if (done) return; done = true;
+    const tg = JOB.target, d = Math.abs(mine.offset - tg.offset);
+    const offS = [100,70,40,15][Math.min(d,3)];
+    const ordOk = mine.order === tg.order, curOk = mine.curve === tg.curve;
+    let pts = hasCurve ? offS*.5 + (ordOk?25:0) + (curOk?25:0) : hasOrder ? offS*.6 + (ordOk?40:0) : offS;
+    pts = Math.round(pts);
+    const res = award(pts, 0);
+    const parts = [`Versatz: Vorlage <b>${tg.offset}f</b>, deins ${mine.offset}f.`];
+    if (hasOrder) parts.push(`Reihenfolge: ${ordOk?"stimmt":`Vorlage war <b>${ORDERS[tg.order].l}</b>`}.`);
+    if (hasCurve) parts.push(`Kurve: ${curOk?"stimmt":`Vorlage war <b>${CURVES[tg.curve].l}</b>`}.`);
+    $("rOff").disabled = true; $("submit").disabled = true;
+    document.querySelectorAll("#sOrd button,#sCur button").forEach(b=>b.disabled=true);
+    drawTL();
+    $("res").innerHTML = resultBox(pts, parts.join(" ") + " Die orangen Rauten zeigen die Starts der Vorlage.", res, "Weiter zum Skript");
+    wireNext(viewRaetsel);
+  });
+  report();
+}
+
+/* =====================================================================
+   Schritt 2 · Nachbearbeiten (Photoshop-Skripte im Wechsel)
+   ===================================================================== */
+function viewRaetsel(){
+  stopLoop(); toTop(); stepIdx = 1; steps(); hud();
+  ({lne:raetselLNE, sofr:raetselSOFR, abx:raetselABX, ber:raetselBER})[JOB.raetsel]();
+  report();
+}
+/* Auswahl-Rätsel: Karten antippen, dann prüfen */
+function tapPuzzle({head, title, text, tool, items, render, gridCls, why, cta}){
+  $("stage").innerHTML = `
+    <div class="shead"><div><span class="label">Nachbearbeiten</span><h3>${title}</h3><p>${text}</p></div>${toolChip(tool)}</div>
+    ${head}
+    <div class="items ${gridCls||""}" id="items">${items.map((it,i)=>`<button class="item${gridCls==="boards"?" board":""}" type="button" data-i="${i}" aria-pressed="false">${render(it,i)}<span class="res"></span></button>`).join("")}</div>
+    <div class="actions"><span class="label" id="cnt">0 ausgewählt</span><button class="btn primary" type="button" id="submit">${cta} →</button></div>
+    <div id="res"></div>`;
+  const box = $("items"); let done = false;
+  box.addEventListener("click", e => { const b = e.target.closest(".item"); if (!b || done) return;
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed")!=="true"));
+    $("cnt").textContent = `${box.querySelectorAll('[aria-pressed="true"]').length} ausgewählt`; });
+  $("submit").addEventListener("click", () => {
+    if (done) return; done = true; $("submit").disabled = true;
+    let right = 0;
+    box.querySelectorAll(".item").forEach(b => { const it = items[+b.dataset.i], on = b.getAttribute("aria-pressed")==="true", ok = on === it.yes;
+      if (ok) right++; b.classList.add(ok?"ok":"bad"); b.querySelector(".res").textContent = it.yes ? "✓ ja" : "nein"; b.disabled = true; });
+    const pts = Math.round(Math.pow(right/items.length, 1.6) * 100);
+    const res = award(pts, 1);
+    $("res").innerHTML = resultBox(pts, `${right} von ${items.length} richtig. ${why}`, res, "Weiter zum Export");
+    wireNext(viewExport);
+  });
+}
+
+/* Smartobjekt Text Find & Replace: nur ganze Zahlen, nur Smartobjekte */
+function raetselSOFR(){
+  const n = JOB.n;
+  const yes = ["30 %","Nur 30.–","-30 %","Ab 30. Mai","3 für 30","30 Punkte","Jetzt 30 % sparen"];
+  const no  = ["130 g","300 ml","1300 Punkte","2030","Nr. 303","3,0 l","13 für 3"];
+  const txt = ["30 % Rabatt","bis 30.6."];
+  const cnt = 6 + Math.min(3, Math.floor(n/4));
+  let list = [...shuffle(yes).slice(0, 2 + Math.floor(cnt/4)).map(t=>({t,so:true,yes:true})),
+              ...shuffle(no).slice(0, 2 + Math.floor(cnt/4)).map(t=>({t,so:true,yes:false}))];
+  if (n >= 3) list.push(...shuffle(txt).slice(0, n>=7?2:1).map(t=>({t,so:false,yes:false})));
+  list = shuffle(list).slice(0, Math.max(cnt, list.length));
+  tapPuzzle({
+    tool:"sofr", title:"Welche Ebenen ändert das Skript?",
+    text:"Für die neue Aktion wird aus 30 eine 32. Tipp alle Ebenen an, die das Skript ändert. Es sucht nur ganze Zahlen und nur in Smartobjekten.",
+    head:`<div class="qhead"><span class="k">Suchen</span><code>30</code><span class="k">Ersetzen</span><code>32</code><span class="k">· nur ganze Zahlen</span></div>`,
+    items:list, cta:"Ersetzen",
+    render: it => `<span class="ic${it.so?" so":""}">${it.so?"":"T"}</span><span class="tx"><b>${esc(it.t)}</b><span>${it.so?"Smartobjekt":"Textebene"}</span></span>`,
+    why:"Aus 30 wird 32, aber 130 und 300 bleiben. Normale Textebenen überspringt das Skript und nennt sie am Ende in der Meldung."
+  });
+}
+
+/* Artboard Export: transparenter Rand → PNG, sonst JPG */
+function raetselABX(){
+  const n = JOB.n, cnt = n>=6 ? 8 : 6;
+  const schemes = Object.keys(SCHEMES), langs = Object.keys(LANGS);
+  const list = Array.from({length:cnt}, (_,i) => { const [w,h] = pick(FORMATS); return {w,h, scheme: pick(schemes), lang: langs[i%4], yes: false, edge: 0}; });
+  const k = rnd(2, Math.min(4, cnt-2));
+  shuffle(list.map((_,i)=>i)).slice(0,k).forEach(i => { list[i].yes = true; list[i].edge = n>=5 ? .035 : .07; });
+  tapPuzzle({
+    tool:"abx", title:"Welche Artboards werden PNG?", gridCls:"boards",
+    text:"Das Skript exportiert alle sichtbaren Artboards pro Sprache. Hat ein Artboard einen transparenten Rand, wird es ein PNG, sonst ein JPG. Tipp die PNGs an.",
+    head:`<div class="qhead"><span class="k">Ziel</span><code>${esc(`banner_Export/`)}</code><span class="k">· DE · FR · IT · EN</span></div>`,
+    items:list, cta:"Exportieren",
+    render: (it,i) => `<canvas data-ab="${i}" role="img" aria-label="Artboard ${it.w}×${it.h}, ${it.lang}"></canvas><span class="tx"><span>${it.lang}</span><span>${it.w}×${it.h}</span></span>`,
+    why:"Der Rand mit dem Karomuster ist transparent. Im Abschlussbericht stehen später alle Dateien mit Format."
+  });
+  // Vorschaubilder zeichnen (mit Karomuster bei transparentem Rand)
+  document.querySelectorAll("canvas[data-ab]").forEach(cv => {
+    const it = list[+cv.dataset.ab], b = {w:it.w,h:it.h,scheme:it.scheme,lang:it.lang};
+    const {W,H} = fitCanvas(cv, b, 2), ctx = cv.getContext("2d");
+    const m = Math.round(Math.min(W,H)*it.edge*2.2) || 0, sq = Math.max(3, Math.round(H/18));
+    if (m){ for (let y=0;y<H;y+=sq) for (let x=0;x<W;x+=sq){ ctx.fillStyle = ((x/sq+y/sq)%2) ? "#D9D9D9" : "#FFFFFF"; ctx.fillRect(x,y,sq,sq); } }
+    const off = document.createElement("canvas"); off.width = W-2*m; off.height = H-2*m;
+    drawBanner(off.getContext("2d"), off.width, off.height, b, 0, null);
+    ctx.drawImage(off, m, m);
+  });
+}
+
+/* Bereinige Photoshop-Ordner: nur PSD und PSB, Kopien in „Bereinigt“ */
+function raetselBER(){
+  const n = JOB.n;
+  const yes = ["banner_970x250_DE.psd","Keyvisual_FINAL.PSB","newsletter_header.psd","aktion_FR.psb","homepage_teaser_IT.psd"];
+  const no = ["banner_970x250_DE.jpg","loop_export.gif","animation_v3.aep","logo_marke.ai","briefing.pdf","banner_DE.mp4","vorlage.psd.zip","fonts_DE.txt"];
+  const cnt = 6 + Math.min(3, Math.floor(n/4));
+  const list = shuffle([...shuffle(yes).slice(0, Math.ceil(cnt/2)-1).map(t=>({t,yes:true})), ...shuffle(no).slice(0, Math.floor(cnt/2)+1).map(t=>({t,yes:false}))]);
+  tapPuzzle({
+    tool:"ber", title:"Welche Dateien räumt das Skript auf?",
+    text:"Im Kampagnenordner liegt alles durcheinander. Das Skript bereinigt nur Photoshop-Dateien und legt saubere Kopien in den Unterordner „Bereinigt“. Tipp die Dateien an, die es anfasst.",
+    head:`<div class="qhead"><span class="k">Ordner</span><code>Kampagne_Herbst/</code><span class="k">→</span><code>Bereinigt/</code></div>`,
+    items:list, cta:"Bereinigen",
+    render: it => { const ext = it.t.split(".").pop().toUpperCase(); return `<span class="ic">${esc(ext.slice(0,3))}</span><span class="tx"><b>${esc(it.t)}</b><span>Datei</span></span>`; },
+    why:"PSD und PSB, egal ob groß oder klein geschrieben. Eine gezippte PSD bleibt liegen. Die Originale bleiben übrigens immer unberührt."
+  });
+}
+
+/* Layer Name Editor: welche Regel macht aus links rechts? */
+function raetselLNE(){
+  const L = JOB.banner.lang, other = pick(Object.keys(LANGS).filter(x=>x!==L));
+  const sets = {
+    "Präfix":   [[`Kreis`,`${L}_Kreis`],[`Fläche`,`${L}_Fläche`],[`Text`,`${L}_Text`]],
+    "Suffix":   [[`Kreis`,`Kreis_v2`],[`Fläche`,`Fläche_v2`],[`Viertel`,`Viertel_v2`]],
+    "Entfernen":[[`Kreis Kopie`,`Kreis`],[`Fläche Kopie 2`,`Fläche 2`],[`Text Kopie`,`Text`]],
+    "Einfügen": [[`Banner970`,`Banner_970`],[`Fläche02`,`Fläche_02`],[`Punkte3`,`Punkte_3`]],
+    "Ersetzen": [[`Text_${L}`,`Text_${other}`],[`CTA_${L}`,`CTA_${other}`],[`Preis_${L}`,`Preis_${other}`]]
+  };
+  const rule = pick(Object.keys(sets)), rows = sets[rule].slice(0, JOB.n>=5 ? 2 : 3);
+  let tries = 0, done = false;
+  $("stage").innerHTML = `
+    <div class="shead"><div><span class="label">Nachbearbeiten</span><h3>Welche Regel war das?</h3>
+      <p>Die Ebenen wurden in einem Durchlauf umbenannt. Pro Durchlauf gilt genau eine Regel. Welche? Erster Versuch volle Punkte, danach weniger.</p></div>${toolChip("lne")}</div>
+    <div class="names">${rows.map(([a,b])=>`<div class="nr"><span>${esc(a)}</span><i>→</i><span>${esc(b)}</span></div>`).join("")}</div>
+    <div class="rules" id="rules" role="group" aria-label="Regeln">${Object.keys(sets).map(r=>`<button class="btn" type="button" data-r="${r}">${r}</button>`).join("")}</div>
+    <div id="res"></div>`;
+  $("rules").addEventListener("click", e => {
+    const b = e.target.closest("button[data-r]"); if (!b || done || b.disabled) return;
+    tries++;
+    if (b.dataset.r === rule){
+      done = true; b.classList.add("good");
+      $("rules").querySelectorAll("button").forEach(x=>x.disabled = x!==b);
+      const pts = [100,55,25,10,0][tries-1] ?? 0;
+      const res = award(pts, 1);
+      const how = {"Präfix":`Vorne kommt „${L}_“ dazu.`, "Suffix":"Hinten kommt „_v2“ dazu.", "Entfernen":"„ Kopie“ fliegt überall raus.", "Einfügen":"Ein „_“ wird an einer festen Stelle eingefügt.", "Ersetzen":`„${L}“ wird durch „${other}“ ersetzt.`}[rule];
+      $("res").innerHTML = resultBox(pts, `${how} ${tries===1?"Gleich beim ersten Versuch.":`Gebraucht: ${tries} Versuche.`} Auf Wunsch legt das Skript vorher einen Snapshot an.`, res, "Weiter zum Export");
+      wireNext(viewExport);
+    } else { b.classList.add("bad"); b.disabled = true; b.setAttribute("aria-label", `${b.dataset.r}, falsch`); }
+  });
+}
+
+/* =====================================================================
+   Schritt 3 · Exportieren (Loop Lab)
+   ===================================================================== */
+const COLORS = [8,16,32,64,128,256];
+const FPSS = [6,8,10,12,15,20,24,30];
+const QC = {8:.3,16:.55,32:.74,64:.87,128:.95,256:1};
+const QF = {6:.25,8:.4,10:.52,12:.62,15:.74,20:.87,24:.95,30:1};
+/* Größe relativ zur Grenze: volle Qualität ist immer zu groß, je höher der Auftrag, desto enger */
+let SIZE_BASE = 500;
+function gifSize(c, f, prot){
+  const bits = Math.log2(c);
+  return SIZE_BASE * (f/24) * Math.pow(bits/8, 1.6) * (prot?1.08:1);
+}
+function gifQual(c, f, prot){ return Math.min(1, .5*QC[c] + .5*QF[f] + (prot?.05:0)); }
+function bestQual(w,h,limit){
+  let q = 0;
+  for (const c of COLORS) for (const f of FPSS) for (const p of [false,true]) if (gifSize(c,f,p,w,h) <= limit) q = Math.max(q, gifQual(c,f,p));
+  return q;
+}
+function viewExport(){
+  stopLoop(); toTop(); stepIdx = 2; steps(); hud();
+  // Ausgabegröße: Banner werden als GIF meist kleiner ausgespielt
+  const scale = JOB.w > 900 ? .5 : .75, ow = Math.round(JOB.w*scale), oh = Math.round(JOB.h*scale);
+  const lim = JOB.limit;
+  SIZE_BASE = lim * Math.min(3.2, 1.7 + JOB.n*.12);
+  const qMax = bestQual(ow, oh, lim);
+  const st = {ci:5, fi:6, prot:false, joker:false};
+  let done = false;
+  $("stage").innerHTML = `
+    <div class="shead"><div><span class="label">Exportieren</span><h3>Unter ${lim} KB, so schön wie möglich.</h3>
+      <p>Das Banner muss als GIF unter die Grenze. Weniger Farben und weniger Bilder pro Sekunde machen die Datei kleiner, aber auch hässlicher. Finde die beste Mischung. Geschützte Markenfarben bleiben exakt, kosten aber etwas Platz.</p></div>${toolChip("loop")}</div>
+    <div class="pair">
+      <div class="cv"><canvas id="cvO" role="img" aria-label="Original"></canvas><span class="label"><span><b>Original · MP4</b></span><span>${JOB.w}×${JOB.h}</span></span></div>
+      <div class="cv"><canvas id="cvG" role="img" aria-label="GIF-Vorschau"></canvas><span class="label"><span><b>GIF-Vorschau</b></span><span>${ow}×${oh}</span></span></div>
+    </div>
+    <div class="ctl">
+      <div class="fld"><div class="top"><b>Farben</b><output id="oC">256</output></div><input type="range" id="rC" min="0" max="5" step="1" value="5" aria-label="Anzahl Farben"><span class="label">Palette · 8 bis 256</span></div>
+      <div class="fld"><div class="top"><b>Bilder pro Sekunde</b><output id="oF">24 fps</output></div><input type="range" id="rF" min="0" max="7" step="1" value="6" aria-label="Bilder pro Sekunde"><span class="label">Flüssig oder ruckelig</span></div>
+      <div class="fld"><div class="top"><b>Markenfarben</b></div><label class="chk"><input type="checkbox" id="prot"> Geschützte Markenfarben bleiben exakt</label></div>
+      <div class="fld"><div class="top"><b>Dateigröße</b><output id="oS">–</output></div>
+        <div class="meter" id="meter"><div class="bg"><div class="fill" id="mFill"></div><div class="lim" id="mLim" title="Grenze ${lim} KB"></div></div>
+        <div class="nums"><span class="label">0 KB</span><span class="label"><b>Grenze ${lim} KB</b></span></div></div>
+        <div class="qual"><div><span class="label">Qualität</span><b id="oQ">–</b></div></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="joker" title="Wie in Loop Lab: Zielgröße automatisch treffen. Gibt nur halbe Punkte.">Zielgröße automatisch · halbe Punkte</button>
+      <button class="btn primary" type="button" id="submit">GIF exportieren →</button>
+    </div>
+    <div id="res"></div>`;
+  const O = $("cvO"), G = $("cvG"), co = O.getContext("2d"), cg = G.getContext("2d", {willReadFrequently:true});
+  const maxKB = gifSize(256,30,true,ow,oh);
+  $("mLim").style.left = `${clamp(lim/maxKB*100,0,100)}%`;
+  const s = SCHEMES[JOB.banner.scheme];
+  const hex = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const brand = [s.bg, s.q, s.tx, s.ring].map(hex);
+  const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.5);
+  function upd(){
+    const c = COLORS[st.ci], f = FPSS[st.fi];
+    const kb = gifSize(c,f,st.prot,ow,oh), q = gifQual(c,f,st.prot);
+    $("oC").textContent = c; $("oF").textContent = `${f} fps`;
+    $("oS").textContent = `${fmtN(kb)} KB`;
+    $("mFill").style.width = `${clamp(kb/maxKB*100,0,100)}%`;
+    $("meter").classList.toggle("over", kb > lim);
+    $("oQ").textContent = `${Math.round(q*100)} %`;
+    $("submit").disabled = done || kb > lim;
+    $("submit").title = kb > lim ? "Die Datei ist noch zu groß." : "";
+  }
+  upd();
+  // GIF-Vorschau: Farbstufen mit geordnetem Dithering, Bildrate gerastert
+  let t = 0, last = performance.now(), lastGif = -1;
+  const off = document.createElement("canvas"), oc = off.getContext("2d", {willReadFrequently:true});
+  const tick = now => {
+    const dt = Math.min(.1,(now-last)/1000); last = now;
+    t = still.matches ? LOOP-10 : (t + dt*FPS_BASE) % LOOP;
+    const a = fitCanvas(O, JOB.banner); drawBanner(co, a.W, a.H, JOB.banner, t, JOB.target);
+    const f = FPSS[st.fi], tg = Math.floor(t/FPS_BASE*f)/f*FPS_BASE; // gerasterte Zeit
+    const g = fitCanvas(G, JOB.banner, 1);
+    const key = `${tg.toFixed(3)}|${st.ci}|${st.prot}|${g.W}`;
+    if (key !== lastGif){
+      lastGif = key;
+      off.width = g.W; off.height = g.H;
+      drawBanner(oc, g.W, g.H, JOB.banner, tg, JOB.target);
+      const img = oc.getImageData(0,0,g.W,g.H), d = img.data;
+      const Lv = Math.max(2, Math.round(Math.cbrt(COLORS[st.ci])*1.45)), k = (Lv-1)/255;
+      for (let y=0;y<g.H;y++) for (let x=0;x<g.W;x++){
+        const i = (y*g.W+x)*4, r = d[i], gg = d[i+1], bb = d[i+2];
+        if (st.prot){ let hit = false; for (const B of brand){ if (Math.abs(r-B[0])+Math.abs(gg-B[1])+Math.abs(bb-B[2]) < 10){ hit = true; break; } } if (hit) continue; }
+        const th = BAYER[(y&3)*4+(x&3)];
+        d[i]   = clamp(Math.round(r*k + th), 0, Lv-1)/k;
+        d[i+1] = clamp(Math.round(gg*k + th), 0, Lv-1)/k;
+        d[i+2] = clamp(Math.round(bb*k + th), 0, Lv-1)/k;
+      }
+      cg.putImageData(img, 0, 0);
+    }
+    loopRaf = requestAnimationFrame(tick);
+  };
+  loopRaf = requestAnimationFrame(tick);
+  $("rC").addEventListener("input", e => { st.ci = +e.target.value; upd(); });
+  $("rF").addEventListener("input", e => { st.fi = +e.target.value; upd(); });
+  $("prot").addEventListener("change", e => { st.prot = e.target.checked; upd(); });
+  $("joker").addEventListener("click", () => {
+    if (done) return;
+    let best = null;
+    for (let ci=0;ci<COLORS.length;ci++) for (let fi=0;fi<FPSS.length;fi++) for (const p of [false,true]){
+      const kb = gifSize(COLORS[ci],FPSS[fi],p,ow,oh); if (kb > lim) continue;
+      const q = gifQual(COLORS[ci],FPSS[fi],p); if (!best || q > best.q + 1e-9 || (Math.abs(q-best.q)<1e-9 && kb > best.kb)) best = {ci,fi,p,q,kb};
+    }
+    if (!best) return;
+    st.ci = best.ci; st.fi = best.fi; st.prot = best.p; st.joker = true;
+    $("rC").value = best.ci; $("rF").value = best.fi; $("prot").checked = best.p;
+    $("joker").disabled = true; $("joker").textContent = "Automatisch gesetzt";
+    upd();
+  });
+  $("submit").addEventListener("click", () => {
+    const c = COLORS[st.ci], f = FPSS[st.fi], kb = gifSize(c,f,st.prot,ow,oh);
+    if (done || kb > lim) return; done = true;
+    const q = gifQual(c,f,st.prot);
+    let pts = Math.round(Math.pow(q/qMax, 3) * 100);
+    const tight = kb >= lim*.85;
+    if (tight && !st.joker) pts += 10;
+    if (st.joker) pts = Math.round(pts/2);
+    ["rC","rF","prot","joker","submit"].forEach(id => $(id).disabled = true);
+    const res = award(pts, 2);
+    const why = st.joker
+      ? `Die Automatik hat ${c} Farben und ${f} fps gewählt, ${fmtN(kb)} KB. Praktisch, aber nur halbe Punkte.`
+      : `${fmtN(kb)} KB bei ${c} Farben und ${f} fps, Qualität ${Math.round(q*100)} % von möglichen ${Math.round(qMax*100)} %.${tight?" <b>Budget gut ausgereizt, +10.</b>":""}`;
+    $("res").innerHTML = resultBox(pts, why, res, "Auftrag abschließen");
+    wireNext(viewDone);
+  });
+  report();
+}
+
+/* =====================================================================
+   Auftrag erledigt
+   ===================================================================== */
+function viewDone(){
+  stopLoop(); toTop(); stepIdx = 3; steps();
+  const sum = jobPts.reduce((a,b)=>a+b,0);
+  const r = rankOf(S.score), nxt = RANKS[r+1];
+  S.jobs = (S.jobs||0) + 1; S.job++; save(); hud();
+  const nextHints = [];
+  if (S.job === 2) nextHints.push("Ab jetzt zählt auch die Reihenfolge.");
+  if (S.job === 4) nextHints.push("Ab jetzt zählt auch die Kurve.");
+  nextHints.push(`Die nächste GIF-Grenze liegt bei ${Math.max(90, 300 - (S.job-1)*22)} KB.`);
+  $("stage").innerHTML = `
+    <div class="shead"><div><span class="label">Auftrag ${S.job-1} erledigt</span><h3>Ausgeliefert. ${sum>=280?"Saubere Arbeit!":sum>=200?"Kann so raus.":"Geht noch besser."}</h3>
+      <p>${nextHints.join(" ")}</p></div></div>
+    <div class="pair">
+      <div class="cv"><canvas id="cvD" role="img" aria-label="Das fertige Banner, animiert"></canvas><span class="label"><span><b>${esc(`banner-${JOB.banner.lang.toLowerCase()}-${JOB.w}×${JOB.h}.gif`)}</b></span><span>fertig</span></span></div>
+      <div>
+        <div class="sum" style="margin-top:0">
+          <div><span class="label">Animieren</span><b>${jobPts[0]}</b></div>
+          <div><span class="label">Skript</span><b>${jobPts[1]}</b></div>
+          <div><span class="label">Export</span><b>${jobPts[2]}</b></div>
+        </div>
+        <p class="label">Gesamt <b>${fmtN(S.score)} Punkte</b> · Rang <b>${esc(RANKS[r][1])}</b>${nxt?` · noch ${fmtN(nxt[0]-S.score)} bis ${esc(nxt[1])}`:""}</p>
+        <div class="row" style="margin-top:16px"><button class="btn primary" type="button" id="nextBtn">Nächster Auftrag →</button><button class="btn" type="button" id="pause">Pause</button></div>
+        <p class="label" style="margin-top:12px">Dein Spielstand bleibt in diesem Browser gespeichert.</p>
+      </div>
+    </div>`;
+  const cv = $("cvD"), ctx = cv.getContext("2d"); const t0 = performance.now();
+  const tick = now => { const {W,H} = fitCanvas(cv, JOB.banner); const t = still.matches ? LOOP-10 : ((now-t0)/1000*FPS_BASE)%LOOP; drawBanner(ctx,W,H,JOB.banner,t,JOB.target); loopRaf = requestAnimationFrame(tick); };
+  loopRaf = requestAnimationFrame(tick);
+  $("pause").addEventListener("click", viewIntro);
+  wireNext(() => { newJob(); viewAnim(); });
+}
+
+/* ---------- Höhe an die Portfolio-Seite melden ---------- */
+function toTop(){ if (parent !== window) parent.postMessage({spielTop:true}, "*"); else scrollTo({top:0, behavior: still.matches?"auto":"smooth"}); }
+let lastH = 0;
+function report(){
+  requestAnimationFrame(() => {
+    const h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    if (h !== lastH && parent !== window){ lastH = h; parent.postMessage({spielHeight:h}, "*"); }
+  });
+}
+if ("ResizeObserver" in window) new ResizeObserver(report).observe(document.body);
+addEventListener("resize", report);
+
+hud(); viewIntro();
+</script>
+</body>
+</html>
