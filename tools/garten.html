@@ -11,8 +11,8 @@
    PICTURE Gesamtansicht mit Wald, Möhrenbeet, Baumschule, Kräuterrunde; Klick zoomt rein
    COLOUR+TYPE Illustration: Saftgrün, Sandweg, Orange-Akzente, Korn; Rahmen: Papier/Ink, Systemschrift + Mono
    LAYOUT Titel, dann die Bühne über die volle Breite, darunter die nummerierte Bereichsliste */
-:root{color-scheme:light dark;--paper:light-dark(#F3EEE3,#151412);--paper-2:light-dark(#E9E2D2,#23211D);--paper-3:light-dark(#DED5C1,#3A362F);--field:light-dark(#FBF8F1,#1C1A17);--ink:light-dark(#151412,#F3EEE3);--ink-2:light-dark(#4A463E,#CFC8BA);--ink-3:light-dark(#6E685C,#A39C8E);--lime:#CDF443;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--paper:light-dark(#F3EEE3,#151412);--paper-2:light-dark(#E9E2D2,#23211D);--paper-3:light-dark(#DED5C1,#3A362F);--field:light-dark(#FBF8F1,#1C1A17);--ink:light-dark(#151412,#F3EEE3);--ink-2:light-dark(#4A463E,#CFC8BA);--ink-3:light-dark(#6E685C,#A39C8E);--lime:#CDF443;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{position:relative;margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1440px;margin:0 auto;padding:0 32px}
@@ -832,7 +832,7 @@ if(!ok()&&!MINI)setTimeout(()=>{if(!flyerSeen)openFlyer()},reduced?0:600);
 document.getElementById('fs').addEventListener('click',()=>toggleFull());
 {const h0=location.hash.slice(1);if(!MINI&&h0==='vollbild')setTimeout(()=>toggleFull(true),100);if(!MINI&&AREAS.some(a=>a.id===h0))setTimeout(()=>enter(h0),reduced?0:500)}
 if(MINI&&!reduced){const t0=performance.now();const dr=t=>{drift=Math.sin((t-t0)/9000)*60;if(!cur)setVB(over());requestAnimationFrame(dr)};requestAnimationFrame(dr)}
-if(parent!==window){let lh=0;const post=()=>{const hh=document.documentElement.scrollHeight;if(hh!==lh){lh=hh;parent.postMessage({spielHeight:hh},'*')}};new ResizeObserver(post).observe(document.body);post()}
+if(parent!==window){let lh=0;const post=()=>{const hh=Math.ceil(document.body.getBoundingClientRect().height);if(hh!==lh){lh=hh;parent.postMessage({spielHeight:hh},'*')}};new ResizeObserver(post).observe(document.body);post()}
 const ro=new ResizeObserver(()=>{setVB(cur?fit(AREAS.find(q=>q.id===cur).box,false):over());if(G)mountHud()});ro.observe(stage);
 
 }
