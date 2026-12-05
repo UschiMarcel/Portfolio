@@ -239,14 +239,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 body.mini .why{display:none}
 @media(max-width:760px){.why{display:block}.why .k{display:block;margin-bottom:12px}}
 </style>
-<section class="wrap why" aria-labelledby="why-h">
-  <span class="k" id="why-h"><b>Warum ein Garten?</b></span>
-  <div>
-    <p class="big">Im letzten Jahr hab ich die Gartenarbeit für mich entdeckt. <span>Sie ist mein kreativer Ausgleich geworden.</span></p>
-    <p>Draußen in der Erde arbeiten, Dinge wachsen sehen, Beete planen – das tut mir genauso gut wie gestalten und animieren. Mit diesem kleinen Projekt bringe ich meine zwei Leidenschaften zusammen: Ich hole meinen Garten auf meine Website.</p>
-    <p>Jedes Beet ist eine spielbare Demo meiner Skripte, gewachsen aus meinem Arbeitsalltag. Schau dich um, probier dich aus – und komm ruhig wieder, hier wächst immer etwas nach.</p>
-  </div>
-</section>
 <section class="wrap list">
   <div class="lh"><span class="k">Bereiche</span><span class="k"><button type="button" class="lnk2" data-flyer>Gartenordnung</button></span></div>
   <ol id="ol"></ol>
@@ -356,10 +348,13 @@ for(let i=0;i<3;i++){const x=390,y=650+i*92,w=310,h=62;
   moe+='</g>';
 }
 const carrot=(x,y,a)=>`<g transform="rotate(${a} ${x} ${y})"><path d="M${x} ${y-6}Q${x+40} ${y-3} ${x+48} ${y}Q${x+40} ${y+3} ${x} ${y+6}Q${x-4} ${y} ${x} ${y-6}z" fill="#f27b2b"/><path d="M${x+10} ${y-4}l2 3M${x+22} ${y+2}l2 2" stroke="#c4561a" stroke-width="1.5"/><path d="M${x} ${y}l-16 -8M${x} ${y}l-18 0M${x} ${y}l-16 8" stroke="#4f9a3a" stroke-width="5" stroke-linecap="round"/></g>`;
-shadow(`<rect x="726" y="858" width="96" height="66" fill="#000"/>`);
-moe+=`<rect x="716" y="850" width="96" height="62" fill="#b9864f"/><rect x="722" y="856" width="84" height="50" fill="#8a5e33"/>`+carrot(732,872,-8)+carrot(740,890,6)+carrot(752,880,-2);
-for(let i=0;i<5;i++)moe+=`<path d="M${716+i*24} 850v62" stroke="#d9a868" stroke-width="2"/>`;
+shadow(`<rect x="790" y="878" width="96" height="66" fill="#000"/>`);
+moe+=`<g transform="translate(64 20)"><rect x="716" y="850" width="96" height="62" fill="#b9864f"/><rect x="722" y="856" width="84" height="50" fill="#8a5e33"/>`+carrot(732,872,-8)+carrot(740,890,6)+carrot(752,880,-2);
+for(let i=0;i<5;i++)moe+=`<path d="M${716+i*24} 850v62" stroke="#d9a868" stroke-width="2"/>`;moe+=`</g>`;
 moe+=carrot(712,690,30)+carrot(724,708,40)+`<g id="ov-ernte" style="opacity:0;transition:opacity 1s">${carrot(744,866,4)+carrot(728,882,-10)+carrot(760,896,8)+carrot(736,900,-4)+carrot(770,868,-14)+carrot(690,930,20)+carrot(660,918,-30)+carrot(700,948,6)}</g>`;
+/* Gartentor: steht offen, die Möhrenkiste hält es auf */
+{shadow(`<rect x="776" y="884" width="10" height="82" fill="#000"/>`);
+ moe+=`<rect x="769" y="880" width="9" height="84" rx="2" fill="#f4ecd6"/><path d="M773.5 884v76" stroke="#d9cba6" stroke-width="2"/>${[888,900,912,924,936,948,958].map(y=>C(773.5,y,2.6,"#fbf8ee")).join("")}<path d="M770 962h7" stroke="#6e4a28" stroke-width="3"/>`;}
 shadow(`<ellipse cx="380" cy="935" rx="26" ry="16" fill="#000"/>`);
 moe+=`<g><ellipse cx="370" cy="928" rx="24" ry="15" fill="#3f7fa8"/><ellipse cx="366" cy="925" rx="16" ry="9" fill="#5fa0c8"/><path d="M394 928l26 -14" stroke="#3f7fa8" stroke-width="6" stroke-linecap="round"/><path d="M350 916q20 -22 40 0" stroke="#2c5f80" stroke-width="4" fill="none"/></g>`;
 
@@ -442,6 +437,9 @@ let hedge='';
 for(const [a,b] of [[-20,770],[870,1620]]){shadow(`<rect x="${a+10}" y="972" width="${b-a}" height="40" fill="#000"/>`);hedge+=`<rect x="${a}" y="958" width="${b-a}" height="60" rx="26" fill="#2b5a2a"/>`;for(let x=a+20;x<b;x+=34)hedge+=C(x+r()*8,968+r()*10,16,'#3d7a35')+C(x-4,964,7,'#6aa649')}
 shadow(`<rect x="886" y="930" width="130" height="14" fill="#000"/>`);
 hedge+=`<rect x="900" y="910" width="6" height="40" fill="#7a4f2a"/><rect x="996" y="910" width="6" height="40" fill="#7a4f2a"/><rect x="884" y="896" width="134" height="34" rx="4" fill="#e2b679"/><text x="951" y="918" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#5a3a1f">Marcels Garten</text>`;
+{let g='';for(const x of [772,868]){shadow(`<rect x="${x-4}" y="962" width="14" height="14" fill="#000"/>`);g+=`<rect x="${x-8}" y="956" width="16" height="16" rx="2" fill="#7a4f2a"/><rect x="${x-5}" y="959" width="10" height="10" rx="1" fill="#9b6a3a"/>`}
+ g+=`<path d="M772 964Q820 950 868 964" stroke="#8a5e33" stroke-width="4" fill="none"/>`;for(let k=0;k<11;k++){const t=k/10,x=772+96*t,y=964-28*t*(1-t)*2;g+=C(x+(k%2?3:-3),y+(k%2?-4:4),5,k%3?'#3d7a35':'#5fa046')+(k%3===1?C(x,y,3.2,'#f5a9c2')+C(x,y,1.2,'#ffd25a'):'')}
+ hedge+=g}
 let flowers='';for(let i=0;i<120;i++){const x=r()*1600,y=r()*1000;if(nearPath(x,y,40)||inNo(x,y))continue;flowers+=C(x,y,2+r()*1.6,['#ffd25a','#fbf4df','#f39066','#c9a0e8'][i%4])}
 let grass='';for(let i=0;i<500;i++){const x=r()*1600,y=r()*1000;grass+=`<path d="M${f(x)} ${f(y)}l${f(r()*4-2)} -6" stroke="${r()<.5?'#5f8c30':'#9cc65a'}" stroke-width="1.6" stroke-linecap="round"/>`}
 
@@ -952,7 +950,7 @@ if(!ok()&&!MINI)setTimeout(()=>{if(!flyerSeen)openFlyer()},reduced?0:600);
 document.getElementById('fs').addEventListener('click',()=>toggleFull());
 const lg=document.createElement('aside');lg.className='legend';lg.id='legend';lg.setAttribute('aria-label','Legende');
 lg.innerHTML='<div class="lgh"><span class="k"><b>Legende</b></span><button class="btn" type="button" id="lgx">Schließen ×</button></div>';
-document.querySelectorAll('section.why,section.list').forEach(s=>lg.appendChild(s));stage.appendChild(lg);
+document.querySelectorAll('section.list').forEach(s=>lg.appendChild(s));stage.appendChild(lg);
 const lgb=document.getElementById('lgb');
 function toggleLegend(on){on=on??!lg.classList.contains('on');lg.classList.toggle('on',on);lgb.setAttribute('aria-expanded',on);lgb.textContent=on?'Legende ausblenden':'Legende';if(on)hov(null)}
 lgb.addEventListener('click',()=>toggleLegend());document.getElementById('lgx').addEventListener('click',()=>toggleLegend(false));

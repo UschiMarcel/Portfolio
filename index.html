@@ -235,7 +235,12 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 @media (max-width:760px){ .spteaser{grid-column:1/-1} }
 .spiel iframe{display:block;width:100%;height:760px;border:0;background:var(--paper)}
 .spiel iframe.gfull{position:fixed;inset:0;width:100vw;height:100vh!important;z-index:1000;margin:0}
-.gwide{padding-bottom:0}.gwide iframe{height:calc(100vh - 64px)}
+.gwide{padding:0 clamp(16px,7vw,112px) 72px}.gwide iframe{height:calc(100vh - 64px)}
+.gwhy{background:linear-gradient(var(--ink),var(--ink)) var(--gut) 0/calc(100% - 2*var(--gut)) 1px no-repeat;padding-top:14px;padding-bottom:72px;row-gap:12px}
+.gwhy>.label{grid-column:1/4;color:var(--ink)}.gwhy>div{grid-column:4/11}
+.gwhy .big{font-size:clamp(22px,2.4vw,34px);font-weight:500;line-height:1.1;letter-spacing:-.03em;margin:0 0 16px;color:var(--ink);text-wrap:balance}.gwhy .big span{color:var(--ink-3)}
+.gwhy p{margin:0 0 12px;font-size:17px;line-height:1.55;color:var(--ink-2);max-width:64ch}
+@media(max-width:760px){.gwhy>.label,.gwhy>div{grid-column:1/-1}.gwhy{padding-bottom:48px}}
 .gmini{display:block;width:100%;height:420px;border:0;background:#6f9a37}
 .demo{grid-column:1/-1;margin:20px 0 0;display:flex;flex-direction:column;gap:8px}
 .dframe{border:var(--rule);background:#4C5160}
@@ -1150,6 +1155,14 @@ function viewGarten(slug){
   return `<section class="wrap g12 phead">
       <h2 class="ptitle" id="h-main" tabindex="-1">Marcels Garten ${blob("kamm","b-title drag")}</h2>
       <p class="lead">Gärtnern ist mein kreativer Ausgleich, Gestalten mein Beruf. Hier wächst beides zusammen: spielbare Demos meiner Skripte und Animationen.</p>
+    </section>
+    <section class="wrap g12 gwhy" aria-labelledby="why-h">
+      <span class="label" id="why-h">Warum ein Garten?</span>
+      <div>
+        <p class="big">Im letzten Jahr hab ich die Gartenarbeit für mich entdeckt. <span>Sie ist mein kreativer Ausgleich geworden.</span></p>
+        <p>Draußen in der Erde arbeiten, Dinge wachsen sehen, Beete planen – das tut mir genauso gut wie gestalten und animieren. Mit diesem kleinen Projekt bringe ich meine zwei Leidenschaften zusammen: Ich hole meinen Garten auf meine Website.</p>
+        <p>Jedes Beet ist eine spielbare Demo meiner Skripte, gewachsen aus meinem Arbeitsalltag. Schau dich um, probier dich aus – und komm ruhig wieder, hier wächst immer etwas nach.</p>
+      </div>
     </section>
     <section class="spiel gwide"><iframe id="spielFrame" src="tools/garten.html${slug?"#"+encodeURIComponent(slug):""}" title="Marcels Garten: spielbare Demos meiner Skripte" allow="fullscreen"></iframe></section>`;
 }
