@@ -188,7 +188,7 @@ button.lnk{border:0;background:none;padding:0;cursor:pointer;min-height:auto;dis
 @media(max-width:760px){.zoomed~.mcard{display:block}}
 </style>
 <section class="stage" id="stage" aria-label="Marcels Garten, Gesamtansicht">
-  <svg id="sc" viewBox="0 0 1600 1000" preserveAspectRatio="none" role="img" aria-label="Illustrierter Garten von oben mit Wald, Möhrenbeet, Baumschule und Kräuterrunde"></svg>
+  <svg id="sc" viewBox="0 0 1600 1000" preserveAspectRatio="none" role="img" aria-label="Illustrierter Garten von oben mit Wiese, Möhrenbeet, Baumschule und Kräuterrunde"></svg>
   <div class="iso" id="iso"></div>
   <div class="grain"></div>
   <div class="hud" id="hud" aria-live="polite"></div>
@@ -252,7 +252,7 @@ body.mini .why{display:none}
 <script>
 {
 const AREAS=[
- {id:'wald',n:'01',name:'Der Wald',tool:'Suchen & Ersetzen · 4 Runden',text:'Auf dem Acker am Waldrand grasen Berta und Otto – und fladen alles voll. Räum auf, säe Wildblumen und mach Runde für Runde eine Wiese daraus.',status:'Spielbar',href:'https://claude.ai/artifact/Bxsqj2AqNSJ3jpbjtQDB9V',box:[20,430,420,330],pin:[210,488]},
+ {id:'wald',n:'01',name:'Die Wiese',tool:'Suchen & Ersetzen · 4 Runden',text:'Auf der Weide am Waldrand grasen Berta und Otto – und fladen alles voll. Räum auf, säe Wildblumen und mach Runde für Runde eine Wiese daraus.',status:'Spielbar',href:'https://claude.ai/artifact/Bxsqj2AqNSJ3jpbjtQDB9V',box:[20,430,420,330],pin:[210,488]},
  {id:'moehren',n:'02',name:'Das Möhrenbeet',tool:'Animation · Timing, Easing, Versatz',text:'Möhren, Radieschen, Erdbeeren: Jede Ernte braucht ihre eigene Bewegung. Probier aus, vergleich mit der Vorgabe und sieh den Unterschied.',status:'Spielbar',box:[350,590,470,330],pin:[540,632]},
  {id:'tisch',n:'03',name:'Der Pflanztisch',tool:'Animation · Challenge & frei animieren',text:'Die Baumschule junior: Hier ziehst du deine ersten Animationen vor. Triff den Rhythmus einer Vorlage oder animier ganz frei.',status:'Spielbar',box:[850,195,240,170],pin:[960,232]},
  {id:'schule',n:'04',name:'Die Baumschule',tool:'After-Effects-Grundkurs',text:'Der Grundkurs für meine Kolleg:innen. Jede Lektion lässt neben dem Gewächshaus einen Baum wachsen.',status:'Noch keine Lektion',box:[990,70,560,360],pin:[1130,140]},
@@ -892,7 +892,7 @@ function meadow(){const v=G.done/LV.length,w=iso.querySelector('#wiese');if(w)w.
 function setLevel(L){const l=LV[L],now=performance.now();
   Object.assign(G,{lv:L,hand:0,spawned:0,free:false,lvDone:false,target:l.seed,nextSpawn:now+5000});G.cows.forEach((c,i)=>c.nextDrop=now+3500+i*2400);
   if(L>0)for(let j=0;j<l.n;j++){const p=spot();if(p)addItem(l.obj,p,reduced?0:j*70)}
-  hud.querySelector('#ghd').innerHTML=`Der Wald · Runde ${L+1}/${LV.length} · Demo für Smartobjekt Text Find &amp; Replace`;
+  hud.querySelector('#ghd').innerHTML=`Die Wiese · Runde ${L+1}/${LV.length} · Demo für Smartobjekt Text Find &amp; Replace`;
   hud.querySelector('#glv').innerHTML=LV.map((x,i)=>`<span class="${i<L?'done':i===L?'now':''}">${x.short}</span>`).join('');
   hud.querySelector('#gins').textContent=l.intro;hud.querySelector('#gq').value=l.name;hud.querySelector('#gmsg').innerHTML='';hud.querySelector('#gping').textContent='';
   segUpd();meadow();stat();preview()}
