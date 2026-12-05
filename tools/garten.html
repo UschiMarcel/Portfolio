@@ -42,7 +42,7 @@ a{color:inherit}:focus-visible{outline:3px solid var(--ink);outline-offset:2px;b
 @media(hover:none){.pin span{max-width:200px}}
 .zoomed .pin{opacity:0;pointer-events:none}
 .tip{position:absolute;width:280px;transform:translate(-50%,calc(-100% - 58px));padding:14px 16px;background:#F3EEE3;color:#151412;border:1px solid #151412;pointer-events:none;opacity:0;transition:opacity .2s;font-size:14px;line-height:1.45}
-.tip.on{opacity:1}.tip p{margin:6px 0 8px;color:#4A463E}.tip .k{color:#6E685C}.tip .k b{color:#151412}
+.tip.on{opacity:1}.tip.below{transform:translate(-50%,22px)}.tip p{margin:6px 0 8px;color:#4A463E}.tip .k{color:#6E685C}.tip .k b{color:#151412}
 .tip h3{margin:2px 0 0;font-size:19px;font-weight:600;letter-spacing:-.02em}
 .card{position:absolute;left:24px;bottom:24px;width:min(400px,calc(100% - 48px));padding:20px 22px 22px;background:#F3EEE3;color:#151412;border:1px solid #151412;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s,transform .35s}
 .zoomed .card{opacity:1;transform:none;pointer-events:auto}
@@ -51,12 +51,19 @@ a{color:inherit}:focus-visible{outline:3px solid var(--ink);outline-offset:2px;b
 .card .acts{display:flex;flex-wrap:wrap;gap:8px}
 .card .btn{border-color:#151412;color:#151412}.card .btn:hover,.card .btn.pri{background:#151412;color:#F3EEE3}
 .meta2{display:flex;gap:18px;flex-wrap:wrap;padding:10px 0 14px;margin-bottom:14px;border-bottom:1px solid #DED5C1}
-.back{position:absolute;top:16px;left:16px;opacity:0;pointer-events:none;transition:opacity .3s;background:#F3EEE3!important;color:#151412!important;border-color:#151412!important}
-.back:hover{background:#151412!important;color:#F3EEE3!important}
-.zoomed .back{opacity:1;pointer-events:auto}
+.ctl{position:absolute;top:16px;left:16px;display:flex;gap:8px;z-index:4}
+.back,.fsb{background:#F3EEE3!important;color:#151412!important;border-color:#151412!important}.back{display:none}
+.back:hover,.fsb:hover{background:#151412!important;color:#F3EEE3!important}
+.zoomed .back{display:inline-flex}
 .tip,.pin,.card,.back{z-index:2}
 @media(max-width:760px){.stage{aspect-ratio:4/3}.tip{display:none}.card{position:static;width:auto;border:0;border-top:1px solid #151412;display:none}.zoomed+.mcard{display:block}}
 .mcard{display:none}
+body.full .stage{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;max-height:none;z-index:40;border:0}
+body.full .list,body.full .mcard{display:none}
+@media(max-width:760px){body.full #mhud{position:fixed;left:0;right:0;bottom:0;max-height:48vh;overflow:auto;z-index:41;background:var(--paper);padding:0 12px 12px}body.full .stage.iso-on{height:52vh}}
+body.mini .ctl,body.mini .list,body.mini .tip .k:last-child{display:none}
+body.mini .stage{aspect-ratio:16/7;border:0}
+@media(max-width:760px){body.mini .stage{aspect-ratio:3/2}}
 .les{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid #151412}
 .les li{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #DED5C1;font-size:13.5px}
 .les i{height:6px;border:1px solid #151412}.les i b{display:block;height:100%;background:#151412}.les .k{text-align:right}
@@ -173,7 +180,7 @@ button.lnk{border:0;background:none;padding:0;cursor:pointer;min-height:auto;dis
   <div class="hud" id="hud" aria-live="polite"></div>
   <div id="pins"></div>
   <div class="tip" id="tip" aria-hidden="true"></div>
-  <button class="btn back" id="back" type="button">← Zurück zum Garten</button>
+  <div class="ctl"><button class="btn back" id="back" type="button">← Zurück zum Garten</button><button class="btn fsb" id="fs" type="button" aria-pressed="false">Vollbild</button></div>
   <div class="card" id="card" aria-live="polite"></div>
   <div class="fw" id="fw" hidden>
     <div class="flyer" role="dialog" aria-modal="true" aria-labelledby="fh">
@@ -654,7 +661,10 @@ const A=()=>stage.clientWidth/stage.clientHeight;
 function fit(b,cover){let [x,y,w,h]=b;const a=A(),cxx=x+w/2,cyy=y+h/2;
   if(cover){if(w/h>a)w=h*a;else h=w/a}else{w*=1.25;h*=1.25;if(w/h>a)h=w/a;else w=h*a}
   x=cxx-w/2;y=cyy-h/2;if(w<=1600)x=Math.max(0,Math.min(1600-w,x));if(h<=1000)y=Math.max(0,Math.min(1000-h,y));return[x,y,w,h]}
-const over=()=>fit([0,0,1600,1000],true);
+const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.body.classList.add('mini');
+let drift=0;const over=()=>{const v=fit(MINI?[0,110,1600,700]:[0,0,1600,1000],true);if(MINI)v[0]+=drift;return v};
+function toggleFull(on){on=on??!document.body.classList.contains('full');document.body.classList.toggle('full',on);const b=document.getElementById('fs');b.textContent=on?'Vollbild beenden':'Vollbild';b.setAttribute('aria-pressed',on);if(parent!==window)parent.postMessage({gartenFull:on},'*')}
+const goOut=id=>{if(parent!==window)parent.postMessage({gartenGo:id},'*');else location.href='garten.html#'+id};
 function setVB(v){vb=v;sc.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));place()}
 function place(){const W=stage.clientWidth,H=stage.clientHeight;
   pins.querySelectorAll('.pin').forEach(p=>{const a=AREAS.find(q=>q.id===p.dataset.id);p.style.left=((a.pin[0]-vb[0])/vb[2]*W)+'px';p.style.top=((a.pin[1]-vb[1])/vb[3]*H)+'px'})}
@@ -664,7 +674,7 @@ function hov(id){document.querySelectorAll('.area').forEach(g=>g.classList.toggl
   const a=AREAS.find(q=>q.id===id);if(!a||cur||mob()){tip.classList.remove('on');return}
   const W=stage.clientWidth,H=stage.clientHeight;let x=(a.pin[0]-vb[0])/vb[2]*W,y=(a.pin[1]-vb[1])/vb[3]*H;x=Math.max(156,Math.min(W-156,x));
   tip.innerHTML=`<span class="k">${a.tool}</span><h3>${a.name}</h3><p>${a.text}</p><div class="tsk"><span class="k">Demo für</span> <b>${snames(a)}</b></div><span class="k">Klicken zum Reinzoomen →</span>`;
-  tip.style.left=x+'px';tip.style.top=Math.max(y,230)+'px';tip.classList.add('on')}
+  tip.style.left=x+'px';tip.style.top=y+'px';tip.classList.toggle('below',y-tip.offsetHeight-58<8);tip.classList.add('on')}
 
 /* Spielzustand */
 let G=null;
@@ -806,8 +816,8 @@ function leave(quick){if(!cur)return;const id=cur;cur=null;clearTimeout(isoT);
 AREAS.forEach(a=>a.iso=a.id!=='sprache');AREAS[0].status='Spielbar';
 sc.addEventListener('mousemove',e=>{if(cur)return;const h=e.target.closest('.hit');hov(h?h.dataset.id:null)});
 sc.addEventListener('mouseleave',()=>hov(null));
-sc.addEventListener('click',e=>{if(e.target.closest('.hit-gate'))return openFlyer();const h=e.target.closest('.hit');if(!cur&&h)enter(h.dataset.id)});
-pins.addEventListener('click',e=>{const p=e.target.closest('.pin');if(p)enter(p.dataset.id)});
+sc.addEventListener('click',e=>{if(MINI){const h=e.target.closest('.hit');if(h)goOut(h.dataset.id);return}if(e.target.closest('.hit-gate'))return openFlyer();const h=e.target.closest('.hit');if(!cur&&h)enter(h.dataset.id)});
+pins.addEventListener('click',e=>{const p=e.target.closest('.pin');if(p)MINI?goOut(p.dataset.id):enter(p.dataset.id)});
 pins.addEventListener('mouseover',e=>{const p=e.target.closest('.pin');if(p)hov(p.dataset.id)});
 pins.addEventListener('focusin',e=>{const p=e.target.closest('.pin');if(p)hov(p.dataset.id)});
 pins.addEventListener('mouseleave',()=>hov(null));pins.addEventListener('focusout',()=>hov(null));
@@ -816,9 +826,12 @@ iso.addEventListener('keydown',e=>{const g=e.target.closest('.pile');if(g&&(e.ke
 document.getElementById('ol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});enter(b.dataset.id)});
 document.getElementById('back').addEventListener('click',()=>leave());
 document.addEventListener('click',e=>{if(e.target.closest('[data-out]'))leave();else if(e.target.closest('[data-start]'))({wald:startGame,moehren:startMoehren,tisch:openTisch})[G.id]?.();else if(e.target.closest('[data-tclose]'))closeTisch();else if(e.target.closest('[data-again]')){const id=G.id;buildIso(id);id==='wald'?startGame():startMoehren()}else if(e.target.closest('[data-next]')){if(G&&G.lvDone)G.id==='wald'?setLevel(G.lv+1):mLevel(G.lv+1)}else if(e.target.closest('[data-reset]')){const m_=G&&G.id==='moehren';try{localStorage.removeItem(m_?MKEY:KEY)}catch(_){}if(m_)memM=0;else memW=0;ovMeadow();ovBeds();if(G)intro()}else if(e.target.closest('[data-flyer]'))openFlyer();else if(e.target.closest('[data-consent]'))closeFlyer(e.target.closest('[data-consent]').dataset.consent);else if(e.target.closest('[data-ghost]')){if(G)ghost()}else if(e.target.closest('[data-pull]')){if(G)mPull()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!fw.hidden)closeFlyer('spaeter');else leave()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!fw.hidden)closeFlyer('spaeter');else if(!cur&&document.body.classList.contains('full'))toggleFull(false);else leave()});
 ovMeadow();ovBeds();ovTrees();
-if(!ok())setTimeout(()=>{if(!flyerSeen)openFlyer()},reduced?0:600);
+if(!ok()&&!MINI)setTimeout(()=>{if(!flyerSeen)openFlyer()},reduced?0:600);
+document.getElementById('fs').addEventListener('click',()=>toggleFull());
+{const h0=location.hash.slice(1);if(!MINI&&h0==='vollbild')setTimeout(()=>toggleFull(true),100);if(!MINI&&AREAS.some(a=>a.id===h0))setTimeout(()=>enter(h0),reduced?0:500)}
+if(MINI&&!reduced){const t0=performance.now();const dr=t=>{drift=Math.sin((t-t0)/9000)*60;if(!cur)setVB(over());requestAnimationFrame(dr)};requestAnimationFrame(dr)}
 if(parent!==window){let lh=0;const post=()=>{const hh=document.documentElement.scrollHeight;if(hh!==lh){lh=hh;parent.postMessage({spielHeight:hh},'*')}};new ResizeObserver(post).observe(document.body);post()}
 const ro=new ResizeObserver(()=>{setVB(cur?fit(AREAS.find(q=>q.id===cur).box,false):over());if(G)mountHud()});ro.observe(stage);
 
