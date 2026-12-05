@@ -110,6 +110,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 .tl .ruler .t span{position:absolute;top:10px;transform:translateX(-50%);color:var(--ink-3)}
 .tl .vs{position:absolute;top:3px;bottom:3px;background:rgba(205,244,67,.55);border-left:1.5px dashed var(--ink);border-right:1.5px dashed var(--ink)}
 .tl .vs b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 9.5px/1 var(--mono);white-space:nowrap}
+.tl .acc{position:absolute;top:50%;transform:translateY(-50%);font:600 9.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);white-space:nowrap}
 .tl .fade{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(110,104,92,.12) 4px 8px)}
 /* Sandkasten-Zeitleiste: Balken ziehen */
 .tl.edit .r.sel{background:rgba(205,244,67,.32)}
@@ -218,12 +219,12 @@ const LANGS = {DE:"PLATZHALTER", FR:"ESPACE RÉSERVÉ", IT:"SEGNAPOSTO", EN:"PLA
 /* nur breite Formate: so bleibt zwischen Kreisen, Text und Viertel immer Luft */
 const FORMATS = [[970,250],[1200,400],[1150,300],[960,300]];
 const LOOP = 72, FPS = 24, FIRST = 4, OUT = 8;   // Loop 3 s, die letzten 8 Frames blenden aus
-const LAYERS = [{k:"ring", n:"Kreis"},{k:"dot", n:"Fläche"},{k:"text", n:"Text"},{k:"q", n:"Viertel"}];
-const SWATCH = (s,k) => SCHEMES[s][{ring:"ring",dot:"dot",text:"tx",q:"q"}[k]];
+/* Ebenen haben in jedem Motiv dieselben Schlüssel: a und b links, Text in der Mitte, c rechts */
+const KEYS = ["a","b","text","c"];
 const ORDERS = {
-  lr:{l:"Links → rechts", o:["ring","dot","text","q"]},
-  rl:{l:"Rechts → links", o:["q","text","dot","ring"]},
-  ai:{l:"Außen → innen",  o:["ring","q","dot","text"]}
+  lr:{l:"Links → rechts", o:["a","b","text","c"]},
+  rl:{l:"Rechts → links", o:["c","text","b","a"]},
+  ai:{l:"Außen → innen",  o:["a","c","b","text"]}
 };
 const CURVES = {
   lin:{l:"Linear",         f:p=>p},
@@ -233,39 +234,76 @@ const CURVES = {
 };
 const MOTIONS = {
   scale:{l:"Skalieren"}, fade:{l:"Einblenden"}, up:{l:"Von unten"}, down:{l:"Von oben"},
-  left:{l:"Von links"}, right:{l:"Von rechts"}, spin:{l:"Drehen"}, draw:{l:"Zeichnen", only:"ring"}
+  left:{l:"Von links"}, right:{l:"Von rechts"}, spin:{l:"Drehen"}, draw:{l:"Zeichnen", stroke:true}
 };
+
+/* ---------- Motive: alle im Platzhalter-Stil, alle im selben Raster ----------
+   Jede Form wird relativ zu ihrem Ankerpunkt gezeichnet (Skalieren und Drehen
+   passieren um diesen Punkt). h = Bannerhöhe, R = Breite der rechten Zone. */
+const grad = (ctx, s, r) => { const g = ctx.createRadialGradient(-r*.35, -r*.4, r*.05, 0, 0, r); g.addColorStop(0, s.hi); g.addColorStop(1, s.dot); return g; };
+const lgrad = (ctx, s, x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0,y0,x1,y1); g.addColorStop(0, s.hi); g.addColorStop(1, s.dot); return g; };
+function rrect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+/* Linie, die sich beim „Zeichnen“ nach und nach aufbaut */
+function strokeSweep(ctx, len, sweep){ if (sweep < 1) ctx.setLineDash([len*Math.max(0,sweep), len*2]); ctx.stroke(); ctx.setLineDash([]); }
+const MOTIVES = {
+  kreise:{l:"Kreise", n:{a:"Kreis", b:"Fläche", c:"Viertel"}, col:{a:"ring", b:"dot", c:"q"}, stroke:["a"],
+    anchor:(h,w,R) => ({a:[.34*h,.5*h], b:[.62*h,.5*h], c:[w-R,h]}),
+    a:(ctx,h,s,sw)=>{ ctx.strokeStyle = s.ring; ctx.beginPath(); ctx.arc(0,0,.38*h,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,sw)); ctx.stroke(); },
+    b:(ctx,h,s)=>{ const r=.36*h; ctx.fillStyle = grad(ctx,s,r); ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill(); },
+    c:(ctx,h,s,sw,R)=>{ ctx.fillStyle = s.q; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,-Math.PI/2,0); ctx.closePath(); ctx.fill(); }},
+  kapseln:{l:"Kapseln", n:{a:"Kapsel", b:"Block", c:"Dreieck"}, col:{a:"ring", b:"dot", c:"q"}, stroke:["a"],
+    anchor:(h,w,R) => ({a:[.33*h,.5*h], b:[.7*h,.56*h], c:[w,h]}),
+    a:(ctx,h,s,sw)=>{ ctx.strokeStyle = s.ring; rrect(ctx,-.15*h,-.38*h,.3*h,.76*h,.15*h); strokeSweep(ctx, 1.9*h, sw); },
+    b:(ctx,h,s)=>{ ctx.fillStyle = lgrad(ctx,s,-.25*h,-.31*h,.25*h,.31*h); rrect(ctx,-.25*h,-.31*h,.5*h,.62*h,.06*h); ctx.fill(); },
+    c:(ctx,h,s,sw,R)=>{ ctx.fillStyle = s.q; ctx.beginPath(); ctx.moveTo(-R,0); ctx.lineTo(0,0); ctx.lineTo(0,-R*1.05); ctx.closePath(); ctx.fill(); }},
+  raster:{l:"Raster", n:{a:"Punkte", b:"Quadrat", c:"Halbkreis"}, col:{a:"ring", b:"ring", c:"q"}, stroke:["b"],
+    anchor:(h,w,R) => ({a:[.34*h,.5*h], b:[.68*h,.5*h], c:[w,.5*h]}),
+    a:(ctx,h,s)=>{ ctx.fillStyle = s.ring; for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++){ ctx.beginPath(); ctx.arc(i*.19*h, j*.19*h, .045*h, 0, Math.PI*2); ctx.fill(); } },
+    b:(ctx,h,s,sw)=>{ ctx.fillStyle = lgrad(ctx,s,-.28*h,-.28*h,.28*h,.28*h); ctx.globalAlpha *= .55; ctx.fillRect(-.28*h,-.28*h,.56*h,.56*h); ctx.globalAlpha /= .55;
+      ctx.strokeStyle = s.ring; ctx.beginPath(); ctx.rect(-.28*h,-.28*h,.56*h,.56*h); strokeSweep(ctx, 2.24*h, sw); },
+    c:(ctx,h,s,sw,R)=>{ const r = .5*h; ctx.fillStyle = s.q; ctx.beginPath(); ctx.arc(0,0,r,Math.PI/2,Math.PI*1.5); ctx.closePath(); ctx.fill(); }},
+  welle:{l:"Welle", n:{a:"Welle", b:"Punkt", c:"Streifen"}, col:{a:"ring", b:"dot", c:"q"}, stroke:["a"],
+    anchor:(h,w,R) => ({a:[.52*h,.56*h], b:[.74*h,.3*h], c:[w-R/2,.5*h]}),
+    a:(ctx,h,s,sw)=>{ ctx.strokeStyle = s.ring; ctx.lineWidth *= 1.6; ctx.lineCap = "round"; ctx.beginPath();
+      for (let i=0;i<=60;i++){ const x = -.44*h + i/60*.88*h, y = Math.sin(i/60*Math.PI*4)*.15*h; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } strokeSweep(ctx, 1.75*h, sw); },
+    b:(ctx,h,s)=>{ const r=.17*h; ctx.fillStyle = grad(ctx,s,r); ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill(); },
+    c:(ctx,h,s,sw,R)=>{ ctx.fillStyle = s.q; ctx.rotate(-.35); for (let i=0;i<4;i++){ const x = -R*.48 + i*R*.3; ctx.fillRect(x, -.7*h, R*.14, 1.4*h); } }},
+  bogen:{l:"Bogen", n:{a:"Bogen", b:"Sonne", c:"Treppe"}, col:{a:"ring", b:"dot", c:"q"}, stroke:["a"],
+    anchor:(h,w,R) => ({a:[.54*h,.92*h], b:[.54*h,.92*h], c:[w,h]}),
+    a:(ctx,h,s,sw)=>{ ctx.strokeStyle = s.ring; ctx.lineWidth *= 2.4; ctx.beginPath(); ctx.arc(0,0,.42*h,Math.PI,Math.PI+Math.PI*Math.min(1,sw)); ctx.stroke(); },
+    b:(ctx,h,s)=>{ const r=.25*h; ctx.fillStyle = grad(ctx,s,r); ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill(); },
+    c:(ctx,h,s,sw,R)=>{ ctx.fillStyle = s.q; ctx.fillRect(-R,-.2*h,R,.2*h); ctx.fillRect(-R*.66,-.42*h,R*.66,.22*h); ctx.fillRect(-R*.33,-.64*h,R*.33,.22*h); }}
+};
+const MOTIVE_KEYS = Object.keys(MOTIVES);
+const layersOf = m => KEYS.map(k => ({k, n: k==="text" ? "Text" : MOTIVES[m].n[k]}));
+const SWATCH = (sch, m, k) => SCHEMES[sch][k==="text" ? "tx" : MOTIVES[m].col[k]];
+const canDraw = (m, k) => MOTIVES[m].stroke.includes(k);
 
 /* Raster: jedes Element hat seine eigene Zone mit Sicherheitsabstand.
    Bewegungen werden auf die Zone beschnitten, so kann nichts ins Nachbarelement laufen. */
 function layout(W, H){
   const h = H, w = W, gap = .12*h;
-  const R = .58*h;                                  // Viertelkreis
-  const A = {x:0, y:0, w:1.08*h, h};                // Kreis + Fläche (Überschwingen eingerechnet)
-  const C = {x:w-R, y:0, w:R, h};                   // Viertel
-  const B = {x:A.w+gap, y:0, w:Math.max(10, C.x-gap-(A.w+gap)), h}; // Text
-  return {
-    A, B, C, R,
-    ring:{cx:.34*h, cy:.5*h, r:.38*h},
-    dot:{cx:.62*h, cy:.5*h, r:.36*h},
-    q:{cx:w-R, cy:h, r:R}
-  };
+  const R = .58*h;
+  const A = {x:0, y:0, w:1.08*h, h};                                   // a + b, Überschwingen eingerechnet
+  const C = {x:w-R, y:0, w:R, h};                                      // c
+  const B = {x:A.w+gap, y:0, w:Math.max(10, C.x-gap-(A.w+gap)), h};    // Text
+  return {A, B, C, R};
 }
-const ZONE = {ring:"A", dot:"A", text:"B", q:"C"};
+const ZONE = {a:"A", b:"A", text:"B", c:"C"};
 
 function drawBanner(ctx, W, H, b, t, anim){
-  const s = SCHEMES[b.scheme], L = layout(W, H), h = H;
+  const s = SCHEMES[b.scheme], L = layout(W, H), h = H, M = MOTIVES[b.motive||"kreise"];
+  const anc = M.anchor(h, W, L.R);
   ctx.save();
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle = s.bg; ctx.fillRect(0,0,W,H);
   const fade = anim ? clamp((LOOP - t)/OUT, 0, 1) : 1;
-  const order = ["q","dot","ring","text"];
-  for (const k of order){
+  for (const k of ["c","b","a","text"]){
     const a = anim ? anim[k] : null;
     let p = 1, e = 1, motion = a ? a.motion : "scale";
     if (a){ p = clamp((t - a.start)/a.dur, 0, 1); e = p<=0 ? 0 : CURVES[a.curve].f(p); }
     if (p <= 0) continue;
-    if (motion === "draw" && k !== "ring") motion = "scale";
+    if (motion === "draw" && !M.stroke.includes(k)) motion = "scale";
     const z = L[ZONE[k]];
     ctx.save();
     ctx.beginPath(); ctx.rect(z.x, z.y, z.w, z.h); ctx.clip();   // Sicherheitszone
@@ -283,17 +321,10 @@ function drawBanner(ctx, W, H, b, t, anim){
     }
     ctx.globalAlpha = clamp(alpha,0,1);
     ctx.translate(dx, dy);
-    if (k === "ring"){
-      const g = L.ring; ctx.translate(g.cx,g.cy); ctx.rotate(rot); ctx.scale(sc,sc);
-      ctx.strokeStyle = s.ring; ctx.lineWidth = Math.max(1, h*.008)/Math.max(sc,.2);
-      ctx.beginPath(); ctx.arc(0, 0, g.r, -Math.PI/2, -Math.PI/2 + Math.PI*2*Math.min(1,sweep)); ctx.stroke();
-    } else if (k === "dot"){
-      const g = L.dot; ctx.translate(g.cx,g.cy); ctx.rotate(rot); ctx.scale(sc,sc);
-      const gr = ctx.createRadialGradient(-g.r*.35, -g.r*.4, g.r*.05, 0, 0, g.r); gr.addColorStop(0, s.hi); gr.addColorStop(1, s.dot);
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, g.r, 0, Math.PI*2); ctx.fill();
-    } else if (k === "q"){
-      const g = L.q; ctx.translate(g.cx,g.cy); ctx.rotate(rot); ctx.scale(sc,sc);
-      ctx.fillStyle = s.q; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, g.r, -Math.PI/2, 0); ctx.closePath(); ctx.fill();
+    if (k !== "text"){
+      const [ax, ay] = anc[k]; ctx.translate(ax, ay); ctx.rotate(rot); ctx.scale(sc, sc);
+      ctx.lineWidth = Math.max(1, h*.008)/Math.max(sc,.2);
+      M[k](ctx, h, s, sweep, L.R);
     } else {
       const label = LANGS[b.lang], pad = .04*h, maxW = z.w - 2*pad;
       let fs = .1*h; const font = px => `700 ${px}px ui-monospace,"SF Mono",Menlo,Consolas,monospace`;
@@ -346,6 +377,11 @@ const rankOf = s => { let i=0; RANKS.forEach((r,k)=>{ if (s>=r[0]) i=k; }); retu
 const DURS = {6:{l:"Kurz · 6f"}, 10:{l:"Mittel · 10f"}, 16:{l:"Lang · 16f"}};
 const UNLOCK = {order:2, curve:3, motion:4, dur:6};
 const CH_MOTIONS = ["scale","fade","up","left"];
+const PER_MOTIVE = 3;   // alle 3 Runden ein neues Motiv
+const motiveOf = n => MOTIVE_KEYS[Math.floor((n-1)/PER_MOTIVE) % MOTIVE_KEYS.length];
+const isBonus = n => n % 5 === 0;
+const unlockedMotives = () => Math.min(MOTIVE_KEYS.length, Math.floor((Math.max(1,S.job)-1)/PER_MOTIVE)+1);
+const motiveRound = m => MOTIVE_KEYS.indexOf(m)*PER_MOTIVE + 1;
 const KEY = "mr-spielplatz-anim";
 let S = {score:0, job:1, streak:0, best:0};
 try{ const x = JSON.parse(localStorage.getItem(KEY)||"null"); if (x && typeof x.score==="number") S = Object.assign(S, x); }catch(e){}
@@ -353,7 +389,9 @@ const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e
 let JOB = null;
 
 function toAnim(p){ const o = ORDERS[p.order].o, a = {};
-  LAYERS.forEach(L => { a[L.k] = {start: FIRST + o.indexOf(L.k)*p.offset, dur:+p.dur, curve:p.curve, motion:p.motion}; }); return a; }
+  KEYS.forEach(k => { a[k] = {start: FIRST + o.indexOf(k)*p.offset, dur:+p.dur, curve:p.curve, motion:p.motion}; });
+  if (JOB && JOB.accent) a[JOB.accent.k].motion = JOB.accent.motion;
+  return a; }
 function newJob(){
   const n = S.job, on = k => n >= UNLOCK[k];
   const [w,h] = pick(FORMATS);
@@ -370,7 +408,14 @@ function newJob(){
   if (n === UNLOCK.dur && tg.dur === 10) tg.dur = pick([6,16]);
   // genug Zeit für alle vier Ebenen im Loop
   while (FIRST + 3*tg.offset + tg.dur > LOOP - OUT - 2) tg.offset--;
-  JOB = {n, w, h, banner:{w, h, scheme: pick(Object.keys(SCHEMES)), lang: pick(Object.keys(LANGS))}, target: tg};
+  const motive = motiveOf(n);
+  /* Akzent: eine Ebene bewegt sich anders, in Vorlage und eigenem Banner gleich. Bringt Abwechslung, ohne mehr Regler */
+  let accent = null;
+  if (n >= 2 && Math.random() < .7){
+    const k = pick(KEYS), opts = ["spin","right","down","fade"].concat(canDraw(motive,k) ? ["draw","draw"] : []);
+    accent = {k, motion: pick(opts.filter(m => m !== tg.motion))};
+  }
+  JOB = {n, w, h, motive, accent, banner:{w, h, motive, scheme: pick(Object.keys(SCHEMES)), lang: pick(Object.keys(LANGS))}, target: tg};
 }
 function hud(bump){
   $("hScore").textContent = fmtN(S.score); $("hJob").textContent = S.job;
@@ -394,14 +439,19 @@ function viewIntro(){
         <button class="pick" type="button" id="goC"><b>Challenge →</b><span>Triff den Rhythmus einer Vorlage. Punkte, Ränge, jede Runde ein Stück kniffliger.</span><span class="label">${resume?`Weiter bei Runde ${S.job} · ${fmtN(S.score)} Punkte`:"Runde 1"}</span></button>
         <button class="pick" type="button" id="goS"><b>Sandkasten →</b><span>Bau deine eigene Animation. Jede Ebene frei einstellen, Balken in der Zeitleiste ziehen.</span><span class="label">Ohne Punkte, ohne Vorgaben</span></button>
       </div>
+      <p class="label" style="margin-top:14px">Motive <b>${unlockedMotives()} von ${MOTIVE_KEYS.length}</b> freigeschaltet · ${MOTIVE_KEYS.map((m,i)=> i<unlockedMotives() ? `<b>${esc(MOTIVES[m].l)}</b>` : "?").join(" · ")}</p>
       ${resume?`<p style="margin-top:14px"><button class="btn small" type="button" id="reset">Challenge neu anfangen</button></p>`:""}
     </div>
-    <div class="cv"><canvas id="cvIntro" role="img" aria-label="Beispiel-Banner im Platzhalter-Stil, animiert"></canvas><span class="label"><span>Beispiel · animiert</span><span>Platzhalter</span></span></div>
+    <div class="cv"><canvas id="cvIntro" role="img" aria-label="Beispiel-Banner im Platzhalter-Stil, animiert"></canvas><span class="label"><span>Beispiel · animiert</span><span id="introM">Kreise</span></span></div>
   </div>`;
-  const b = {w:1150,h:300,scheme:"lav",lang:"DE"}, cv = $("cvIntro"), ctx = cv.getContext("2d");
-  const an = {ring:{start:4,dur:12,curve:"out",motion:"draw"}, dot:{start:10,dur:12,curve:"back",motion:"scale"}, text:{start:18,dur:12,curve:"out",motion:"up"}, q:{start:24,dur:14,curve:"back",motion:"spin"}};
-  const t0 = performance.now();
-  const tick = now => { const {W,H} = fitCanvas(cv,b); drawBanner(ctx,W,H,b, still.matches ? LOOP-OUT-1 : ((now-t0)/1000*FPS)%LOOP, an); loopRaf = requestAnimationFrame(tick); };
+  /* Das Beispiel wechselt mit jedem Loop Motiv und Farbe */
+  const b = {w:1150,h:300,scheme:"lav",lang:"DE",motive:"kreise"}, cv = $("cvIntro"), ctx = cv.getContext("2d");
+  const an = {a:{start:4,dur:12,curve:"out",motion:"draw"}, b:{start:10,dur:12,curve:"back",motion:"scale"}, text:{start:18,dur:12,curve:"out",motion:"up"}, c:{start:24,dur:14,curve:"back",motion:"spin"}};
+  const SCH = ["lav","lime","pink","ink","orange"], t0 = performance.now();
+  const tick = now => { const el = Math.max(0,(now-t0)/1000*FPS), i = Math.floor(el/LOOP);
+    b.motive = MOTIVE_KEYS[i % MOTIVE_KEYS.length]; b.scheme = SCH[i % SCH.length];
+    const lab = $("introM"); if (lab && lab.textContent !== MOTIVES[b.motive].l) lab.textContent = MOTIVES[b.motive].l;
+    const {W,H} = fitCanvas(cv,b); drawBanner(ctx,W,H,b, still.matches ? LOOP-OUT-1 : el%LOOP, an); loopRaf = requestAnimationFrame(tick); };
   loopRaf = requestAnimationFrame(tick);
   $("goC").addEventListener("click", () => { if (!JOB) newJob(); viewChallenge(); });
   $("goS").addEventListener("click", viewSandbox);
@@ -409,9 +459,18 @@ function viewIntro(){
   report();
 }
 
+/* kleiner Ausblick, damit man noch eine Runde dranhängt */
+function teaser(nx){
+  const left = PER_MOTIVE - ((nx-1) % PER_MOTIVE);
+  if ((nx-1) % PER_MOTIVE === 0) return `Nächste Runde: neues Motiv <b>${esc(MOTIVES[motiveOf(nx)].l)}</b>`;
+  if (isBonus(nx)) return `Nächste Runde: <b>Bonusrunde</b> mit doppelten Punkten`;
+  const nextM = motiveOf(Math.ceil(nx/PER_MOTIVE)*PER_MOTIVE + 1);
+  return `Noch ${left} Runde${left===1?"":"n"} bis zum Motiv <b>${esc(MOTIVES[nextM].l)}</b>`;
+}
 function viewChallenge(){
   stopLoop(); toTop(); setMode("challenge"); hud();
   const n = JOB.n, on = k => n >= UNLOCK[k], isNew = k => n === UNLOCK[k];
+  const newMotive = n > 1 && (n-1) % PER_MOTIVE === 0 && n <= MOTIVE_KEYS.length*PER_MOTIVE;
   const mine = {offset:6, order:"lr", curve:"out", motion:"scale", dur:10};
   let speed = 1, done = false;
   $("fn").textContent = `banner-${JOB.banner.lang.toLowerCase()}-${JOB.w}×${JOB.h}`;
@@ -422,7 +481,10 @@ function viewChallenge(){
   const parts = ["den Versatz", on("order")&&"die Reihenfolge", on("curve")&&"die Kurve", on("motion")&&"die Bewegung", on("dur")&&"die Dauer"].filter(Boolean);
   const list = parts.length>1 ? parts.slice(0,-1).join(", ")+" und "+parts.at(-1) : parts[0];
   $("stage").innerHTML = `
-    <div class="shead"><div><span class="label">Runde ${n}</span><h3>Triff den Rhythmus der Vorlage.</h3>
+    <div class="shead"><div><span class="label">Runde ${n} · Motiv ${esc(MOTIVES[JOB.motive].l)} · ${((n-1)%PER_MOTIVE)+1} von ${PER_MOTIVE}</span>
+      ${newMotive?`<p class="row" style="margin:8px 0 6px"><span class="flag new">Neues Motiv</span><span class="label"><b>${esc(MOTIVES[JOB.motive].l)}</b> ist jetzt auch im Sandkasten frei</span></p>`:""}
+      ${isBonus(n)?`<p class="row" style="margin:8px 0 6px"><span class="flag">Bonusrunde</span><span class="label">Doppelte Punkte</span></p>`:""}
+      <h3>Triff den Rhythmus der Vorlage.</h3>
       <p>Links läuft die Vorlage, rechts dein Banner. Stell ${list} so ein, dass beide gleich laufen. Kein Zeitdruck, schau so lange zu, wie du willst.</p></div></div>
     <div class="pair">
       <div class="cv"><canvas id="cvA" role="img" aria-label="Vorlage, animiert"></canvas><span class="label"><span><b>Vorlage</b></span><span id="fA">0f</span></span></div>
@@ -447,10 +509,10 @@ function viewChallenge(){
   function drawTL(){
     const am = toAnim(mine), at = toAnim(JOB.target), ord = ORDERS[mine.order].o;
     tl.innerHTML = `<div class="r ruler"><div class="n">Frames</div><div class="t">${[0,12,24,36,48,60].map(f=>`<span style="left:${pct(f)}">${f}f</span>`).join("")}<span class="fade" style="width:${pct(OUT)}"></span><i class="ph" id="ph"></i></div></div>` +
-      LAYERS.map(L => { const a = am[L.k], oi = ord.indexOf(L.k);
+      layersOf(JOB.motive).map(L => { const a = am[L.k], oi = ord.indexOf(L.k);
         const gap = oi>0 && mine.offset>0 ? `<span class="vs" style="left:${pct(a.start-mine.offset)};width:${pct(mine.offset)}">${mine.offset>=3?`<b>${mine.offset}f</b>`:""}</span>` : "";
-        return `<div class="r"><div class="n"><i style="background:${SWATCH(JOB.banner.scheme,L.k)}"></i>${L.n}</div>
-          <div class="t">${gap}<span class="seg-b" style="left:${pct(a.start)};width:${pct(a.dur)}"></span><span class="kf" style="left:${pct(a.start)}"></span><span class="kf" style="left:${pct(a.start+a.dur)}"></span>
+        return `<div class="r"><div class="n"><i style="background:${SWATCH(JOB.banner.scheme,JOB.motive,L.k)}"></i>${L.n}</div>
+          <div class="t">${gap}<span class="seg-b" style="left:${pct(a.start)};width:${pct(a.dur)}"></span>${JOB.accent && JOB.accent.k===L.k ? `<span class="acc" style="left:calc(${pct(a.start+a.dur)} + 10px)">Akzent · ${esc(MOTIONS[JOB.accent.motion].l)}</span>` : ""}<span class="kf" style="left:${pct(a.start)}"></span><span class="kf" style="left:${pct(a.start+a.dur)}"></span>
           ${done?`<span class="kf ghost" style="left:${pct(at[L.k].start)}" title="Vorlage"></span>`:""}</div></div>`; }).join("");
   }
   drawTL();
@@ -486,17 +548,19 @@ function viewChallenge(){
     const pts = Math.round(comp.reduce((s,[w,v])=>s+w*v,0) / comp.reduce((s,[w])=>s+w,0) * 100);
     let bonus = 0;
     if (pts >= 90){ S.streak++; if (S.streak>1) bonus = Math.min(50, 10*(S.streak-1)); } else S.streak = 0;
-    const before = rankOf(S.score), total = pts + bonus;
+    const mult = isBonus(n) ? 2 : 1;
+    const before = rankOf(S.score), total = (pts + bonus) * mult;
     S.score += total; S.job++; S.best = Math.max(S.best, S.score); save(); hud(true);
     const rankUp = rankOf(S.score) > before;
     document.querySelectorAll("#stage .fld.focus").forEach(f=>f.classList.remove("focus"));
-    document.querySelectorAll("#stage .flag").forEach(f=>f.remove());
+    document.querySelectorAll("#stage .ctl .flag").forEach(f=>f.remove());
     $("rOff").disabled = true; $("submit").disabled = true;
     document.querySelectorAll(".ctl .chips button").forEach(b=>b.disabled=true);
     drawTL();
     const [v,c] = pts>=95?["Perfekt",""]:pts>=75?["Sehr gut",""]:pts>=50?["Ganz gut","meh"]:["Knapp daneben","meh"];
     $("res").innerHTML = `<div class="result" role="status">
-      <div><span class="verdict ${c}">${v}</span><p class="why">${fb.join(" ")} Die orangen Rauten zeigen die Starts der Vorlage.${bonus?` <b>Serienbonus +${bonus}.</b>`:""}${rankUp?` <b>Neuer Rang: ${esc(RANKS[rankOf(S.score)][1])}!</b>`:""}</p></div>
+      <div><span class="verdict ${c}">${v}</span><p class="why">${fb.join(" ")} Die orangen Rauten zeigen die Starts der Vorlage.${bonus?` <b>Serienbonus +${bonus}.</b>`:""}${mult>1?` <b>Bonusrunde: doppelte Punkte!</b>`:""}${rankUp?` <b>Neuer Rang: ${esc(RANKS[rankOf(S.score)][1])}!</b>`:""}</p>
+      <p class="label" style="margin-top:8px">${teaser(n+1)}</p></div>
       <div class="row"><span class="pts">+${total}</span><button class="btn primary" type="button" id="nextBtn">Nächste Runde →</button></div></div>`;
     const nb = $("nextBtn"); nb.addEventListener("click", () => { newJob(); viewChallenge(); });
     nb.focus({preventScroll:true}); nb.scrollIntoView({block:"nearest", behavior: still.matches?"auto":"smooth"}); report();
@@ -508,17 +572,21 @@ function viewChallenge(){
    Sandkasten
    ===================================================================== */
 const SB_KEY = "mr-spielplatz-sandkasten";
-const SB_DEFAULT = () => ({scheme:"lav", lang:"DE", fmt:2, sel:"ring",
-  anim:{ring:{start:4,dur:12,curve:"out",motion:"draw"}, dot:{start:10,dur:12,curve:"back",motion:"scale"}, text:{start:18,dur:12,curve:"out",motion:"up"}, q:{start:24,dur:14,curve:"back",motion:"spin"}}});
+const SB_DEFAULT = () => ({scheme:"lav", lang:"DE", fmt:2, sel:"a", motive:"kreise",
+  anim:{a:{start:4,dur:12,curve:"out",motion:"draw"}, b:{start:10,dur:12,curve:"back",motion:"scale"}, text:{start:18,dur:12,curve:"out",motion:"up"}, c:{start:24,dur:14,curve:"back",motion:"spin"}}});
 let SB = SB_DEFAULT();
-try{ const x = JSON.parse(localStorage.getItem(SB_KEY)||"null"); if (x && x.anim && x.anim.ring) SB = Object.assign(SB_DEFAULT(), x); }catch(e){}
+try{ const x = JSON.parse(localStorage.getItem(SB_KEY)||"null"); if (x && x.anim && x.anim.a && MOTIVES[x.motive]) SB = Object.assign(SB_DEFAULT(), x); }catch(e){}
 const sbSave = () => { try{ localStorage.setItem(SB_KEY, JSON.stringify(SB)); }catch(e){} };
 const MAXEND = LOOP - OUT;   // danach blendet der Loop aus
 function fixLayer(a){ a.dur = clamp(Math.round(a.dur), 3, 40); a.start = clamp(Math.round(a.start), 0, MAXEND - a.dur); return a; }
 
 function viewSandbox(){
   stopLoop(); toTop(); setMode("sandkasten");
-  const banner = () => { const [w,h] = FORMATS[SB.fmt]; return {w, h, scheme:SB.scheme, lang:SB.lang}; };
+  if (MOTIVE_KEYS.indexOf(SB.motive) >= unlockedMotives()) SB.motive = "kreise";
+  const banner = () => { const [w,h] = FORMATS[SB.fmt]; return {w, h, scheme:SB.scheme, lang:SB.lang, motive:SB.motive}; };
+  const motChips = () => `<div class="chips" id="cMotiv" role="group">${MOTIVE_KEYS.map((m,i)=> i < unlockedMotives()
+    ? `<button type="button" data-v="${m}" aria-pressed="${m===SB.motive}">${esc(MOTIVES[m].l)}</button>`
+    : `<button type="button" disabled title="Wird in der Challenge ab Runde ${motiveRound(m)} freigeschaltet">? · ab Runde ${motiveRound(m)}</button>`).join("")}</div>`;
   let speed = 1, playing = !still.matches, t = still.matches ? MAXEND : 0;
   const fn = () => { const b = banner(); $("fn").textContent = `sandkasten-${b.lang.toLowerCase()}-${b.w}×${b.h}`; };
   fn();
@@ -526,6 +594,7 @@ function viewSandbox(){
     <div class="shead"><div><span class="label">Sandkasten</span><h3>Bau deine eigene Animation.</h3>
       <p>Wähl eine Ebene, stell Bewegung, Kurve und Timing ein oder zieh die Balken in der Zeitleiste. Jedes Element bleibt in seinem eigenen Bereich, nichts rutscht ins andere.</p></div></div>
     <div class="sbtop">
+      <div class="fld"><span class="label">Motiv</span>${motChips()}</div>
       <div class="fld"><span class="label">Farbe</span><div class="sw" id="sw" role="group" aria-label="Farbe">${Object.entries(SCHEMES).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===SB.scheme}" style="background:${v.bg}" aria-label="${k}" title="${k}"></button>`).join("")}</div></div>
       <div class="fld"><span class="label">Format</span>${chips("cFmt", Object.fromEntries(FORMATS.map((f,i)=>[i,{l:`${f[0]}×${f[1]}`}])), String(SB.fmt))}</div>
       <div class="fld"><span class="label">Sprache</span>${chips("cLang", Object.fromEntries(Object.keys(LANGS).map(k=>[k,{l:k}])), SB.lang)}</div>
@@ -555,8 +624,8 @@ function viewSandbox(){
   const tl = $("tl");
   function drawTL(){
     tl.innerHTML = `<div class="r ruler"><div class="n">Frames</div><div class="t">${[0,12,24,36,48,60].map(f=>`<span style="left:${pct(f)}">${f}f</span>`).join("")}<span class="fade" style="width:${pct(OUT)}" title="Loop blendet aus"></span><i class="ph" id="ph"></i></div></div>` +
-      LAYERS.map(L => { const a = SB.anim[L.k];
-        return `<div class="r${SB.sel===L.k?" sel":""}" data-k="${L.k}"><div class="n" data-k="${L.k}" role="button" tabindex="0" aria-pressed="${SB.sel===L.k}"><i style="background:${SWATCH(SB.scheme,L.k)}"></i>${L.n}</div>
+      layersOf(SB.motive).map(L => { const a = SB.anim[L.k];
+        return `<div class="r${SB.sel===L.k?" sel":""}" data-k="${L.k}"><div class="n" data-k="${L.k}" role="button" tabindex="0" aria-pressed="${SB.sel===L.k}"><i style="background:${SWATCH(SB.scheme,SB.motive,L.k)}"></i>${L.n}</div>
           <div class="t"><span class="blk" data-k="${L.k}" style="left:${pct(a.start)};width:${pct(a.dur)}" title="${L.n}: ziehen zum Verschieben, rechten Rand ziehen für die Dauer"><span>${esc(MOTIONS[a.motion].l)}</span><i class="hd" data-h="1"></i></span></div></div>`; }).join("");
   }
   tl.addEventListener("click", e => { const n = e.target.closest(".n[data-k]"); if (n){ select(n.dataset.k); } });
@@ -585,10 +654,10 @@ function viewSandbox(){
   /* Einstellungen der gewählten Ebene */
   const insp = $("insp");
   function drawInsp(){
-    const L = LAYERS.find(x=>x.k===SB.sel), a = SB.anim[SB.sel];
+    const L = layersOf(SB.motive).find(x=>x.k===SB.sel), a = SB.anim[SB.sel];
     insp.innerHTML = `<div class="fld focus"><div class="top"><b>${L.n} <span class="flag">Gewählte Ebene</span></b><span class="label">Andere Ebene: links in der Zeitleiste antippen</span></div>
       <div class="two">
-        <div class="fld"><span class="label">Bewegung</span>${chips("iMot", MOTIONS, a.motion, (k,v) => !v.only || v.only===SB.sel)}</div>
+        <div class="fld"><span class="label">Bewegung</span>${chips("iMot", MOTIONS, a.motion, (k,v) => !v.stroke || canDraw(SB.motive, SB.sel))}</div>
         <div class="fld"><span class="label">Kurve</span>${chips("iCur", CURVES, a.curve)}</div>
         <div class="fld"><div class="top"><span class="label">Start</span><output id="oSta">${a.start}f</output></div><input type="range" id="iSta" min="0" max="${MAXEND-3}" step="1" value="${a.start}" aria-label="Start in Frames"></div>
         <div class="fld"><div class="top"><span class="label">Dauer</span><output id="oDur">${a.dur}f</output></div><input type="range" id="iDur" min="3" max="40" step="1" value="${a.dur}" aria-label="Dauer in Frames"></div>
@@ -624,13 +693,16 @@ function viewSandbox(){
     $("sw").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); sbSave(); drawTL(); });
   wireChips("cFmt", v => { SB.fmt = +v; sbSave(); fn(); report(); });
   wireChips("cLang", v => { SB.lang = v; sbSave(); fn(); });
+  wireChips("cMotiv", v => { SB.motive = v;
+    KEYS.forEach(k => { if (SB.anim[k].motion === "draw" && !canDraw(v, k)) SB.anim[k].motion = "scale"; });
+    sbSave(); drawTL(); drawInsp(); replay(); });
   $("stOff").addEventListener("input", e => { $("oSt").innerHTML = `<b>${e.target.value}f</b>`; });
   $("stGo").addEventListener("click", () => { const off = +$("stOff").value;
     ORDERS.lr.o.forEach((k,i) => { const a = SB.anim[k]; a.start = FIRST + i*off; fixLayer(a); });
     sbSave(); drawTL(); syncInsp(); t = 0; setPlay(true); });
   $("rand").addEventListener("click", () => {
     const off = rnd(3,9), dur = rnd(8,16), order = pick(Object.values(ORDERS)).o;
-    LAYERS.forEach(L => { const mot = Object.entries(MOTIONS).filter(([k,v]) => !v.only || v.only===L.k).map(([k])=>k);
+    layersOf(SB.motive).forEach(L => { const mot = Object.entries(MOTIONS).filter(([k,v]) => !v.stroke || canDraw(SB.motive, L.k)).map(([k])=>k);
       SB.anim[L.k] = fixLayer({start: FIRST + order.indexOf(L.k)*off, dur, curve: pick(Object.keys(CURVES)), motion: pick(mot)}); });
     SB.scheme = pick(Object.keys(SCHEMES));
     sbSave(); viewSandbox();
