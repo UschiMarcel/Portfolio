@@ -95,14 +95,15 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 .zlbar.on{background:var(--lav);border-color:var(--ink)}
 .zli{width:40px;height:40px;border-radius:50%;border:var(--rule);display:grid;place-items:center;background:var(--paper);flex:none}
 .zlbar.on .zli{background:var(--ink);color:var(--lav)}
-.zlbar.on .zli svg{animation:zlwob 2.4s ease-in-out infinite}
-@keyframes zlwob{50%{transform:scale(1.12) rotate(-8deg)}}
+.zli .zh{transform-origin:12px 13.5px}
+.zlbar.on .zli .zh{animation:zlhand 4s linear infinite}
+@keyframes zlhand{to{transform:rotate(360deg)}}
 .zlt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .zlt b{font:600 14px/1.2 var(--sans)}
 .zseg{background:var(--paper);flex:none}
 .zseg button{min-width:46px;font-variant-numeric:tabular-nums}
 @media (max-width:760px){ .zlbar{flex-wrap:wrap} .zlbar .zseg{width:100%} }
-@media (prefers-reduced-motion:reduce){ .zlbar.on .zli svg{animation:none} }
+@media (prefers-reduced-motion:reduce){ .zlbar.on .zli .zh{animation:none} }
 
 /* Zeitleiste */
 .tl{margin-top:16px;border:1px solid var(--paper-3);background:var(--field);font:500 11px/1 var(--mono)}
@@ -442,7 +443,7 @@ function viewAnim(){
       <div class="cv"><canvas id="cvB" role="img" aria-label="Dein Banner, animiert"></canvas><span class="label"><span><b>Deins</b></span><span>${JOB.w}×${JOB.h}</span></span></div>
     </div>
     <div class="zlbar" id="zlBox">
-      <span class="zli" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10 6.8V10l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="zli" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 2.5h5M12 2.5V6M18.2 6.6l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="zh" d="M12 13.5V9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
       <div class="zlt"><b>Zeitlupe</b><span class="label">Beide Banner langsamer, um Abstände zu vergleichen</span></div>
       <div class="seg zseg" id="zl" role="group" aria-label="Abspielgeschwindigkeit">
         <button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="0.5" aria-pressed="false">½×</button><button type="button" data-s="0.25" aria-pressed="false">¼×</button>
