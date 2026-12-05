@@ -235,6 +235,7 @@ dialog#lb.full .lbstage img{max-width:none;max-height:none}
 @media (max-width:760px){ .spteaser{grid-column:1/-1} }
 .spiel iframe{display:block;width:100%;height:760px;border:0;background:var(--paper)}
 .spiel iframe.gfull{position:fixed;inset:0;width:100vw;height:100vh!important;z-index:1000;margin:0}
+.gwide{padding-bottom:0}.gwide iframe{height:calc(100vh - 64px)}
 .gmini{display:block;width:100%;height:420px;border:0;background:#6f9a37}
 .demo{grid-column:1/-1;margin:20px 0 0;display:flex;flex-direction:column;gap:8px}
 .dframe{border:var(--rule);background:#4C5160}
@@ -785,7 +786,7 @@ function viewStart(){
     <section class="wrap sec" aria-labelledby="s-spiel">
       <div class="shrow"><span class="label" id="s-spiel">Marcels Garten</span><a class="label more" href="#garten">Garten betreten <i>${blob("pfeil","b-arrow")}</i></a></div>
       <div class="g12 secbody">
-        <div class="tl"><p class="intro">Spielbare Demos meiner Skripte und Animationen. Kein Zeitlimit.</p></div>
+        <div class="tl"><p class="intro">Mein kreativer Ausgleich, bepflanzt mit meinen Skripten. Kein Zeitlimit.</p></div>
         <div class="spteaser"><p class="qbig">Kuhfladen ersetzen, Möhren mit Easy Ease ernten, Animationen am Pflanztisch vorziehen: In meinem Garten wachsen meine Skripte.</p></div>
         <div style="grid-column:1/-1"><iframe class="gmini" id="gartenMini" src="tools/garten.html?mini" title="Marcels Garten von oben – klick auf ein Beet" loading="lazy"></iframe>
           <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px"><a class="btn primary" href="#garten">Garten betreten</a><a class="btn" href="#garten/vollbild">Im Vollbild</a><span class="label" style="margin-left:auto">Klick auf ein Beet – das Tor ist offen</span></p></div>
@@ -1148,13 +1149,16 @@ function viewTools(){
 function viewGarten(slug){
   return `<section class="wrap g12 phead">
       <h2 class="ptitle" id="h-main" tabindex="-1">Marcels Garten ${blob("kamm","b-title drag")}</h2>
-      <p class="lead">Ein Garten voller spielbarer Demos meiner Skripte und Animationen. Fahr über die Beete, klick rein, spiel los.</p>
+      <p class="lead">Gärtnern ist mein kreativer Ausgleich, Gestalten mein Beruf. Hier wächst beides zusammen: spielbare Demos meiner Skripte und Animationen.</p>
     </section>
-    <section class="wrap spiel"><iframe id="spielFrame" src="tools/garten.html${slug?"#"+encodeURIComponent(slug):""}" title="Marcels Garten: spielbare Demos meiner Skripte" allow="fullscreen"></iframe></section>`;
+    <section class="spiel gwide"><iframe id="spielFrame" src="tools/garten.html${slug?"#"+encodeURIComponent(slug):""}" title="Marcels Garten: spielbare Demos meiner Skripte" allow="fullscreen"></iframe></section>`;
 }
+function sizeGarten(){ const g = $("spielFrame"); if (!g || !g.src.includes("garten")) return; const hd = document.querySelector("header.top"); g.contentWindow.postMessage({gartenH: Math.max(360, innerHeight - (hd ? hd.offsetHeight : 0))}, "*"); }
+addEventListener("resize", sizeGarten);
 addEventListener("message", e => {
   if (e.origin !== location.origin && location.protocol !== "file:") return; if (!e.data) return;
   const g = $("spielFrame"), m = $("gartenMini");
+  if (g && e.source === g.contentWindow && e.data.gartenReady) sizeGarten();
   if (g && e.source === g.contentWindow && "gartenFull" in e.data){ g.classList.toggle("gfull", !!e.data.gartenFull); document.documentElement.style.overflow = e.data.gartenFull ? "hidden" : ""; }
   if (m && e.source === m.contentWindow){ if (e.data.spielHeight) m.style.height = e.data.spielHeight + "px"; if (e.data.gartenGo) location.hash = "#garten/" + e.data.gartenGo; }
 });
