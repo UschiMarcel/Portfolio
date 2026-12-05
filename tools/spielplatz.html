@@ -96,6 +96,45 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 .zseg button:first-child{border-left:0}
 .zseg button[aria-pressed=true]{background:var(--lime)}
 
+/* ---------- Einstellungen im Stil eines After-Effects-Fensters ---------- */
+.ae{--ae-bg:#232323;--ae-hd:#1A1A1A;--ae-s:#2B2B2B;--ae-line:#3A3A3A;--ae-tx:#C9C9C9;--ae-dim:#8C8C8C;--ae-blue:#3C9BFF;
+  margin-top:20px;background:var(--ae-bg);color:var(--ae-tx);border:1px solid #111;border-radius:6px;overflow:hidden;font-size:13px}
+.ae-h{display:flex;align-items:stretch;justify-content:space-between;background:var(--ae-hd);border-bottom:1px solid #111;min-height:32px}
+.ae-tab{display:flex;align-items:center;gap:8px;padding:0 14px;color:#E6E6E6;font:600 12px/1 var(--sans);border-bottom:2px solid var(--ae-blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-tab i{width:9px;height:9px;border-radius:2px;flex:none}
+.ae-h .ae-m{display:flex;align-items:center;gap:14px;padding:0 12px;color:var(--ae-dim);font:500 11px/1 var(--mono)}
+.ae-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+.ae-b.one{grid-template-columns:minmax(0,1fr)}
+.ae-s{background:var(--ae-s);border:1px solid var(--ae-line);border-radius:4px;min-width:0;display:flex;flex-direction:column}
+.ae-s.wide{grid-column:1/-1}
+.ae-b > .ae-s:last-child:nth-child(odd){grid-column:1/-1}
+/* neue Einstellung: schraffiert, damit sie heraussticht */
+.ae-s.new{border-color:var(--lime);background:repeating-linear-gradient(135deg,rgba(205,244,67,.2) 0 7px,rgba(205,244,67,.04) 7px 14px),var(--ae-s);box-shadow:0 0 0 1px var(--lime)}
+.ae-sh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ae-line)}
+.ae-s.new .ae-sh{border-bottom-color:rgba(205,244,67,.45)}
+.ae-sh .tw{color:var(--ae-dim);font-size:10px;width:10px}
+.ae-sh b{font:600 13px/1.2 var(--sans);color:#EDEDED}
+.ae-sh .sp{flex:1}
+.ae-sh output{font:500 13px/1 var(--mono);color:var(--ae-blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ae .flag.new{background:var(--lime);color:var(--ink)}
+.ae-i{appearance:none;width:22px;height:22px;border-radius:50%;border:1px solid #5A5A5A;background:transparent;color:var(--ae-tx);font:italic 700 12px/1 Georgia,serif;cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.ae-i:hover,.ae-i[aria-expanded=true]{background:var(--ae-blue);border-color:var(--ae-blue);color:#fff}
+.ae-c{padding:10px;display:flex;flex-direction:column;gap:6px}
+.ae-c .hint{font:500 10.5px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ae-dim)}
+.ae input[type=range]{accent-color:var(--ae-blue)}
+.ae .chips button{background:#363636;border:1px solid #4A4A4A;color:#DADADA;border-radius:4px;padding:7px 11px}
+.ae .chips button:hover:not([aria-pressed=true]):not(:disabled){background:#404040}
+.ae .chips button[aria-pressed=true]{background:var(--ae-blue);border-color:var(--ae-blue);color:#fff}
+.ae .chips button:disabled{opacity:.45}
+.ae-info{margin:0 10px 10px;padding:10px 12px;background:#1E1E1E;border:1px solid var(--ae-line);border-radius:4px}
+.ae-info p{color:var(--ae-tx);font-size:13px;line-height:1.45}
+.ae-info dl{margin:8px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px}
+.ae-info dt{font:600 12.5px/1.4 var(--sans);color:#fff;white-space:nowrap}
+.ae-info dd{margin:0;font-size:12.5px;line-height:1.45;color:var(--ae-tx)}
+.ae-info .tip{margin-top:8px;color:var(--ae-dim);font-size:12px}
+.ae.done .ae-s{opacity:.7}
+@media (max-width:760px){ .ae-b{grid-template-columns:minmax(0,1fr)} .ae-info dl{grid-template-columns:minmax(0,1fr)} .ae-info dt{white-space:normal} .ae-h .ae-m{display:none} }
+
 /* Zeitleiste */
 .tl{margin-top:16px;border:1px solid var(--paper-3);background:var(--field);font:500 11px/1 var(--mono);user-select:none;-webkit-user-select:none}
 .tl .r{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;height:30px}
@@ -152,7 +191,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 .player .pp{width:40px;height:40px;border-radius:50%;padding:0;justify-content:center;flex:none}
 .player input[type=range]{flex:1;min-width:140px}
 .player output{font:500 12px/1 var(--mono);min-width:40px;text-align:right}
-.insp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px;margin-top:16px}
+.insp{margin-top:16px}
 .insp .fld.focus{grid-column:1/-1}
 .insp .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--paper-3)}
@@ -369,6 +408,39 @@ function setMode(m){
 document.querySelector(".modes").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return;
   if (b.dataset.m === "challenge"){ if (!JOB) newJob(); viewChallenge(); } else viewSandbox(); });
 
+/* ---------- Erklärungen: pro Sektion ein „i“ mit Liste ---------- */
+const INFO = {
+  offset:{p:"Der Abstand in Frames zwischen dem Start einer Ebene und dem Start der nächsten. 24 Frames sind eine Sekunde.",
+    d:[["0 Frames","Alle Ebenen starten gleichzeitig."],["Kleiner Wert","Die Ebenen folgen dicht aufeinander, das wirkt schnell und knackig."],["Großer Wert","Jede Ebene bekommt ihren eigenen Moment, das wirkt ruhiger."]],
+    tip:"Tipp: Achte darauf, wann der Text kommt, und vergleiche mit der Zeitlupe. In der Zeitleiste ist der Versatz grün markiert."},
+  order:{p:"In welcher Reihenfolge die Ebenen nacheinander starten.",
+    d:[["Links → rechts","In Leserichtung: erst die Formen links, dann der Text, die Form rechts zum Schluss."],["Rechts → links","Umgekehrt: Es beginnt mit der Form am rechten Rand und endet links."],["Außen → innen","Erst die beiden äußeren Formen ganz links und ganz rechts, dann die innere Form, der Text kommt zuletzt. Das lenkt den Blick zur Mitte."]]},
+  curve:{p:"Die Kurve bestimmt, wie sich die Geschwindigkeit während der Bewegung verändert. In After Effects stellt man das über die Keyframe-Interpolation ein.",
+    d:[["Linear","Gleichbleibende Geschwindigkeit von Anfang bis Ende. Wirkt technisch und etwas hart."],["Ease out","Startet schnell und bremst sanft ab. Der Klassiker für Elemente, die ins Bild kommen."],["Ease in-out","Langsam los, in der Mitte schnell, am Ende sanft abbremsen. Entspricht ungefähr „Easy Ease“ in After Effects. Wirkt weich und ruhig."],["Überschwingen","Schießt kurz über das Ziel hinaus und federt zurück. Wirkt verspielt und lebendig."]],
+    tip:"Tipp: Den Unterschied sieht man vor allem am Ende der Bewegung. Mit ¼× Zeitlupe wird es deutlich."},
+  motion:{p:"Wie eine Ebene ins Bild kommt. Jedes Element bewegt sich nur in seinem eigenen Bereich und wird an dessen Rand maskiert.",
+    d:[["Skalieren","Wächst aus seinem Mittelpunkt von 0 auf 100 %."],["Einblenden","Die Deckkraft geht von 0 auf 100 %, die Position bleibt."],["Von unten","Schiebt sich von unten in seinen Bereich."],["Von oben","Schiebt sich von oben in seinen Bereich."],["Von links","Schiebt sich von links herein."],["Von rechts","Schiebt sich von rechts herein."],["Drehen","Dreht sich ins Bild und wächst dabei leicht."],["Zeichnen","Die Linie zeichnet sich Stück für Stück nach, wie „Pfade trimmen“ in After Effects. Geht nur bei Konturen."]]},
+  dur:{p:"Wie lange jede Ebene für ihren Auftritt braucht, vom ersten bis zum letzten Keyframe.",
+    d:[["Kurz · 6f","Eine Viertelsekunde. Schnell und direkt."],["Mittel · 10f","Knapp eine halbe Sekunde. Der Standard für Banner."],["Lang · 16f","Zwei Drittel einer Sekunde. Ruhig und weich."]]},
+  start:{p:"Der Frame, in dem die gewählte Ebene ihre Bewegung beginnt.",
+    d:[["Balken ziehen","In der Zeitleiste den schwarzen Balken nach links oder rechts ziehen."],["Regler","Oder hier mit dem Regler auf den Frame genau einstellen."]],
+    tip:"Die schraffierte Fläche am Ende der Zeitleiste ist die Ausblendung, bevor der Loop neu startet. Dort kann keine Bewegung mehr liegen."},
+  sdur:{p:"Wie viele Frames die gewählte Ebene für ihren Auftritt braucht. 24 Frames sind eine Sekunde.",
+    d:[["Griff ziehen","Den kleinen Griff am rechten Ende des Balkens ziehen."],["Regler","Oder hier von 3 bis 40 Frames einstellen."]]}
+};
+function infoBox(key, id){ const x = INFO[key]; return `<div class="ae-info" id="${id}" hidden><p>${esc(x.p)}</p><dl>${x.d.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>${x.tip?`<p class="tip">${esc(x.tip)}</p>`:""}</div>`; }
+/* eine Sektion im Fenster */
+function aeSec({key, title, inner, out="", isNew=false, wide=false}){
+  const id = `info-${key}-${Math.random().toString(36).slice(2,7)}`;
+  return `<section class="ae-s${isNew?" new":""}${wide?" wide":""}">
+    <div class="ae-sh"><span class="tw" aria-hidden="true">▾</span><b>${esc(title)}</b>${isNew?`<span class="flag new">Neu</span>`:""}<span class="sp"></span>${out}
+      <button class="ae-i" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Erklärung zu ${esc(title)}" title="Was macht das?">i</button></div>
+    <div class="ae-c">${inner}</div>${infoBox(key, id)}</section>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest(".ae-i"); if (!b) return;
+  const box = $(b.getAttribute("aria-controls")); const open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", String(open)); box.hidden = !open; report(); });
+
 /* =====================================================================
    Challenge
    ===================================================================== */
@@ -474,8 +546,6 @@ function viewChallenge(){
   const mine = {offset:6, order:"lr", curve:"out", motion:"scale", dur:10};
   let speed = 1, done = false;
   $("fn").textContent = `banner-${JOB.banner.lang.toLowerCase()}-${JOB.w}×${JOB.h}`;
-  const flag = k => isNew(k) ? `<span class="flag new">Neu</span>` : `<span class="flag">Einstellen</span>`;
-  const box = (k, title, inner) => on(k) ? `<div class="fld focus"><div class="top"><b>${title} ${flag(k)}</b></div>${inner}</div>` : "";
   const next = Object.entries(UNLOCK).find(([k,v]) => v > n);
   const soonTxt = next ? `Ab Runde ${next[1]} kommt ${({order:"die Reihenfolge",curve:"die Kurve",motion:"die Bewegung",dur:"die Dauer"})[next[0]]} dazu.` : "";
   const parts = ["den Versatz", on("order")&&"die Reihenfolge", on("curve")&&"die Kurve", on("motion")&&"die Bewegung", on("dur")&&"die Dauer"].filter(Boolean);
@@ -492,14 +562,16 @@ function viewChallenge(){
     </div>
     ${zlBar("Beide Banner langsamer, um Abstände zu vergleichen")}
     <div class="tl" id="tl" aria-hidden="true"></div>
-    <div class="ctl${n < UNLOCK.order ? " one":""}">
-      <div class="fld focus"><div class="top"><b>Versatz <span class="flag">Einstellen</span></b><output id="oOff">6 Frames</output></div>
-        <input type="range" id="rOff" min="0" max="12" step="1" value="6" aria-label="Versatz in Frames">
-        <span class="label">Abstand zwischen dem Start jeder Ebene · in der Zeitleiste grün</span></div>
-      ${box("order","Reihenfolge", chips("cOrd", ORDERS, mine.order))}
-      ${box("curve","Kurve", chips("cCur", CURVES, mine.curve))}
-      ${box("motion","Bewegung", chips("cMot", Object.fromEntries(CH_MOTIONS.map(k=>[k,MOTIONS[k]])), mine.motion))}
-      ${box("dur","Dauer pro Ebene", chips("cDur", DURS, String(mine.dur)))}
+    <div class="ae" id="ae">
+      <div class="ae-h"><span class="ae-tab"><i style="background:${SWATCH(JOB.banner.scheme,JOB.motive,"b")}"></i>Effekteinstellungen: Deins</span><span class="ae-m">${JOB.w}×${JOB.h} · 24 fps<span aria-hidden="true">≡</span></span></div>
+      <div class="ae-b${n < UNLOCK.order ? " one":""}">
+        ${aeSec({key:"offset", title:"Versatz", out:`<output id="oOff">6 Frames</output>`, isNew:n===1,
+          inner:`<input type="range" id="rOff" min="0" max="12" step="1" value="6" aria-label="Versatz in Frames"><span class="hint">Abstand zwischen dem Start jeder Ebene · in der Zeitleiste grün</span>`})}
+        ${on("order") ? aeSec({key:"order", title:"Reihenfolge", isNew:isNew("order"), inner:chips("cOrd", ORDERS, mine.order)}) : ""}
+        ${on("curve") ? aeSec({key:"curve", title:"Kurve", isNew:isNew("curve"), inner:chips("cCur", CURVES, mine.curve)}) : ""}
+        ${on("motion") ? aeSec({key:"motion", title:"Bewegung", isNew:isNew("motion"), inner:chips("cMot", Object.fromEntries(CH_MOTIONS.map(k=>[k,MOTIONS[k]])), mine.motion)}) : ""}
+        ${on("dur") ? aeSec({key:"dur", title:"Dauer pro Ebene", isNew:isNew("dur"), inner:chips("cDur", DURS, String(mine.dur))}) : ""}
+      </div>
     </div>
     ${soonTxt?`<p class="soon">${soonTxt}</p>`:""}
     <div class="actions"><span class="label">Kein Zeitdruck · abgeben, wenn es passt</span><button class="btn primary" type="button" id="submit">Animation abgeben →</button></div>
@@ -552,10 +624,9 @@ function viewChallenge(){
     const before = rankOf(S.score), total = (pts + bonus) * mult;
     S.score += total; S.job++; S.best = Math.max(S.best, S.score); save(); hud(true);
     const rankUp = rankOf(S.score) > before;
-    document.querySelectorAll("#stage .fld.focus").forEach(f=>f.classList.remove("focus"));
-    document.querySelectorAll("#stage .ctl .flag").forEach(f=>f.remove());
+    $("ae").classList.add("done");
     $("rOff").disabled = true; $("submit").disabled = true;
-    document.querySelectorAll(".ctl .chips button").forEach(b=>b.disabled=true);
+    document.querySelectorAll("#ae .chips button").forEach(b=>b.disabled=true);
     drawTL();
     const [v,c] = pts>=95?["Perfekt",""]:pts>=75?["Sehr gut",""]:pts>=50?["Ganz gut","meh"]:["Knapp daneben","meh"];
     $("res").innerHTML = `<div class="result" role="status">
@@ -655,12 +726,13 @@ function viewSandbox(){
   const insp = $("insp");
   function drawInsp(){
     const L = layersOf(SB.motive).find(x=>x.k===SB.sel), a = SB.anim[SB.sel];
-    insp.innerHTML = `<div class="fld focus"><div class="top"><b>${L.n} <span class="flag">Gewählte Ebene</span></b><span class="label">Andere Ebene: links in der Zeitleiste antippen</span></div>
-      <div class="two">
-        <div class="fld"><span class="label">Bewegung</span>${chips("iMot", MOTIONS, a.motion, (k,v) => !v.stroke || canDraw(SB.motive, SB.sel))}</div>
-        <div class="fld"><span class="label">Kurve</span>${chips("iCur", CURVES, a.curve)}</div>
-        <div class="fld"><div class="top"><span class="label">Start</span><output id="oSta">${a.start}f</output></div><input type="range" id="iSta" min="0" max="${MAXEND-3}" step="1" value="${a.start}" aria-label="Start in Frames"></div>
-        <div class="fld"><div class="top"><span class="label">Dauer</span><output id="oDur">${a.dur}f</output></div><input type="range" id="iDur" min="3" max="40" step="1" value="${a.dur}" aria-label="Dauer in Frames"></div>
+    insp.innerHTML = `<div class="ae" style="margin-top:0">
+      <div class="ae-h"><span class="ae-tab"><i style="background:${SWATCH(SB.scheme,SB.motive,SB.sel)}"></i>Effekteinstellungen: ${esc(L.n)}</span><span class="ae-m">Andere Ebene: links in der Zeitleiste antippen<span aria-hidden="true">≡</span></span></div>
+      <div class="ae-b">
+        ${aeSec({key:"motion", title:"Bewegung", inner:chips("iMot", MOTIONS, a.motion, (k,v) => !v.stroke || canDraw(SB.motive, SB.sel))})}
+        ${aeSec({key:"curve", title:"Kurve", inner:chips("iCur", CURVES, a.curve)})}
+        ${aeSec({key:"start", title:"Start", out:`<output id="oSta">${a.start}f</output>`, inner:`<input type="range" id="iSta" min="0" max="${MAXEND-3}" step="1" value="${a.start}" aria-label="Start in Frames">`})}
+        ${aeSec({key:"sdur", title:"Dauer", out:`<output id="oDur">${a.dur}f</output>`, inner:`<input type="range" id="iDur" min="3" max="40" step="1" value="${a.dur}" aria-label="Dauer in Frames">`})}
       </div></div>`;
     wireChips("iMot", v => { SB.anim[SB.sel].motion = v; sbSave(); drawTL(); replay(); });
     wireChips("iCur", v => { SB.anim[SB.sel].curve = v; sbSave(); replay(); });
