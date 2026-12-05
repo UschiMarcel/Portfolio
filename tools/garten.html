@@ -221,7 +221,7 @@ const AREAS=[
  {id:'schule',n:'04',name:'Die Baumschule',tool:'After-Effects-Grundkurs',text:'Der Grundkurs für meine Kolleg:innen. Jede Lektion lässt neben dem Gewächshaus einen Baum wachsen.',status:'Noch keine Lektion',box:[990,70,560,360],pin:[1130,140]},
  {id:'sprache',n:'05',name:'Die Kräuterrunde',tool:'Sprach-Sprint · DE FR IT EN',text:'Vier Beete, vier Sprachen. Eine Runde ums Rondell – jedes Schild muss ins richtige Beet.',status:'In Planung',box:[1000,570,440,400],pin:[1220,590]}
 ];
-const OVT=Array.from({length:9},(_,k)=>[1045+(k%3)*62,178+Math.floor(k/3)*62]);
+const OVT=[[1035,175],[1090,175],[1145,175],[1200,175],[1062,235],[1117,235],[1172,235],[1062,295],[1117,295],[1172,295]];
 const SKRIPT={
  wald:{list:[['Smartobjekt Text Find & Replace','Photoshop','V1.1']],how:'Fladen, Hügel, Steine und Nesseln sind wie Smartobjekte mit Text. Das Skript sucht den Text in allen auf einmal und tauscht ihn aus – im Spiel wird aus „Kuhfladen“ Mohn, in Photoshop ändert sich so ein Text in allen Smartobjekten gleichzeitig.'},
  moehren:{list:[['Zeitversatz','After Effects','V1.2']],how:'Im Spiel stellst du den Abstand zwischen den Möhren von Hand ein. In After Effects versetzt das Skript die ausgewählten Ebenen in einem Rutsch zeitlich zueinander.'},
@@ -326,7 +326,7 @@ let sch='';
  sch+=`<path d="M${x} ${y+h/2}h${w}" stroke="#f4f1e6" stroke-width="8"/>`;
  [[1,0],[2,1],[4,0],[3,1],[5,1]].forEach(([i,j])=>sch+=`<rect x="${x+5+(i-1)*w/6+3}" y="${y+(j?h/2+6:9)}" width="${w/6-11}" height="${h/2-20}" fill="${j?'#f6b25a':'#ffd58a'}" opacity=".85"/>`);
 }
-for(let k=0;k<9;k++){const[x,y]=OVT[k];sch+=C(x,y,12,'#c8643b')+C(x,y,9,'#5b3b40')+`<g id="ovt-${k}" style="transform:translate(${x}px,${y}px) scale(.26);transition:transform 1.4s cubic-bezier(.34,1.56,.64,1)"><circle cx="10" cy="8" r="27" fill="#0f2a0c" opacity=".3"/>${tree(0,0,27,k%4,true)}</g>`}
+for(let k=0;k<OVT.length;k++){const[x,y]=OVT[k];sch+=C(x,y,12,'#c8643b')+C(x,y,9,'#5b3b40')+`<g id="ovt-${k}" style="transform:translate(${x}px,${y}px) scale(.26);transition:transform 1.4s cubic-bezier(.34,1.56,.64,1)"><circle cx="10" cy="8" r="27" fill="#0f2a0c" opacity=".3"/>${tree(0,0,27,k%4,true)}</g>`}
 shadow(`<rect x="1180" y="345" width="60" height="10" fill="#000"/>`);
 sch+=`<rect x="1206" y="330" width="6" height="24" fill="#7a4f2a"/><rect x="1176" y="318" width="66" height="26" rx="3" fill="#e2b679"/><text x="1209" y="336" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="600" fill="#5a3a1f">KURS</text>`;
 /* Schubkarre */
@@ -564,12 +564,12 @@ function mDone(){G.lvDone=true;const L=G.lv,els=mcs(L);
     mSay(`<p><b>Runde ${L+1} geschafft.</b> ${L===0?'Easy Ease – weich rein, weich raus. Das Kraut bleibt dran.':`${MR[1].target} Frames, genau wie die Vorgabe.`}</p><p>Das ganze Beet ist geerntet.</p><div class="acts"><button class="btn pri" type="button" data-next>Runde ${L+2} starten →</button></div>`)},reduced?0:1500)}
 
 /* --- Pflanztisch & Baumschule (iso) --- */
-const LES=[['import','Ab ins Projekt'],['rundgang','Erster Rundgang'],['koppeln','Ein Störer für alle'],['drehen','Dreh dich!'],['wachsen','Groß rauskommen'],['position','Von links nach rechts'],['deckkraft','Sanft einblenden'],['kopieren','Ab in alle Sprachen'],['render','Raus damit']];
+const LES=[['import','Ab ins Projekt'],['rundgang','Erster Rundgang'],['drehen','Dreh dich!'],['wachsen','Groß rauskommen'],['koppeln','Verknüpfen statt kopieren'],['position','Von links nach rechts'],['deckkraft','Sanft einblenden'],['kopieren','Alle Sprachen verknüpfen'],['sprachen','Eine Komp pro Sprache'],['render','Raus damit']];
 function kursData(){try{const d=JSON.parse(localStorage.getItem('ae-grundkurs')||'null');return d&&d.done&&typeof d.done==='object'?d.done:{}}catch(e){return{}}}
 function lessonXP(){const d=kursData(),known=new Set(LES.map(l=>l[0])),extra=Object.keys(d).filter(k=>!known.has(k));
-  return LES.map((l,i)=>{let v=d[l[0]];if(v==null&&i===8&&extra.length)v=d[extra[0]];return Math.max(0,Math.min(100,+v||0))})}
+  return LES.map(l=>Math.max(0,Math.min(100,+d[l[0]]||0)))}
 function ovTrees(){const xp=lessonXP();xp.forEach((v,k)=>{const g=document.getElementById('ovt-'+k);if(g)g.style.transform=`translate(${OVT[k][0]}px,${OVT[k][1]}px) scale(${(.26+.74*v/100).toFixed(2)})`});
-  const n=xp.filter(v=>v>0).length,a=AREAS[3];a.status=n>=9?'Alle Bäume ausgewachsen':n?`${n} von 9 Lektionen`:'Noch keine Lektion';
+  const n=xp.filter(v=>v>0).length,a=AREAS[3];a.status=n>=LES.length?'Alle Bäume ausgewachsen':n?`${n} von ${LES.length} Lektionen`:'Noch keine Lektion';
   const s_=document.querySelector('#ol li:nth-child(4) .s .k:last-child');if(s_)s_.textContent=a.status}
 const POT=s=>`<ellipse cx="3" cy="1" rx="${12*s}" ry="${4*s}" fill="#1b1208" opacity=".22"/><path d="M${-9*s} ${-14*s}L${-7*s} 0H${7*s}L${9*s} ${-14*s}z" fill="#c8643b"/><ellipse cx="0" cy="${-14*s}" rx="${9*s}" ry="${3*s}" fill="#5b3b40"/><rect x="${-10*s}" y="${-17*s}" width="${20*s}" height="${4*s}" rx="1" fill="#d9774a"/>`;
 const SEED=(s,b=0)=>{const t=b-11*s,l1x=-4.2*s,l1y=t+1.5*s,l2x=4.2*s,l2y=t-.5*s;return`<path d="M0 ${b+1}V${t}" stroke="#4f8a3a" stroke-width="${Math.max(1.6,2*s)}" stroke-linecap="round"/><ellipse cx="${l1x}" cy="${l1y}" rx="${5*s}" ry="${2.6*s}" fill="#5fae46" transform="rotate(-30 ${l1x} ${l1y})"/><ellipse cx="${l2x}" cy="${l2y}" rx="${5*s}" ry="${2.6*s}" fill="#86c94e" transform="rotate(30 ${l2x} ${l2y})"/>${C(0,t,1.2*s,'#4f8a3a')}`};
@@ -623,7 +623,7 @@ function sceneSchule(){
   objs.push({d:gx1+gy1-2,svg:gh});
   for(let i=0;i<5;i++)for(let j=0;j<3;j++){const x=1.1+i*1,y=4.6+j*1;objs.push({d:x+y,svg:at(x,y,0,POT(.9)+SEED(.9+((i+j)%3)*.15,-14*.9))})}
   const xp=lessonXP();
-  xp.forEach((v,k)=>{const x=7.8+(k%3)*1.5,y=1.3+Math.floor(k/3)*2.1,p=v/100;
+  xp.forEach((v,k)=>{const x=7.8+(k%3)*1.5,y=1.1+Math.floor(k/3)*1.75+(k===9?0:0),p=v/100;
     if(p<=0){objs.push({d:x+y,svg:at(x,y,0,POT(1)+`<ellipse cx="0" cy="-14" rx="3" ry="1.6" fill="#7a4a1f"/>`)});return}
     const t=isoTree(x,y,1+2.5*p,12+24*p,k%4);objs.push({d:x+y,svg:t.sh+t.trunk+t.crown})});
   objs.sort((a,b)=>a.d-b.d);
@@ -631,7 +631,7 @@ function sceneSchule(){
 }
 function introTisch(a){return`<p>Wie am Schreibtisch, nur mit Erde: Ein Banner, vier Ebenen, dein Timing. Challenge mit Punkten und Rängen oder frei animieren. Kein Zeitlimit.</p>`}
 function introSchule(a){const xp=lessonXP(),n=xp.filter(v=>v>0).length,sum=xp.reduce((x,y)=>x+y,0);
-  return`<p>${n?`${n} von 9 Lektionen gestartet · ${sum} XP. Jeder Baum hier ist eine Lektion – je mehr XP, desto größer.`:'Noch sind die Bäume Samen. Jede Lektion im Grundkurs lässt hier einen Baum wachsen.'}</p>
+  return`<p>${n?`${n} von ${LES.length} Lektionen geschafft · ${sum} XP. Jeder Baum hier ist eine Lektion – je mehr XP, desto größer.`:'Noch sind die Bäume Samen. Jede Lektion im Grundkurs lässt hier einen Baum wachsen.'}</p>
   <ol class="les">${LES.map((l,i)=>`<li><span>${l[1]}</span><i><b style="width:${xp[i]}%"></b></i><span class="k">${xp[i]} XP</span></li>`).join('')}</ol>`}
 function openTisch(){closeTisch();G.playing=true;
   const el=document.createElement('div');el.className='tframe';el.id='tframe';
