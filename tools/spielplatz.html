@@ -78,8 +78,17 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 .chk{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--ink);margin:0}
 .actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
-.lock{opacity:.5}
-.lock .top b::after{content:" · ab Auftrag " attr(data-ab);font:500 11px/1 var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+/* Was eingestellt werden muss, liegt auf einer Lime-Fläche */
+.fld.focus{background:rgba(205,244,67,.32);border:var(--rule);padding:12px 14px 14px;position:relative}
+.fld.focus .top b{display:inline-flex;gap:8px;align-items:center}
+.flag{font:600 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:99px;background:var(--ink);color:var(--lime);white-space:nowrap}
+.flag.new{background:var(--orange);color:var(--ink)}
+.fld.focus input[type=range]{accent-color:var(--ink)}
+.fld.focus .seg{background:var(--paper)}
+.fld.focus output{background:var(--ink);color:var(--lime);padding:4px 7px;border-radius:4px}
+.ctl.one{grid-template-columns:minmax(0,1fr)}
+.ctl.one .fld.focus{max-width:560px}
+.soon{font-size:13px;color:var(--ink-3)}
 
 /* Zeitleiste */
 .tl{margin-top:16px;border:1px solid var(--paper-3);background:var(--field);font:500 11px/1 var(--mono)}
@@ -89,6 +98,9 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 .tl .n i{width:9px;height:9px;flex:none}
 .tl .t{position:relative;height:100%;border-left:1px solid var(--paper-3)}
 .tl .seg-b{position:absolute;top:8px;bottom:8px;background:var(--paper-3);border-radius:2px}
+.tl .vs{position:absolute;top:3px;bottom:3px;background:rgba(205,244,67,.55);border-left:1.5px dashed var(--ink);border-right:1.5px dashed var(--ink)}
+.tl .vs b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 9.5px/1 var(--mono);white-space:nowrap;color:var(--ink)}
+.tl .ruler .vl{position:absolute;top:5px;bottom:5px;background:var(--lime);border:1px solid var(--ink);border-radius:3px;display:grid;place-items:center;font:600 10px/1 var(--mono);white-space:nowrap;overflow:hidden;color:var(--ink)}
 .tl .kf{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--ink);transform:rotate(45deg)}
 .tl .kf.ghost{background:transparent;border:1.5px solid var(--orange)}
 .tl .ph{position:absolute;top:0;bottom:0;width:1.5px;background:#2F7BEA;pointer-events:none}
@@ -167,6 +179,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
   .tl .r{grid-template-columns:76px minmax(0,1fr)}
   .stage{padding:18px 12px 20px}
   .steps .sp{display:none}
+  .tl .vs b{display:none}
   .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;align-self:stretch}
   .seg button{white-space:normal;padding:9px 6px;line-height:1.2}
 }
@@ -403,8 +416,10 @@ function viewAnim(){
   const n = JOB.n, hasOrder = n>=2, hasCurve = n>=4;
   const mine = {offset:6, order:"lr", curve:"out"};
   let slow = false, done = false;
-  const ctlSeg = (id, obj, cur, on, ab, title) => `<div class="fld${on?"":" lock"}"><div class="top"><b data-ab="${ab}">${title}</b></div>
-    <div class="seg" id="${id}" role="group" aria-label="${title}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===cur}" ${on?"":"disabled"}>${esc(v.l)}</button>`).join("")}</div></div>`;
+  const flag = isNew => isNew ? `<span class="flag new">Neu</span>` : `<span class="flag">Einstellen</span>`;
+  const ctlSeg = (id, obj, cur, on, isNew, title) => on ? `<div class="fld focus"><div class="top"><b>${title} ${flag(isNew)}</b></div>
+    <div class="seg" id="${id}" role="group" aria-label="${title}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===cur}">${esc(v.l)}</button>`).join("")}</div></div>` : "";
+  const soon = !hasOrder ? "Ab Auftrag 2 kommt die Reihenfolge dazu." : !hasCurve ? "Ab Auftrag 4 kommt die Kurve dazu." : "";
   $("stage").innerHTML = `
     <div class="shead"><div><span class="label">Animieren</span><h3>Triff den Rhythmus der Vorlage.</h3>
       <p>Links läuft die Vorlage, rechts dein Banner. Stell den Versatz zwischen den Ebenen so ein, dass beide gleich laufen${hasOrder?", dazu Reihenfolge":""}${hasCurve?" und Kurve":""}. Kein Zeitdruck, schau so lange zu, wie du willst.</p></div>${toolChip("zeitversatz")}</div>
@@ -413,15 +428,15 @@ function viewAnim(){
       <div class="cv"><canvas id="cvB" role="img" aria-label="Dein Banner, animiert"></canvas><span class="label"><span><b>Deins</b></span><span>${JOB.w}×${JOB.h}</span></span></div>
     </div>
     <div class="tl" id="tl" aria-hidden="true"></div>
-    <div class="ctl">
-      <div class="fld"><div class="top"><b>Versatz</b><output id="oOff">6 Frames</output></div>
+    <div class="ctl${hasOrder?"":" one"}">
+      <div class="fld focus"><div class="top"><b>Versatz ${flag(false)}</b><output id="oOff">6 Frames</output></div>
         <input type="range" id="rOff" min="0" max="12" step="1" value="6" aria-label="Versatz in Frames">
-        <span class="label">Abstand zwischen dem Start jeder Ebene · 24 fps</span></div>
-      ${ctlSeg("sOrd", ORDERS, mine.order, hasOrder, 2, "Reihenfolge")}
-      ${ctlSeg("sCur", CURVES, mine.curve, hasCurve, 4, "Kurve")}
-      <div class="fld"><div class="top"><b>Ansicht</b></div><label class="chk"><input type="checkbox" id="slow"> Zeitlupe, halbe Geschwindigkeit</label></div>
+        <span class="label">Abstand zwischen dem Start jeder Ebene · in der Zeitleiste grün markiert</span></div>
+      ${ctlSeg("sOrd", ORDERS, mine.order, hasOrder, n===2, "Reihenfolge")}
+      ${ctlSeg("sCur", CURVES, mine.curve, hasCurve, n===4, "Kurve")}
     </div>
-    <div class="actions"><span class="label">Tipp: Achte darauf, wann der Text kommt.</span><button class="btn primary" type="button" id="submit">Animation abgeben →</button></div>
+    ${soon?`<p class="soon" style="margin-top:12px">${soon}</p>`:""}
+    <div class="actions"><label class="chk"><input type="checkbox" id="slow"> Zeitlupe</label><button class="btn primary" type="button" id="submit">Animation abgeben →</button></div>
     <div id="res"></div>`;
   const A = $("cvA"), B = $("cvB"), ca = A.getContext("2d"), cb = B.getContext("2d");
   // Zeitleiste im After-Effects-Stil
@@ -430,9 +445,10 @@ function viewAnim(){
   function drawTL(){
     const ord = ORDERS[mine.order].o, tOrd = ORDERS[JOB.target.order].o;
     tl.innerHTML = `<div class="r ruler"><div class="n">Frames</div><div class="t">${[0,12,24,36,48,60].map(f=>`<span style="left:${pct(f)}">${f}f</span>`).join("")}<i class="ph" id="ph"></i></div></div>` +
-      LAYERS.map(L => { const st = FIRST + ord.indexOf(L.k)*mine.offset, tst = FIRST + tOrd.indexOf(L.k)*JOB.target.offset;
+      LAYERS.map(L => { const oi = ord.indexOf(L.k), st = FIRST + oi*mine.offset, tst = FIRST + tOrd.indexOf(L.k)*JOB.target.offset;
+        const gap = oi>0 && mine.offset>0 ? `<span class="vs" style="left:${pct(st-mine.offset)};width:${pct(mine.offset)}" title="Versatz">${mine.offset>=3?`<b>${mine.offset}f</b>`:""}</span>` : "";
         return `<div class="r"><div class="n"><i style="background:${SCHEMES[JOB.banner.scheme][L.k==="text"?"tx":L.k==="ring"?"ring":L.k==="q"?"q":"dot"]};outline:1px solid var(--ink-3)"></i>${L.n}</div>
-          <div class="t"><span class="seg-b" style="left:${pct(st)};width:${pct(IN_LEN)}"></span><span class="kf" style="left:${pct(st)}"></span><span class="kf" style="left:${pct(st+IN_LEN)}"></span>
+          <div class="t">${gap}<span class="seg-b" style="left:${pct(st)};width:${pct(IN_LEN)}"></span><span class="kf" style="left:${pct(st)}"></span><span class="kf" style="left:${pct(st+IN_LEN)}"></span>
           ${done?`<span class="kf ghost" style="left:${pct(tst)}" title="Vorlage"></span>`:""}</div></div>`; }).join("");
   }
   drawTL();
@@ -451,7 +467,7 @@ function viewAnim(){
   const restart = () => { t = 0; };
   $("rOff").addEventListener("input", e => { mine.offset = +e.target.value; $("oOff").textContent = `${mine.offset} Frame${mine.offset===1?"":"s"}`; drawTL(); });
   $("rOff").addEventListener("change", restart);
-  const segWire = (id, key) => $(id).addEventListener("click", e => { const btn = e.target.closest("button[data-v]"); if (!btn || btn.disabled || done) return;
+  const segWire = (id, key) => $(id)?.addEventListener("click", e => { const btn = e.target.closest("button[data-v]"); if (!btn || btn.disabled || done) return;
     mine[key] = btn.dataset.v; $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===btn))); drawTL(); restart(); });
   segWire("sOrd","order"); segWire("sCur","curve");
   $("slow").addEventListener("change", e => { slow = e.target.checked; });
@@ -467,6 +483,8 @@ function viewAnim(){
     if (hasOrder) parts.push(`Reihenfolge: ${ordOk?"stimmt":`Vorlage war <b>${ORDERS[tg.order].l}</b>`}.`);
     if (hasCurve) parts.push(`Kurve: ${curOk?"stimmt":`Vorlage war <b>${CURVES[tg.curve].l}</b>`}.`);
     $("rOff").disabled = true; $("submit").disabled = true;
+    document.querySelectorAll(".fld.focus").forEach(f=>f.classList.remove("focus"));
+    document.querySelectorAll(".flag").forEach(f=>f.remove());
     document.querySelectorAll("#sOrd button,#sCur button").forEach(b=>b.disabled=true);
     drawTL();
     $("res").innerHTML = resultBox(pts, parts.join(" ") + " Die orangen Rauten zeigen die Starts der Vorlage.", res, "Weiter zum Skript");
@@ -641,8 +659,8 @@ function viewExport(){
       <div class="cv"><canvas id="cvG" role="img" aria-label="GIF-Vorschau"></canvas><span class="label"><span><b>GIF-Vorschau</b></span><span>${ow}×${oh}</span></span></div>
     </div>
     <div class="ctl">
-      <div class="fld"><div class="top"><b>Farben</b><output id="oC">256</output></div><input type="range" id="rC" min="0" max="5" step="1" value="5" aria-label="Anzahl Farben"><span class="label">Palette · 8 bis 256</span></div>
-      <div class="fld"><div class="top"><b>Bilder pro Sekunde</b><output id="oF">24 fps</output></div><input type="range" id="rF" min="0" max="7" step="1" value="6" aria-label="Bilder pro Sekunde"><span class="label">Flüssig oder ruckelig</span></div>
+      <div class="fld focus"><div class="top"><b>Farben <span class="flag">Einstellen</span></b><output id="oC">256</output></div><input type="range" id="rC" min="0" max="5" step="1" value="5" aria-label="Anzahl Farben"><span class="label">Palette · 8 bis 256</span></div>
+      <div class="fld focus"><div class="top"><b>Bilder pro Sekunde <span class="flag">Einstellen</span></b><output id="oF">24 fps</output></div><input type="range" id="rF" min="0" max="7" step="1" value="6" aria-label="Bilder pro Sekunde"><span class="label">Flüssig oder ruckelig</span></div>
       <div class="fld"><div class="top"><b>Markenfarben</b></div><label class="chk"><input type="checkbox" id="prot"> Geschützte Markenfarben bleiben exakt</label></div>
       <div class="fld"><div class="top"><b>Dateigröße</b><output id="oS">–</output></div>
         <div class="meter" id="meter"><div class="bg"><div class="fill" id="mFill"></div><div class="lim" id="mLim" title="Grenze ${lim} KB"></div></div>
@@ -727,6 +745,8 @@ function viewExport(){
     if (tight && !st.joker) pts += 10;
     if (st.joker) pts = Math.round(pts/2);
     ["rC","rF","prot","joker","submit"].forEach(id => $(id).disabled = true);
+    document.querySelectorAll(".fld.focus").forEach(f=>f.classList.remove("focus"));
+    document.querySelectorAll(".flag").forEach(f=>f.remove());
     const res = award(pts, 2);
     const why = st.joker
       ? `Die Automatik hat ${c} Farben und ${f} fps gewählt, ${fmtN(kb)} KB. Praktisch, aber nur halbe Punkte.`
