@@ -97,6 +97,10 @@ body>.fw .flyer{margin:24px auto auto}
 @media(max-width:760px){.fw{position:fixed;padding:20px 16px;overflow:auto}}
 .iso-pre .card{opacity:0!important;pointer-events:none!important}.iso-pre~.mcard{display:none!important}
 #sc{transition:opacity .6s}
+.hud .btn.go,.flyer .btn.go{background:#CDF443!important;color:#151412!important;border:1.5px solid #151412!important;box-shadow:0 3px 0 #151412;animation:nudge .6s cubic-bezier(.34,1.56,.64,1) .2s both}
+.hud .btn.go:hover{background:#b9e02a!important;transform:translateY(1px);box-shadow:0 2px 0 #151412}
+@keyframes nudge{from{transform:translateY(6px) scale(.96);opacity:.4}}
+
 .legend{position:absolute;top:0;right:0;bottom:0;width:min(440px,94%);z-index:9;overflow:auto;background:var(--paper);border-left:1px solid var(--ink);padding:20px 24px 28px;transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.7,.2,1);visibility:hidden}
 .legend.on{transform:none;visibility:visible}
 .lgh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
@@ -669,15 +673,15 @@ function zApply(){if(!G.free||G.busy)return;const v=parseInt(hud.querySelector('
   const from=G.offs.slice(),to=from.map((_,j)=>(dir==='up'?j:10-j)*v);G.busy=true;
   tween(500,k=>{G.offs=from.map((a,j)=>Math.round(a+(to[j]-a)*EASE.easy(k)));tlDraw()},()=>{G.offs=to;G.busy=false;tlDraw();
     mSay(to.every((o,j)=>o===j*MR[2].target)?`<p><b>11 Ebenen versetzt.</b> Ein Klick.</p><p>Jetzt abspielen.</p>`:`<p><b>11 Ebenen versetzt</b> – aber anders als die Vorgabe.</p><p>Vergleich Versatz und Reihenfolge mit den gestrichelten Balken.</p>`)})}
-const mSay=(h,c='hint')=>{const m=hud.querySelector('#gmsg');if(m)m.innerHTML=`<div class="${c}">${h}</div>`};
+const mSay=(h,c='hint')=>{const m=hud.querySelector('#gmsg');if(m){m.innerHTML=`<div class="${c}">${h}</div>`;m.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'})}};
 function ghost(){if(G.busy||G.lv<2)return;G.busy=true;const els=mcs(2);
   els.forEach((el,j)=>{resetC(el);setTimeout(()=>tween(DUR/FPS*1000,k=>lift(el,EASE.easy(k))),j*MR[2].target/FPS*1000)});setTimeout(()=>{els.forEach(sink);setTimeout(()=>G&&(G.busy=false),450)},(10*MR[2].target+DUR)/FPS*1000+600)}
 function mPull(){if(G.busy||G.lvDone)return;const L=G.lv,els=mcs(L);G.busy=true;hud.querySelector('#gmsg').innerHTML='';
   if(L===0){const k=G.set[G.ci],c=CROPS[k],[gh,yo]=pair(),e=G.choice,res=c.res[e]||'clean';G.tried=true;graph();
     cropAnim(gh,c.target,DUR,'clean');cropAnim(yo,e,DUR,res,()=>{G.busy=false;
       if(e===c.target){if(k!=='moehre')G.basket[k]=(G.basket[k]||0)+1;
-        if(G.ci<G.set.length-1)return mSay(`<p><b>${c.name}: perfekt geerntet.</b> ${c.why}</p><div class="acts"><button class="btn pri" type="button" data-cropnext>Weiter: ${CROPS[G.set[G.ci+1]].name} →</button></div>`);
-        return mSay(`<p><b>${c.name}: perfekt geerntet.</b> ${c.why}</p><p>Und Linear war nie richtig: In der Natur bewegt sich nichts gleichmäßig.</p><div class="acts"><button class="btn pri" type="button" data-cropdone>Beet abernten →</button></div>`)}
+        if(G.ci<G.set.length-1)return mSay(`<p><b>${c.name}: perfekt geerntet.</b> ${c.why}</p><div class="acts"><button class="btn pri go" type="button" data-cropnext>Weiter: ${CROPS[G.set[G.ci+1]].name} →</button></div>`);
+        return mSay(`<p><b>${c.name}: perfekt geerntet.</b> ${c.why}</p><p>Und Linear war nie richtig: In der Natur bewegt sich nichts gleichmäßig.</p><div class="acts"><button class="btn pri go" type="button" data-cropdone>Beet abernten →</button></div>`)}
       mSay(`<p><b>${c.name} · ${ENAME[e]}: ${c.bad[e]||'passt noch nicht.'}</b></p><p>${SPACE[e]}</p><p>Tipp: Vergleich die Zwiebelhaut – links die Vorgabe, rechts du.</p>`,'err')});return}
   if(L===1){const [gh,yo]=pair(),d=G.dur-MR[1].target,res=d<-1?'rip':'clean';G.tried=true;graph();
     cropAnim(gh,'easy',MR[1].target,'clean');cropAnim(yo,'easy',G.dur,res,()=>{G.busy=false;if(Math.abs(d)<=1)return mDone();
@@ -691,7 +695,7 @@ function mDone(){G.lvDone=true;const L=G.lv,els=mcs(L);
   els.forEach((el,j)=>{if(el.dataset.st!=='out')pull(el,'easy',DUR,j*2/FPS*1000,'clean')});G.basket.moehre=(G.basket.moehre||0)+els.length;
   setTimeout(()=>{if(!G||G.dead)return;if(!G.practice)setM(L+1);hud.querySelectorAll('#glv span')[L].className='done';
     if(L===2)return mFinale();
-    mSay(`<p><b>Runde ${L+1} geschafft.</b> ${L===0?'Drei Ernten, drei Bewegungen.':`${MR[1].target} Frames, genau wie die Vorgabe.`}</p><p>Das ganze Beet ist geerntet.</p><div class="acts"><button class="btn pri" type="button" data-next>Runde ${L+2} starten →</button></div>`)},reduced?0:1500)}
+    mSay(`<p><b>Runde ${L+1} geschafft.</b> ${L===0?'Drei Ernten, drei Bewegungen.':`${MR[1].target} Frames, genau wie die Vorgabe.`}</p><p>Das ganze Beet ist geerntet.</p><div class="acts"><button class="btn pri go" type="button" data-next>Runde ${L+2} starten →</button></div>`)},reduced?0:1500)}
 function basketSVG(){const items=Object.entries(G.basket).filter(([,v])=>v>0);let o='',x=-34;
   items.forEach(([k,v],i)=>{const c=CROPS[k];o+=`<g transform="translate(${x} ${c.up?-12:-2}) scale(.75)">${c.art.replace('class="kr"','')}</g>`;x+=26});
   return`<svg class="basket" viewBox="-60 -46 120 70" aria-hidden="true">${o}<path d="M-52 -6H52L44 22H-44z" fill="#b9864f"/><path d="M-52 -6H52" stroke="#8a5e33" stroke-width="4"/>${[-36,-18,0,18,36].map(x=>`<path d="M${x} -4L${x*.86} 20" stroke="#8a5e33" stroke-width="2"/>`).join('')}<path d="M-40 -6Q0 -60 40 -6" stroke="#8a5e33" stroke-width="3.5" fill="none"/></svg>`}
@@ -847,7 +851,7 @@ function intro(){
     if(G.harvested&&!G.playing)iso.querySelectorAll('.mc .mv,.mc .st').forEach(e=>e.style.opacity=0)}
   if(id==='tisch')body=introTisch(a);
   if(id==='schule')body=introSchule(a);
-  acts=id==='moehren'&&G.harvested?`<button class="btn pri" type="button" data-start>Trotzdem üben</button><button class="btn" type="button" data-out>Zurück</button>`:id==='schule'?`<a class="btn pri" href="grundkurs.html" target="_blank" rel="noopener">Zum Grundkurs →</a><button class="btn" type="button" data-out>Zurück</button>`:`<button class="btn pri" type="button" data-start>Spiel starten</button><button class="btn" type="button" data-out>Zurück</button>`;
+  acts=id==='moehren'&&G.harvested?`<button class="btn pri go" type="button" data-start>Trotzdem üben</button><button class="btn" type="button" data-out>Zurück</button>`:id==='schule'?`<a class="btn pri" href="grundkurs.html" target="_blank" rel="noopener">Zum Grundkurs →</a><button class="btn" type="button" data-out>Zurück</button>`:`<button class="btn pri go" type="button" data-start>Spiel starten</button><button class="btn" type="button" data-out>Zurück</button>`;
   note=id==='schule'?'<p class="note">Der Grundkurs ist passwortgeschützt und nur für meine Kolleg:innen. Öffnet er sich in diesem Browser, wachsen die Bäume mit.</p>':(isW||id==='moehren')?saveNote(isW,w):'';
   hud.innerHTML=`<span class="k">Marcels Garten</span><h2>${a.name}.</h2><div class="meta2 k"><span>Spiel <b>${a.tool}</b></span><span>Status <b>${a.status}</b></span></div><p>${a.text}</p>${body}${scr(a)}<div class="acts">${acts}</div>${note}`;
 }
@@ -914,7 +918,7 @@ function stat(){if(!G||!hud.querySelector('#gst'))return;const l=LV[G.lv],left=G
   const go_=hud.querySelector('#ggo');go_.disabled=!G.free||G.lvDone;go_.title=G.free?'':'Erst von Hand anfangen';
   hud.querySelector('#gwhy').textContent=G.free||G.lvDone?'':`Gesperrt – noch ${req-G.hand} von Hand. ${G.lv===0?'Jeder neue Fladen':'Alles, was nachkommt,'} zählt eins dazu.`;
   if(!left&&!G.lvDone)levelDone()}
-const say=(h,c='hint')=>{const m=hud.querySelector('#gmsg');if(m)m.innerHTML=`<div class="${c}">${h}</div>`};
+const say=(h,c='hint')=>{const m=hud.querySelector('#gmsg');if(m){m.innerHTML=`<div class="${c}">${h}</div>`;m.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'})}};
 function swap(i,k,delay){G.items[i].k=k;setTimeout(()=>{const g=iso.querySelector(`.pile[data-i="${i}"]`);if(!g)return;const b=g.querySelector('.b');b.classList.remove('in','wig');b.style.animationDelay='0ms';b.classList.add('out');
   setTimeout(()=>{b.innerHTML=ART[k];g.dataset.k=k;g.dataset.o=OBJ.has(k)?1:0;g.querySelector('.fly')?.remove();g.setAttribute('aria-label',nm(G.items[i]));b.classList.remove('out');void b.getBBox();b.classList.add('in')},reduced?0:170)},reduced?0:delay)}
 function pick(i){if(!G||!G.playing||G.lvDone)return;const it=G.items[i],g=iso.querySelector(`.pile[data-i="${i}"]`);if(!g)return;
@@ -932,7 +936,7 @@ function runScript(){if(!G.free||G.lvDone)return;const l=LV[G.lv],q=hud.querySel
 function levelDone(){G.lvDone=true;const L=G.lv,l=LV[L];G.done=L+1;hud.querySelector('#ggo').disabled=true;hud.querySelector('#gwhy').textContent='';
   setTimeout(()=>{if(!G||G.dead)return;meadow();setW(G.done);
     if(L===LV.length-1){finale();return}
-    say(`<p><b>Runde ${L+1} geschafft.</b> ${l.fin}</p><p>Die Wiese wächst: ${Math.round(G.done/LV.length*100)} %. Auch oben in der Gartenansicht.</p><div class="acts"><button class="btn pri" type="button" data-next>Runde ${L+2} starten →</button></div>`)},reduced?0:1300)}
+    say(`<p><b>Runde ${L+1} geschafft.</b> ${l.fin}</p><p>Die Wiese wächst: ${Math.round(G.done/LV.length*100)} %. Auch oben in der Gartenansicht.</p><div class="acts"><button class="btn pri go" type="button" data-next>Runde ${L+2} starten →</button></div>`)},reduced?0:1300)}
 function finale(){const fl=['mohn','korn','kamille','sonne'];
   for(let j=0;j<30;j++){const p=spot();if(!p)break;G.deco.push(p);const[a,b]=P(...p);const el=mk(`<g class="deco" transform="translate(${f(a)} ${f(b)}) scale(.8)"><g class="b in" style="animation-delay:${reduced?0:j*60}ms">${ART[fl[j%4]]}</g></g>`);insertByDepth(el,p[0]+p[1])}
   say(`<p><b>Aus dem Acker ist eine Wildblumenwiese geworden.</b></p><p>4 Runden · ${G.totalHand} von Hand · ${G.scripted} per Skript · ${G.clicks} Klicks.</p><p>Genau das macht das Skript in Photoshop: Text in allen Smartobjekten finden und in einem Rutsch ersetzen.</p><div class="acts"><a class="btn pri" href="#" title="Platzhalter: führt später zum Tab Skripte">Skript ansehen →</a><button class="btn" type="button" data-again>Nochmal von vorn</button><button class="btn" type="button" data-out>Zurück zum Garten</button></div>`)}
