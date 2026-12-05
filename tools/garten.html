@@ -239,6 +239,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 body.mini .why{display:none}
 @media(max-width:760px){.why{display:block}.why .k{display:block;margin-bottom:12px}}
 </style>
+<section class="wrap why" aria-labelledby="why-h">
+  <span class="k" id="why-h"><b>Warum ein Garten?</b></span>
+  <div>
+    <p class="big">Im letzten Jahr hab ich die Gartenarbeit für mich entdeckt. <span>Sie ist mein kreativer Ausgleich geworden.</span></p>
+    <p>Draußen in der Erde arbeiten, Dinge wachsen sehen, Beete planen – das tut mir genauso gut wie gestalten und animieren. Mit diesem kleinen Projekt bringe ich meine zwei Leidenschaften zusammen: Ich hole meinen Garten auf meine Website.</p>
+    <p>Jedes Beet ist eine spielbare Demo meiner Skripte, gewachsen aus meinem Arbeitsalltag. Schau dich um, probier dich aus – und komm ruhig wieder, hier wächst immer etwas nach.</p>
+  </div>
+</section>
 <section class="wrap list">
   <div class="lh"><span class="k">Bereiche</span><span class="k"><button type="button" class="lnk2" data-flyer>Gartenordnung</button></span></div>
   <ol id="ol"></ol>
@@ -950,7 +958,7 @@ if(!ok()&&!MINI)setTimeout(()=>{if(!flyerSeen)openFlyer()},reduced?0:600);
 document.getElementById('fs').addEventListener('click',()=>toggleFull());
 const lg=document.createElement('aside');lg.className='legend';lg.id='legend';lg.setAttribute('aria-label','Legende');
 lg.innerHTML='<div class="lgh"><span class="k"><b>Legende</b></span><button class="btn" type="button" id="lgx">Schließen ×</button></div>';
-document.querySelectorAll('section.list').forEach(s=>lg.appendChild(s));stage.appendChild(lg);
+document.querySelectorAll('section.why,section.list').forEach(s=>lg.appendChild(s));stage.appendChild(lg);
 const lgb=document.getElementById('lgb');
 function toggleLegend(on){on=on??!lg.classList.contains('on');lg.classList.toggle('on',on);lgb.setAttribute('aria-expanded',on);lgb.textContent=on?'Legende ausblenden':'Legende';if(on)hov(null)}
 lgb.addEventListener('click',()=>toggleLegend());document.getElementById('lgx').addEventListener('click',()=>toggleLegend(false));
