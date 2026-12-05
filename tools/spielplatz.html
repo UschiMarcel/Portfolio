@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spielplatz – Marcel Rittau</title>
+<title>Pflanztisch – Marcel Rittau</title>
 <style>
 :root{
   --paper:#F3EEE3; --paper-2:#E9E2D2; --paper-3:#DED5C1; --field:#FBF8F1;
@@ -268,7 +268,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
 <div class="game" id="game">
   <div class="modes" role="group" aria-label="Modus">
     <button type="button" data-m="challenge" aria-pressed="false"><i></i>Challenge</button>
-    <button type="button" data-m="sandkasten" aria-pressed="false"><i></i>Sandkasten</button>
+    <button type="button" data-m="sandkasten" aria-pressed="false"><i></i>Frei animieren</button>
     <span class="sp"></span><span class="label fn" id="fn"></span>
   </div>
   <div class="hud" id="hud" aria-live="polite" hidden>
@@ -556,12 +556,12 @@ function viewIntro(){
   const resume = S.job > 1 || S.score > 0;
   $("stage").innerHTML = `<div class="intro">
     <div>
-      <span class="label">Spielplatz · kein Zeitlimit</span>
+      <span class="label">Pflanztisch · kein Zeitlimit</span>
       <h3>Ein Banner, vier Ebenen, dein Timing.</h3>
       <p>So entstehen bei mir die meisten Animationen: Elemente kommen nacheinander rein, mit dem richtigen Abstand, der richtigen Kurve und der richtigen Bewegung. Probier es selbst aus.</p>
       <div class="picks">
         <button class="pick" type="button" id="goC"><b>Challenge →</b><span>Triff den Rhythmus einer Vorlage. Punkte, Ränge, jede Runde ein Stück kniffliger.</span><span class="label">${resume?`Weiter bei Runde ${S.job} · ${fmtN(S.score)} Punkte`:"Runde 1"}</span></button>
-        <button class="pick" type="button" id="goS"><b>Sandkasten →</b><span>Bau deine eigene Animation. Jede Ebene frei einstellen, Balken in der Zeitleiste ziehen.</span><span class="label">Ohne Punkte, ohne Vorgaben</span></button>
+        <button class="pick" type="button" id="goS"><b>Frei animieren →</b><span>Bau deine eigene Animation. Jede Ebene frei einstellen, Balken in der Zeitleiste ziehen.</span><span class="label">Ohne Punkte, ohne Vorgaben</span></button>
       </div>
       <p class="label" style="margin-top:14px">Motive <b>${unlockedMotives()} von ${MOTIVE_KEYS.length}</b> freigeschaltet · ${MOTIVE_KEYS.map((m,i)=> i<unlockedMotives() ? `<b>${esc(MOTIVES[m].l)}</b>` : "?").join(" · ")}</p>
       ${resume?`<p style="margin-top:14px"><button class="btn small" type="button" id="reset">Challenge neu anfangen</button></p>`:""}
@@ -604,7 +604,7 @@ function viewChallenge(){
   const list = parts.length>1 ? parts.slice(0,-1).join(", ")+" und "+parts.at(-1) : parts[0];
   $("stage").innerHTML = `
     <div class="shead"><div><span class="label">Runde ${n} · Motiv ${esc(MOTIVES[JOB.motive].l)} · ${((n-1)%PER_MOTIVE)+1} von ${PER_MOTIVE}</span>
-      ${newMotive?`<p class="row" style="margin:8px 0 6px"><span class="flag new">Neues Motiv</span><span class="label"><b>${esc(MOTIVES[JOB.motive].l)}</b> ist jetzt auch im Sandkasten frei</span></p>`:""}
+      ${newMotive?`<p class="row" style="margin:8px 0 6px"><span class="flag new">Neues Motiv</span><span class="label"><b>${esc(MOTIVES[JOB.motive].l)}</b> kannst du jetzt auch frei animieren</span></p>`:""}
       ${isBonus(n)?`<p class="row" style="margin:8px 0 6px"><span class="flag">Bonusrunde</span><span class="label">Doppelte Punkte</span></p>`:""}
       <h3>Triff den Rhythmus der Vorlage.</h3>
       <p>Links läuft die Vorlage, rechts dein Banner. Stell ${list} so ein, dass beide gleich laufen. Kein Zeitdruck, schau so lange zu, wie du willst.</p></div></div>
@@ -713,10 +713,10 @@ function viewSandbox(){
     ? `<button type="button" data-v="${m}" aria-pressed="${m===SB.motive}">${esc(MOTIVES[m].l)}</button>`
     : `<button type="button" disabled title="Wird in der Challenge ab Runde ${motiveRound(m)} freigeschaltet">? · ab Runde ${motiveRound(m)}</button>`).join("")}</div>`;
   let speed = 1, playing = !still.matches, t = still.matches ? MAXEND : 0;
-  const fn = () => { const b = banner(); $("fn").textContent = `sandkasten-${b.lang.toLowerCase()}-${b.w}×${b.h}`; };
+  const fn = () => { const b = banner(); $("fn").textContent = `frei-${b.lang.toLowerCase()}-${b.w}×${b.h}`; };
   fn();
   $("stage").innerHTML = `
-    <div class="shead"><div><span class="label">Sandkasten</span><h3>Bau deine eigene Animation.</h3>
+    <div class="shead"><div><span class="label">Frei animieren</span><h3>Bau deine eigene Animation.</h3>
       <p>Wähl eine Ebene, stell Bewegung, Kurve und Timing ein oder zieh die Balken in der Zeitleiste. Jedes Element bleibt in seinem eigenen Bereich, nichts rutscht ins andere.</p></div></div>
     <div class="sbtop">
       <div class="fld"><span class="label">Motiv</span>${motChips()}</div>
@@ -743,7 +743,7 @@ function viewSandbox(){
       </div>
       ${infoBox("zv","info-zv")}
       <div class="zv-full" id="zvFull" ${SB.zv.open?"":"hidden"}>
-        <div class="zv-head"><div><b>ZEITVERSATZ V1.2</b><span>Gestaffelte Verknüpfung zum Master · Spielplatz-Version</span></div><a href="../index.html#tools" target="_top">Das echte Skript ansehen ↗</a></div>
+        <div class="zv-head"><div><b>ZEITVERSATZ V1.2</b><span>Gestaffelte Verknüpfung zum Master · Pflanztisch-Version</span></div><a href="../index.html#tools" target="_top">Das echte Skript ansehen ↗</a></div>
         <div class="zv-cols">
           <div class="zv-g"><span class="lg">Timing</span>
             <label class="zv-ck"><input type="checkbox" id="zvIrr" ${SB.zv.irr?"checked":""}> Unregelmäßig (Zufall zwischen min und max)</label>

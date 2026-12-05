@@ -217,7 +217,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 const AREAS=[
  {id:'wald',n:'01',name:'Der Wald',tool:'Suchen & Ersetzen · 4 Runden',text:'Auf dem Acker am Waldrand grasen Berta und Otto – und fladen alles voll. Räum auf, säe Wildblumen und mach Runde für Runde eine Wiese daraus.',status:'Spielbar',href:'https://claude.ai/artifact/Bxsqj2AqNSJ3jpbjtQDB9V',box:[20,430,420,330],pin:[210,488]},
  {id:'moehren',n:'02',name:'Das Möhrenbeet',tool:'Animation · Timing, Easing, Versatz',text:'Möhren zieht man nicht linear, sonst reißt das Kraut ab. Match die Vorgabe und ernte sauber.',status:'Spielbar',box:[350,590,470,330],pin:[540,632]},
- {id:'tisch',n:'03',name:'Der Pflanztisch',tool:'Animation · Challenge & Sandkasten',text:'Die Baumschule junior: Hier ziehst du deine ersten Animationen vor. Triff den Rhythmus einer Vorlage oder bau im Sandkasten frei.',status:'Spielbar',box:[850,195,240,170],pin:[960,232]},
+ {id:'tisch',n:'03',name:'Der Pflanztisch',tool:'Animation · Challenge & frei animieren',text:'Die Baumschule junior: Hier ziehst du deine ersten Animationen vor. Triff den Rhythmus einer Vorlage oder animier ganz frei.',status:'Spielbar',box:[850,195,240,170],pin:[960,232]},
  {id:'schule',n:'04',name:'Die Baumschule',tool:'After-Effects-Grundkurs',text:'Der Grundkurs für meine Kolleg:innen. Jede Lektion lässt neben dem Gewächshaus einen Baum wachsen.',status:'Noch keine Lektion',box:[990,70,560,360],pin:[1130,140]},
  {id:'sprache',n:'05',name:'Die Kräuterrunde',tool:'Sprach-Sprint · DE FR IT EN',text:'Vier Beete, vier Sprachen. Eine Runde ums Rondell – jedes Schild muss ins richtige Beet.',status:'In Planung',box:[1000,570,440,400],pin:[1220,590]}
 ];
@@ -225,7 +225,7 @@ const OVT=Array.from({length:9},(_,k)=>[1045+(k%3)*62,178+Math.floor(k/3)*62]);
 const SKRIPT={
  wald:{list:[['Smartobjekt Text Find & Replace','Photoshop','V1.1']],how:'Fladen, Hügel, Steine und Nesseln sind wie Smartobjekte mit Text. Das Skript sucht den Text in allen auf einmal und tauscht ihn aus – im Spiel wird aus „Kuhfladen“ Mohn, in Photoshop ändert sich so ein Text in allen Smartobjekten gleichzeitig.'},
  moehren:{list:[['Zeitversatz','After Effects','V1.2']],how:'Im Spiel stellst du den Abstand zwischen den Möhren von Hand ein. In After Effects versetzt das Skript die ausgewählten Ebenen in einem Rutsch zeitlich zueinander.'},
- tisch:{list:[['Zeitversatz','After Effects','V1.2']],how:'Im Sandkasten steckt ein kleines Zeitversatz-Panel im Look des Skripts. Damit staffelst du alle Ebenen auf einmal, statt jede einzeln zu schieben.'},
+ tisch:{list:[['Zeitversatz','After Effects','V1.2']],how:'Beim freien Animieren steckt ein kleines Zeitversatz-Panel im Look des Skripts. Damit staffelst du alle Ebenen auf einmal, statt jede einzeln zu schieben.'},
  schule:{list:[['Layer Name Editor','Photoshop','V1.1'],['Bereinige Photoshop-Dateien','Photoshop','V1.6']],how:'Der Kurs fängt in Photoshop an: Ebenen sauber benennen, Dateien aufräumen – und erst dann geht alles nach After Effects zum Animieren.'},
  sprache:{list:[['Artboard Export','Photoshop','V1.5']],how:'Vier Sprachen heißen vier Artboards. Im Spiel sortierst du die Schilder in die richtigen Beete – das Skript exportiert alle Sprachversionen auf einmal.'}
 };
@@ -572,14 +572,14 @@ function ovTrees(){const xp=lessonXP();xp.forEach((v,k)=>{const g=document.getEl
   const n=xp.filter(v=>v>0).length,a=AREAS[3];a.status=n>=9?'Alle Bäume ausgewachsen':n?`${n} von 9 Lektionen`:'Noch keine Lektion';
   const s_=document.querySelector('#ol li:nth-child(4) .s .k:last-child');if(s_)s_.textContent=a.status}
 const POT=s=>`<ellipse cx="3" cy="1" rx="${12*s}" ry="${4*s}" fill="#1b1208" opacity=".22"/><path d="M${-9*s} ${-14*s}L${-7*s} 0H${7*s}L${9*s} ${-14*s}z" fill="#c8643b"/><ellipse cx="0" cy="${-14*s}" rx="${9*s}" ry="${3*s}" fill="#5b3b40"/><rect x="${-10*s}" y="${-17*s}" width="${20*s}" height="${4*s}" rx="1" fill="#d9774a"/>`;
-const SEED=s=>`<path d="M0 ${-15*s}V${-26*s}" stroke="#4f8a3a" stroke-width="2" stroke-linecap="round"/><ellipse cx="${-4*s}" cy="${-25*s}" rx="${5*s}" ry="${2.6*s}" fill="#5fae46" transform="rotate(-30 ${-4*s} ${-25*s})"/><ellipse cx="${4*s}" cy="${-27*s}" rx="${5*s}" ry="${2.6*s}" fill="#86c94e" transform="rotate(30 ${4*s} ${-27*s})"/>`;
+const SEED=(s,b=0)=>{const t=b-11*s,l1x=-4.2*s,l1y=t+1.5*s,l2x=4.2*s,l2y=t-.5*s;return`<path d="M0 ${b+1}V${t}" stroke="#4f8a3a" stroke-width="${Math.max(1.6,2*s)}" stroke-linecap="round"/><ellipse cx="${l1x}" cy="${l1y}" rx="${5*s}" ry="${2.6*s}" fill="#5fae46" transform="rotate(-30 ${l1x} ${l1y})"/><ellipse cx="${l2x}" cy="${l2y}" rx="${5*s}" ry="${2.6*s}" fill="#86c94e" transform="rotate(30 ${l2x} ${l2y})"/>${C(0,t,1.2*s,'#4f8a3a')}`};
 function sceneTisch(){
   s=53;let g=box(0,0,9,7,-1,-.2,'#5f8f34','#6b4a2e','#563a24')+box(0,0,9,7,-.2,0,'#7aa53f','#5c8a31','#4c742a');
   g+=ell(4.6,3.4,3.6,2.6,'#d9c79a')+ell(4.6,3.4,3.3,2.35,'#e4d4a8');
   for(let i=0;i<90;i++){const x=.2+r()*8.6,y=.2+r()*6.6;if(Math.hypot((x-4.6)/3.6,(y-3.4)/2.6)<1)continue;const[a,b]=P(x,y);g+=`<path d="M${f(a)} ${f(b)}l${f(r()*4-2)} -6" stroke="${r()<.5?'#5f8c30':'#9cc65a'}" stroke-width="1.6" stroke-linecap="round"/>`}
   for(let i=0;i<24;i++){const x=.2+r()*8.6,y=.2+r()*6.6,[a,b]=P(x,y);if(Math.hypot((x-4.6)/3.6,(y-3.4)/2.6)>1.05)g+=C(a,b,2.2,['#ffd25a','#fbf4df','#f39066','#c9a0e8'][i%4])}
   let o=`<polygon points="${pt([[2.5,4.5,0],[7.5,4.5,0],[7.5,5.3,0],[2.5,5.3,0]])}" fill="#0f2a0c" opacity=".2"/>`;
-  o+=at(3.2,3.6,0,`<path d="M-16 0V-22Q0 -28 16 -22V0Q0 6 -16 0z" fill="#8a6a44"/><path d="M-16 -22Q0 -16 16 -22" stroke="#6b4f30" stroke-width="2" fill="none"/><text x="0" y="-8" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="7" font-weight="700" fill="#e4d4a8">ERDE</text>`);
+  
   const Z=1.45,x0=2.2,x1=7.2,y0=2,y1=4.3;
   for(const[lx,ly]of[[x0+.1,y0+.1],[x1-.25,y0+.1],[x0+.1,y1-.25],[x1-.25,y1-.25]])o+=box(lx,ly,lx+.15,ly+.15,0,Z,'#9b6a3a','#8a5e33','#6e4a28');
   o+=box(x0,y0,x1,y1,Z,Z+.14,'#dcae72','#b9864f','#9b6a3a');
@@ -590,9 +590,18 @@ function sceneTisch(){
   o+=`<polygon points="${pt([[x0+2.4,y0+.5,T2+.01],[x0+4.6,y0+.5,T2+.01],[x0+4.6,y0+1.9,T2+.01],[x0+2.4,y0+1.9,T2+.01]])}" fill="#fbf8ee"/>`;
   o+=`<polyline points="${pt(Array.from({length:21},(_,i)=>{const t=i/20;return[x0+2.6+t*1.8,y0+1.7-EASE.easy(t)*1,T2+.02]}))}" stroke="#151412" stroke-width="2" fill="none"/>`;
   for(let k=0;k<3;k++)o+=`<polyline points="${pt([[x0+2.7+k*.3,y0+.65+k*.12,T2+.02],[x0+3.6+k*.3,y0+.65+k*.12,T2+.02]])}" stroke="${['#e4572e','#3f63cf','#4f9a3a'][k]}" stroke-width="3" stroke-linecap="round"/>`;
-  [[x0+1.2,y1-.55],[x0+2.1,y1-.45],[x0+3,y1-.6],[x0+4.3,y1-.5]].forEach(([x,y],i)=>o+=at(x,y,T2,POT(1)+SEED(1+i*.12)));
+  [[x0+1.2,y1-.55],[x0+2.1,y1-.45],[x0+3,y1-.6],[x0+4.3,y1-.5]].forEach(([x,y],i)=>o+=at(x,y,T2,POT(1)+SEED(1+i*.12,-14)));
   o+=at(x1-.4,y0+.7,T2,`<rect x="-6" y="-16" width="12" height="16" fill="#e4572e"/><rect x="0" y="-13" width="12" height="16" fill="#5f82e0"/><rect x="-5" y="-12" width="5" height="5" fill="#fbf8ee" opacity=".7"/>`);
   o+=at(7.8,5.6,0,`<ellipse cx="6" cy="2" rx="18" ry="6" fill="#0f2a0c" opacity=".25"/><path d="M-12 0v-22h22v22z" fill="#3f7fa8"/><ellipse cx="-1" cy="-22" rx="11" ry="4" fill="#5fa0c8"/><path d="M10 -16l16 -12" stroke="#3f7fa8" stroke-width="5" stroke-linecap="round"/><path d="M-10 -24q10 -18 20 0" stroke="#2c5f80" stroke-width="3" fill="none"/>`);
+  o+=at(2.1,5.3,0,`<g transform="scale(1.3)"><ellipse cx="6" cy="2" rx="22" ry="6" fill="#0f2a0c" opacity=".22"/>
+<path d="M-17 0Q-20 -14 -15 -26L-12 -31Q-6 -27 0 -31Q6 -27 12 -31L15 -26Q20 -14 17 0Q0 6 -17 0z" fill="#b98a55"/>
+<path d="M0 -31Q6 -27 12 -31L15 -26Q20 -14 17 0Q8 4 0 4z" fill="#a07344"/>
+<path d="M-15 -26Q0 -21 15 -26" stroke="#8a6238" stroke-width="1.5" fill="none"/>
+<path d="M-12 -31Q-6 -36 0 -33Q6 -37 12 -31Q6 -27 0 -29Q-6 -27 -12 -31z" fill="#5b3b40"/>${C(-4,-32,1.6,'#3e2629')}${C(4,-33,1.3,'#3e2629')}${C(1,-34.5,1.2,'#7a5434')}
+<path d="M-11 -11Q0 -8 11 -11V-21Q0 -18 -11 -21z" fill="#f4ecd6"/>
+<path d="M-6 -13.5Q-6 -18.5 -1 -19Q-1 -14 -6 -13.5z" fill="#5fae46"/><path d="M-1 -19Q4 -19.5 4 -15Q-1 -14.5 -1 -19z" fill="#86c94e"/>
+<text x="5.5" y="-12.6" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="4.6" font-weight="700" fill="#5a3a1f" letter-spacing=".2">ERDE</text>
+<path d="M-15 -4Q-8 -2 -3 -4" stroke="#8a6238" stroke-width="1" fill="none" opacity=".6"/></g>`);
   o+=sign(8,1.2,'PFLANZTISCH');
   return{vb:'-300 -150 640 520',bg:['#e9e0bf','#b9d48a'],items:[],svg:g+o};
 }
@@ -612,7 +621,7 @@ function sceneSchule(){
   for(let k=0;k<=6;k++){const x=gx0+k*(gx1-gx0)/6;gh+=`<polyline points="${pt([[x,ym,R_],[x,gy1,H]])}" stroke="#f4f1e6" stroke-width="3"/>`}
   gh+=`<polyline points="${pt([[gx0,ym,R_],[gx1,ym,R_]])}" stroke="#f4f1e6" stroke-width="5"/>`;
   objs.push({d:gx1+gy1-2,svg:gh});
-  for(let i=0;i<5;i++)for(let j=0;j<3;j++){const x=1.1+i*1,y=4.6+j*1;objs.push({d:x+y,svg:at(x,y,0,POT(.9)+SEED(.9+((i+j)%3)*.15))})}
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++){const x=1.1+i*1,y=4.6+j*1;objs.push({d:x+y,svg:at(x,y,0,POT(.9)+SEED(.9+((i+j)%3)*.15,-14*.9))})}
   const xp=lessonXP();
   xp.forEach((v,k)=>{const x=7.8+(k%3)*1.5,y=1.3+Math.floor(k/3)*2.1,p=v/100;
     if(p<=0){objs.push({d:x+y,svg:at(x,y,0,POT(1)+`<ellipse cx="0" cy="-14" rx="3" ry="1.6" fill="#7a4a1f"/>`)});return}
@@ -620,13 +629,13 @@ function sceneSchule(){
   objs.sort((a,b)=>a.d-b.d);
   return{vb:'-380 -200 820 640',bg:['#e3ecc8','#9fc46e'],items:[],svg:g+objs.map(o=>o.svg).join('')+sign(11.3,8.4,'BAUMSCHULE')};
 }
-function introTisch(a){return`<p>Wie am Schreibtisch, nur mit Erde: Ein Banner, vier Ebenen, dein Timing. Challenge mit Punkten und Rängen oder freier Sandkasten. Kein Zeitlimit.</p>`}
+function introTisch(a){return`<p>Wie am Schreibtisch, nur mit Erde: Ein Banner, vier Ebenen, dein Timing. Challenge mit Punkten und Rängen oder frei animieren. Kein Zeitlimit.</p>`}
 function introSchule(a){const xp=lessonXP(),n=xp.filter(v=>v>0).length,sum=xp.reduce((x,y)=>x+y,0);
   return`<p>${n?`${n} von 9 Lektionen gestartet · ${sum} XP. Jeder Baum hier ist eine Lektion – je mehr XP, desto größer.`:'Noch sind die Bäume Samen. Jede Lektion im Grundkurs lässt hier einen Baum wachsen.'}</p>
   <ol class="les">${LES.map((l,i)=>`<li><span>${l[1]}</span><i><b style="width:${xp[i]}%"></b></i><span class="k">${xp[i]} XP</span></li>`).join('')}</ol>`}
 function openTisch(){closeTisch();G.playing=true;
   const el=document.createElement('div');el.className='tframe';el.id='tframe';
-  el.innerHTML=`<div class="tbar"><button class="btn" type="button" data-tclose>← Zurück zum Pflanztisch</button><span class="k">Spielplatz · Challenge &amp; Sandkasten</span></div><iframe src="spielplatz.html" title="Pflanztisch: Banner-Animationen als Challenge oder im Sandkasten"></iframe>`;
+  el.innerHTML=`<div class="tbar"><button class="btn" type="button" data-tclose>← Zurück zum Pflanztisch</button><span class="k">Pflanztisch · Challenge &amp; frei animieren</span></div><iframe src="spielplatz.html" title="Pflanztisch: Banner-Animationen als Challenge oder frei animiert"></iframe>`;
   (mob()?mhud:stage).appendChild(el);if(mob())el.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})}
 function closeTisch(){document.getElementById('tframe')?.remove();if(G)G.playing=false}
 addEventListener('message',e=>{const fr=document.querySelector('#tframe iframe');if(!fr||e.source!==fr.contentWindow||!e.data)return;
