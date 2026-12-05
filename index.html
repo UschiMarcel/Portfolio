@@ -646,7 +646,7 @@ const Goo = (() => {
 
 /* ---------- Navigation ---------- */
 const ROUTES = [
-  ["arbeiten","Arbeiten"],["kunden","Agentur Kunden"],["tools",TOOLS_NAME],["spielplatz","Spielplatz"],["ueber-mich","Über mich"],["kontakt","Kontakt"]
+  ["arbeiten","Arbeiten"],["kunden","Agentur Kunden"],["tools",TOOLS_NAME],["garten","Marcels Garten"],["ueber-mich","Über mich"],["kontakt","Kontakt"]
 ];
 /* Kundennamen dürfen öffentlich im Menü stehen; die Projekte selbst bleiben verschlüsselt */
 const KUNDEN_MENU = [
@@ -781,11 +781,11 @@ function viewStart(){
     </section>
 
     <section class="wrap sec" aria-labelledby="s-spiel">
-      <div class="shrow"><span class="label" id="s-spiel">Spielplatz</span><a class="label more" href="#spielplatz">Jetzt spielen <i>${blob("pfeil","b-arrow")}</i></a></div>
+      <div class="shrow"><span class="label" id="s-spiel">Marcels Garten</span><a class="label more" href="#garten">Garten betreten <i>${blob("pfeil","b-arrow")}</i></a></div>
       <div class="g12 secbody">
-        <div class="tl"><p class="intro">Challenge mit Punkten und Rängen oder freier Sandkasten. Kein Zeitlimit.</p></div>
-        <div class="spteaser"><p class="qbig">Abstand, Kurve, Bewegung: Animier ein Banner so, wie ich es jeden Tag mache.</p>
-          <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#spielplatz">Spielplatz öffnen</a></p></div>
+        <div class="tl"><p class="intro">Spielbare Demos meiner Skripte und Animationen. Kein Zeitlimit.</p></div>
+        <div class="spteaser"><p class="qbig">Kuhfladen ersetzen, Möhren mit Easy Ease ernten, Animationen am Pflanztisch vorziehen: In meinem Garten wachsen meine Skripte.</p>
+          <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#garten">Garten betreten</a></p></div>
       </div>
     </section>
 
@@ -1141,13 +1141,13 @@ function viewTools(){
     <section class="wrap">${parts.join("")}</section>`;
 }
 
-/* ---------- Spielplatz ---------- */
-function viewSpielplatz(){
+/* ---------- Marcels Garten ---------- */
+function viewGarten(){
   return `<section class="wrap g12 phead">
-      <h2 class="ptitle" id="h-main" tabindex="-1">Spielplatz ${blob("kamm","b-title drag")}</h2>
-      <p class="lead">Ein Banner, vier Ebenen, dein Timing. Triff in der Challenge den Rhythmus einer Vorlage oder bau im Sandkasten deine eigene Animation. Kein Zeitlimit.</p>
+      <h2 class="ptitle" id="h-main" tabindex="-1">Marcels Garten ${blob("kamm","b-title drag")}</h2>
+      <p class="lead">Ein Garten voller spielbarer Demos meiner Skripte und Animationen. Fahr über die Beete, klick rein, spiel los.</p>
     </section>
-    <section class="wrap spiel"><iframe id="spielFrame" src="tools/spielplatz.html" title="Spielplatz: Banner-Animationen als Challenge oder im Sandkasten"></iframe></section>`;
+    <section class="wrap spiel"><iframe id="spielFrame" src="tools/garten.html" title="Marcels Garten: spielbare Demos meiner Skripte"></iframe></section>`;
 }
 addEventListener("message", e => {
   if (e.origin !== location.origin && location.protocol !== "file:") return;
@@ -1255,14 +1255,14 @@ async function route(){
     case "arbeiten": html = slug ? viewDetail("arbeiten",slug) : viewArbeiten(); break;
     case "kunden":   html = !KUNDEN ? viewKunden() : (slug ? viewDetail("kunden",slug) : viewKunden()); break;
     case "tools":    html = viewTools(); break;
-    case "spielplatz": html = viewSpielplatz(); break;
+    case "garten": case "spielplatz": html = viewGarten(); sec = "garten"; break;
     case "ueber-mich": html = viewUeber(); break;
     case "kontakt":  html = viewKontakt(); break;
     default: html = viewNotFound(); sec = "";
   }
   renderNav(sec, slug);
   const v = $("view"); v.innerHTML = html;
-  document.title = `${({start:"Grafikdesign aus Köln",arbeiten:"Arbeiten",kunden:"Agentur Kunden",tools:TOOLS_NAME,spielplatz:"Spielplatz","ueber-mich":"Über mich",kontakt:"Kontakt"})[sec]||"Portfolio"} – Marcel Rittau`;
+  document.title = `${({start:"Grafikdesign aus Köln",arbeiten:"Arbeiten",kunden:"Agentur Kunden",tools:TOOLS_NAME,garten:"Marcels Garten","ueber-mich":"Über mich",kontakt:"Kontakt"})[sec]||"Portfolio"} – Marcel Rittau`;
   wireEnc();
   wireKTiles();
   wire();
