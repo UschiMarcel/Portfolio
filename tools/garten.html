@@ -58,9 +58,12 @@ a{color:inherit}:focus-visible{outline:3px solid var(--ink);outline-offset:2px;b
 .tip,.pin,.card,.back{z-index:2}
 @media(max-width:760px){.stage{aspect-ratio:4/3}.tip{display:none}.card{position:static;width:auto;border:0;border-top:1px solid #151412;display:none}.zoomed+.mcard{display:block}}
 .mcard{display:none}
-body.full .stage{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;max-height:none;z-index:40;border:0}
+body.full .stage{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;aspect-ratio:auto;max-height:none;z-index:40;border:0}
+.stage:not(.zoomed) #sc,.stage:not(.zoomed) #pins{touch-action:pan-y}body.full .stage:not(.zoomed) #sc,body.full .stage:not(.zoomed) #pins{touch-action:none}.stage.panning{cursor:grabbing}.stage.panning .pin{pointer-events:none}
+body.full #mhud:not(:has(.show)){display:none}
+.zhint{position:absolute;left:50%;bottom:16px;transform:translate(-50%,8px);background:#151412;color:#F3EEE3!important;padding:8px 12px;border-radius:999px;font-size:10.5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:5}.zhint.on{opacity:.92;transform:translate(-50%,0)}
 body.full .list,body.full .mcard{display:none}
-@media(max-width:760px){body.full #mhud{position:fixed;left:0;right:0;bottom:0;max-height:48vh;overflow:auto;z-index:41;background:var(--paper);padding:0 12px 12px}body.full .stage.iso-on{height:52vh}}
+@media(max-width:760px){body.full #mhud{position:fixed;left:0;right:0;bottom:0;max-height:48vh;overflow:auto;z-index:41;background:var(--paper);padding:0 12px 12px}body.full .stage.iso-on{height:52vh!important;height:52dvh!important}}
 body.mini .ctl,body.mini .list,body.mini .tip .k:last-child{display:none}
 body.mini .stage{aspect-ratio:16/7;border:0}
 @media(max-width:760px){body.mini .stage{aspect-ratio:3/2}}
@@ -451,17 +454,22 @@ hedge+=`<rect x="900" y="910" width="6" height="40" fill="#7a4f2a"/><rect x="996
 let flowers='';for(let i=0;i<120;i++){const x=r()*1600,y=r()*1000;if(nearPath(x,y,40)||inNo(x,y))continue;flowers+=C(x,y,2+r()*1.6,['#ffd25a','#fbf4df','#f39066','#c9a0e8'][i%4])}
 let grass='';for(let i=0;i<500;i++){const x=r()*1600,y=r()*1000;grass+=`<path d="M${f(x)} ${f(y)}l${f(r()*4-2)} -6" stroke="${r()<.5?'#5f8c30':'#9cc65a'}" stroke-width="1.6" stroke-linecap="round"/>`}
 
+/* Mobil: Waldrand oben und unten, damit man den ganzen Garten sehen kann */
+let edge='',edgeT='';if(matchMedia('(max-width:760px)').matches&&!new URLSearchParams(location.search).has('mini')){const s0=s;s=777;const E=[];
+  for(let t=0;t<9000&&E.length<520;t++){const x=-120+r()*1840,y=r()<.5?-1500+r()*1450:1110+r()*1400,R=50+r()*34;
+    if(E.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]+R)*.7))continue;E.push([x,y,R,r()<.08?4:(r()*4|0)])}
+  E.sort((a,b)=>a[1]-b[1]);edge=`<rect x="-200" y="-1600" width="2000" height="1560" fill="#2f5a2c"/><rect x="-200" y="1020" width="2000" height="1600" fill="#2f5a2c"/>`;edgeT=`<g pointer-events="none">${E.map(q=>tree(q[0],q[1],q[2],q[3],true)).join('')}</g>`;s=s0}
 sc.innerHTML=`<defs>
 <pattern id="mow" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="45" height="90" fill="#82ad44"/><rect x="45" width="45" height="90" fill="#76a23c"/></pattern>
 <radialGradient id="sun" cx="15%" cy="0%" r="95%"><stop offset="0" stop-color="#fff4c0" stop-opacity=".42"/><stop offset=".55" stop-color="#fff4c0" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".6" stop-color="#0d2410" stop-opacity="0"/><stop offset="1" stop-color="#0d2410" stop-opacity=".38"/></radialGradient>
 <clipPath id="plz"><circle cx="820" cy="520" r="92"/></clipPath></defs>
-<rect x="-200" y="-200" width="2000" height="1400" fill="url(#mow)"/>${grass}${paths}${pebbles}${flowers}
+${edge}<rect x="-200" y="-200" width="2000" height="1400" fill="url(#mow)"/>${grass}${paths}${pebbles}${flowers}
 <g opacity=".3" fill="#0f2a0c">${SH.join('')}</g>
 <g class="area" id="a-wald">${wald}</g><g class="area" id="a-moehren">${moe}</g><g class="area" id="a-schule">${sch}</g><g class="area" id="a-tisch">${tis}</g><g class="area" id="a-teich">${teich}</g><g class="area" id="a-spa">${spa}</g><g class="area" id="a-sprache">${spr}</g>
 ${deco}${hedge}${trees}
 <rect x="-200" y="-200" width="2000" height="1400" fill="url(#sun)" pointer-events="none"/>
-<rect x="-200" y="-200" width="2000" height="1400" fill="url(#vig)" pointer-events="none"/>
+<rect x="-200" y="-200" width="2000" height="1400" fill="url(#vig)" pointer-events="none"/>${edgeT}
 <rect class="hit-gate" x="880" y="892" width="142" height="62"><title>Gartenordnung</title></rect>${AREAS.map(a=>`<rect class="hit" data-id="${a.id}" x="${a.box[0]}" y="${a.box[1]}" width="${a.box[2]}" height="${a.box[3]}"/>`).join('')}`;
 
 /* --- Isometrische Szenen --- */
@@ -782,7 +790,7 @@ function fit(b,cover){let [x,y,w,h]=b;const a=A(),cxx=x+w/2,cyy=y+h/2;
   if(cover){if(w/h>a)w=h*a;else h=w/a}else{w*=1.25;h*=1.25;if(w/h>a)h=w/a;else w=h*a}
   x=cxx-w/2;y=cyy-h/2;if(w<=1600)x=Math.max(0,Math.min(1600-w,x));if(h<=1000)y=Math.max(0,Math.min(1000-h,y));return[x,y,w,h]}
 const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.body.classList.add('mini');
-let drift=0;const over=()=>{const v=fit(MINI?[0,110,1600,700]:[0,0,1600,1000],true);if(MINI)v[0]+=drift;return v};
+let drift=0,userVB=null;const over=()=>{if(userVB&&!MINI)return clampV(userVB);if(edge&&A()<1.6){const h=1600/A();return clampV([0,500-h/2,1600])}const v=fit(MINI?[0,110,1600,700]:[0,0,1600,1000],true);if(MINI)v[0]+=drift;return v};
 function toggleFull(on){on=on??!document.body.classList.contains('full');document.body.classList.toggle('full',on);const b=document.getElementById('fs');b.textContent=on?'Vollbild beenden':'Vollbild';b.setAttribute('aria-pressed',on);if(parent!==window)parent.postMessage({gartenFull:on},'*')}
 const goOut=id=>{if(parent!==window)parent.postMessage({gartenGo:id},'*');else location.href='garten.html#'+id};
 function setVB(v){vb=v;sc.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));place()}
@@ -795,6 +803,30 @@ function hov(id){document.querySelectorAll('.area').forEach(g=>g.classList.toggl
   const W=stage.clientWidth,H=stage.clientHeight;let x=(a.pin[0]-vb[0])/vb[2]*W,y=(a.pin[1]-vb[1])/vb[3]*H;x=Math.max(156,Math.min(W-156,x));
   tip.innerHTML=`<span class="k">${a.tool}</span><h3>${a.name}</h3><p>${a.text}</p><div class="tsk"><span class="k">${SKRIPT[a.id].list.length?'Demo für':'Skript'}</span> <b>${snames(a)}</b></div><span class="k">Klicken zum Reinzoomen →</span>`;
   tip.style.left=x+'px';tip.style.top=y+'px';tip.classList.toggle('below',y-tip.offsetHeight-58<8);tip.classList.add('on')}
+
+/* Übersicht ziehen & zoomen (Finger, Maus, Trackpad) */
+function clampV(v){const a=A(),m=edge&&a<1.6,maxW=m?1600:fit([0,0,1600,1000],true)[2],minW=Math.min(maxW,mob()?260:520);let [x,y,w]=v;w=Math.max(minW,Math.min(maxW,w));const h=w/a,lo=m?Math.min(0,500-h/2):0,hi=m?Math.max(1000,500+h/2):1000;
+  x=Math.max(0,Math.min(1600-w,x));y=Math.max(lo,Math.min(hi-h,y));return[x,y,w,h]}
+{const pts=new Map();let st=null,moved=false;
+ const ok_=e=>!cur&&!MINI&&(e.target.closest('#sc')||e.target.closest('#pins'))&&!e.target.closest('.ctl,.legend,.flyer,.fw');
+ const mid=()=>{const p=[...pts.values()];return p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}:{x:p[0].x,y:p[0].y,d:0}};
+ const begin=()=>{const r_=stage.getBoundingClientRect(),m=mid();st={vb:vb.slice(),m,r:r_}};
+ stage.addEventListener('pointerdown',e=>{if(!ok_(e)||e.button>0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)moved=false;cancelAnimationFrame(anim);begin()});
+ stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid(),s0=st.vb,W=st.r.width;
+   if(!moved&&Math.hypot(m.x-st.m.x,m.y-st.m.y)<7&&Math.abs(m.d-st.m.d)<7)return;
+   if(!moved){moved=true;stage.classList.add('panning');hov(null);try{stage.setPointerCapture(e.pointerId)}catch(_){}hint(false)}
+   const k=m.d&&st.m.d?st.m.d/m.d:1,w=s0[2]*k,fx=(st.m.x-st.r.left)/W,fy=(st.m.y-st.r.top)/st.r.height,
+     wx=s0[0]+fx*s0[2],wy=s0[1]+fy*s0[3],nx=wx-((m.x-st.r.left)/W)*w,ny=wy-((m.y-st.r.top)/st.r.height)*(w/A());
+   userVB=clampV([nx,ny,w]);setVB(userVB)});
+ const end=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)begin();else{st=null;stage.classList.remove('panning')}};
+ stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+ stage.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true);
+ stage.addEventListener('wheel',e=>{if(cur||MINI||!e.ctrlKey&&!document.body.classList.contains('full'))return;e.preventDefault();const r_=stage.getBoundingClientRect(),fx=(e.clientX-r_.left)/r_.width,fy=(e.clientY-r_.top)/r_.height,
+   k=Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),w=vb[2]*k,wx=vb[0]+fx*vb[2],wy=vb[1]+fy*vb[3];userVB=clampV([wx-fx*w,wy-fy*(w/A()),w]);setVB(userVB);hint(false)},{passive:false});
+ new ResizeObserver(()=>{if(cur){const a=AREAS.find(q=>q.id===cur);if(a)setVB(fit(a.box,false))}else setVB(over())}).observe(stage)}
+const zhint=document.createElement('div');zhint.className='zhint k';zhint.textContent='Ziehen zum Umsehen · zwei Finger zum Zoomen';stage.appendChild(zhint);
+function hint(on){zhint.classList.toggle('on',!!on&&mob()&&!MINI&&!cur)}
+setTimeout(()=>hint(true),1200);setTimeout(()=>hint(false),7000);
 
 /* Spielzustand */
 let G=null;
